@@ -4,5 +4,6 @@ public enum UserReleaseNotificationType
 {
     NewEpisodes,
     NewSeason,
-    MovieReleased
+    MovieReleased,
+    WatchlistAvailable
 }

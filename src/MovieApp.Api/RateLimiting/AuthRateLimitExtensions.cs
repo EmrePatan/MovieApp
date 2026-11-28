@@ -111,6 +111,10 @@ internal static class AuthRateLimitExtensions
                 MobileAppConfigRateLimitPolicies.Get,
                 httpContext => CreateInMemoryFixedWindowPolicy(httpContext, 120, 1));
 
+            rateLimiterOptions.AddPolicy(
+                LibraryImportRateLimitPolicies.Start,
+                httpContext => CreateInMemoryFixedWindowPolicy(httpContext, 20, 1));
+
             ProductionRateLimitPolicyRegistration.AddPolicies(rateLimiterOptions, configuration);
         });
 

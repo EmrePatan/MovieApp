@@ -11,6 +11,8 @@ public static class RecurringJobIds
     public const string PushPreparation = "movieapp:push-preparation";
     public const string PushDispatch = "movieapp:push-dispatch";
     public const string PushReceipts = "movieapp:push-receipts";
+    public const string WatchlistAvailability = "movieapp:watchlist-availability";
+    public const string LibraryImportMaintenance = "movieapp:library-import-maintenance";
     public const string CatalogKeywordBackfill = "movieapp:catalog-keyword-backfill";
 
     public const string MdbListKeywordBackfill = "movieapp:mdblist-keyword-backfill";
@@ -35,6 +37,8 @@ public static class RecurringJobIds
         PushPreparation,
         PushDispatch,
         PushReceipts,
+        WatchlistAvailability,
+        LibraryImportMaintenance,
         CatalogKeywordBackfill,
         MdbListKeywordBackfill,
         CatalogGenreBackfill,

@@ -18,7 +18,7 @@ internal static class PushNotificationMessageComposer
             : ContentLocaleResolver.Normalize(delivery.PushDevice.ContentLocale);
 
         var title = string.IsNullOrWhiteSpace(notification.Title)
-            ? notification.NotificationType == UserReleaseNotificationType.MovieReleased
+            ? notification.MovieId.HasValue
                 ? LocalizePushTitleMovie(contentLocale)
                 : LocalizePushTitleTv(contentLocale)
             : notification.Title;
@@ -27,7 +27,8 @@ internal static class PushNotificationMessageComposer
 
         var data = new Dictionary<string, string>
         {
-            ["type"] = notification.NotificationType == UserReleaseNotificationType.MovieReleased
+            // The app routes taps on these two values, so availability alerts reuse them.
+            ["type"] = notification.MovieId.HasValue
                 ? "movie-release"
                 : "tv-release",
             ["notificationId"] = notification.Id.ToString()

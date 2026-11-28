@@ -120,6 +120,12 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
     public DbSet<UserNotificationPreference> UserNotificationPreferences => Set<UserNotificationPreference>();
     public DbSet<UserWatchPlatformPreference> UserWatchPlatformPreferences => Set<UserWatchPlatformPreference>();
 
+    public DbSet<WatchAvailabilitySnapshot> WatchAvailabilitySnapshots => Set<WatchAvailabilitySnapshot>();
+
+    public DbSet<LibraryImportJob> LibraryImportJobs => Set<LibraryImportJob>();
+
+    public DbSet<LibraryImportRow> LibraryImportRows => Set<LibraryImportRow>();
+
     public DbSet<StreamingLeavingItem> StreamingLeavingItems => Set<StreamingLeavingItem>();
 
     public DbSet<StreamingLeavingRegion> StreamingLeavingRegions => Set<StreamingLeavingRegion>();

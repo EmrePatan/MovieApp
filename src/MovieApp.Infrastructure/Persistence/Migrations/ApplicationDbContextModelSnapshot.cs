@@ -735,6 +735,82 @@ namespace MovieApp.Infrastructure.Persistence.Migrations
                     b.ToTable("keyword_localizations", (string)null);
                 });
 
+            modelBuilder.Entity("MovieApp.Domain.Entities.LibraryImportJob", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Language")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.Property<int>("SkippedCount")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
+
+                    b.HasIndex("Status", "UpdatedAtUtc");
+
+                    b.ToTable("library_import_jobs", (string)null);
+                });
+
+            modelBuilder.Entity("MovieApp.Domain.Entities.LibraryImportRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("AddedRating")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("AddedToWatchlist")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("AddedWatched")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("ItemJson")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("JobId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("MatchJson")
+                        .HasColumnType("text");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("JobId", "Status", "Position");
+
+                    b.ToTable("library_import_rows", (string)null);
+                });
+
             modelBuilder.Entity("MovieApp.Domain.Entities.Movie", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2463,6 +2539,10 @@ namespace MovieApp.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("integer[]");
 
+                    b.Property<string>("Region")
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)");
+
                     b.Property<DateTime>("UpdatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
@@ -2511,6 +2591,45 @@ namespace MovieApp.Infrastructure.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("user_watchlist_shares", (string)null);
+                });
+
+            modelBuilder.Entity("MovieApp.Domain.Entities.WatchAvailabilitySnapshot", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CheckedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("MovieId")
+                        .HasColumnType("uuid");
+
+                    b.PrimitiveCollection<List<int>>("ProviderIds")
+                        .IsRequired()
+                        .HasColumnType("integer[]");
+
+                    b.Property<string>("Region")
+                        .IsRequired()
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)");
+
+                    b.Property<Guid?>("TvShowId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MovieId", "Region")
+                        .IsUnique()
+                        .HasFilter("\"MovieId\" IS NOT NULL");
+
+                    b.HasIndex("TvShowId", "Region")
+                        .IsUnique()
+                        .HasFilter("\"TvShowId\" IS NOT NULL");
+
+                    b.ToTable("watch_availability_snapshots", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_watch_availability_snapshots_content_ref", "(\"TvShowId\" IS NOT NULL AND \"MovieId\" IS NULL) OR (\"TvShowId\" IS NULL AND \"MovieId\" IS NOT NULL)");
+                        });
                 });
 
             modelBuilder.Entity("MovieApp.Domain.Entities.WatchedEpisode", b =>
@@ -2805,6 +2924,28 @@ namespace MovieApp.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Keyword");
+                });
+
+            modelBuilder.Entity("MovieApp.Domain.Entities.LibraryImportJob", b =>
+                {
+                    b.HasOne("MovieApp.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("MovieApp.Domain.Entities.LibraryImportRow", b =>
+                {
+                    b.HasOne("MovieApp.Domain.Entities.LibraryImportJob", "Job")
+                        .WithMany("Rows")
+                        .HasForeignKey("JobId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Job");
                 });
 
             modelBuilder.Entity("MovieApp.Domain.Entities.MovieGenre", b =>
@@ -3348,6 +3489,23 @@ namespace MovieApp.Infrastructure.Persistence.Migrations
                     b.Navigation("Watchlist");
                 });
 
+            modelBuilder.Entity("MovieApp.Domain.Entities.WatchAvailabilitySnapshot", b =>
+                {
+                    b.HasOne("MovieApp.Domain.Entities.Movie", "Movie")
+                        .WithMany()
+                        .HasForeignKey("MovieId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("MovieApp.Domain.Entities.TvShow", "TvShow")
+                        .WithMany()
+                        .HasForeignKey("TvShowId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.Navigation("Movie");
+
+                    b.Navigation("TvShow");
+                });
+
             modelBuilder.Entity("MovieApp.Domain.Entities.WatchedEpisode", b =>
                 {
                     b.HasOne("MovieApp.Domain.Entities.Episode", "Episode")
@@ -3454,6 +3612,11 @@ namespace MovieApp.Infrastructure.Persistence.Migrations
                     b.Navigation("MovieKeywords");
 
                     b.Navigation("TvShowKeywords");
+                });
+
+            modelBuilder.Entity("MovieApp.Domain.Entities.LibraryImportJob", b =>
+                {
+                    b.Navigation("Rows");
                 });
 
             modelBuilder.Entity("MovieApp.Domain.Entities.Movie", b =>
