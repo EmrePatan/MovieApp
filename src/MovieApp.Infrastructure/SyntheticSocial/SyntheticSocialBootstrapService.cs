@@ -45,6 +45,7 @@ public sealed class SyntheticSocialBootstrapService(
                     existing.IsBot = true;
                 }
 
+                ApplyBotProfile(existing, seed, random, now, refreshBio: false);
                 createdUsers.Add((existing, seed));
                 continue;
             }
@@ -55,21 +56,16 @@ public sealed class SyntheticSocialBootstrapService(
                 passwordHasher.HashPassword(Guid.NewGuid().ToString("N") + "Aa1!"),
                 seed.DisplayName,
                 now);
-            user.UserName = seed.Slug;
             user.IsBot = true;
             user.MarkEmailVerified(now);
-            var bio = SyntheticContentSnippetBank.PickBio(seed.Locale, random);
-            user.UpdateProfile(
-                seed.DisplayName,
-                bio,
-                null, null, null, null, null, null, null, null,
-                now);
+            ApplyBotProfile(user, seed, random, now, refreshBio: true);
             dbContext.Users.Add(user);
             existingByEmail[normalized] = user;
             createdUsers.Add((user, seed));
         }
 
         await dbContext.SaveChangesAsync(cancellationToken);
+        await EnsureBotAvatarsAsync(createdUsers, now, cancellationToken);
 
         var userIds = createdUsers.Select(x => x.User.Id).ToList();
         var existingPersonas = await dbContext.SyntheticSocialPersonas
@@ -109,14 +105,15 @@ public sealed class SyntheticSocialBootstrapService(
 
         if (posters.Count > 0)
         {
-            foreach (var (user, seed) in createdUsers.Where(x => !x.Seed.IsLurker))
+            foreach (var (user, seed) in createdUsers)
             {
                 if (!string.IsNullOrWhiteSpace(user.ProfileCoverPosterPath))
                 {
                     continue;
                 }
 
-                if (random.NextDouble() < 0.45)
+                var chance = seed.IsLurker ? 0.25 : 0.55;
+                if (random.NextDouble() < chance)
                 {
                     user.SetProfileCoverPosterPath(posters[random.Next(posters.Count)], now);
                 }
@@ -138,6 +135,71 @@ public sealed class SyntheticSocialBootstrapService(
             listsEnsured);
 
         return new SyntheticSocialBootstrapResult(activeCount, lurkerCount, followEdges, listsEnsured);
+    }
+
+    private static void ApplyBotProfile(
+        User user,
+        SyntheticBotCatalog.BotSeed seed,
+        Random random,
+        DateTime now,
+        bool refreshBio)
+    {
+        user.UserName = seed.PublicHandle;
+        var bio = refreshBio || string.IsNullOrWhiteSpace(user.Bio)
+            ? SyntheticContentSnippetBank.PickBio(seed.Locale, random)
+            : user.Bio;
+        user.UpdateProfile(
+            seed.DisplayName,
+            bio,
+            null, null, null, null, null, null, null, null,
+            now);
+    }
+
+    private async Task EnsureBotAvatarsAsync(
+        List<(User User, SyntheticBotCatalog.BotSeed Seed)> bots,
+        DateTime now,
+        CancellationToken cancellationToken)
+    {
+        var userIds = bots.Select(b => b.User.Id).ToList();
+        var existingPictureLogins = await dbContext.UserExternalLogins
+            .Where(login =>
+                userIds.Contains(login.UserId)
+                && login.Provider == ExternalLoginProviders.Google
+                && login.ProviderSubject.StartsWith("synthetic:"))
+            .ToListAsync(cancellationToken);
+
+        var byUser = existingPictureLogins.ToDictionary(login => login.UserId);
+        var added = 0;
+
+        foreach (var (user, seed) in bots)
+        {
+            var pictureUrl = SyntheticBotCatalog.AvatarUrlForSlug(seed.Slug);
+            if (byUser.TryGetValue(user.Id, out var existing))
+            {
+                if (!string.Equals(existing.ProviderPictureUrl, pictureUrl, StringComparison.Ordinal))
+                {
+                    existing.SetProviderPictureUrl(pictureUrl);
+                }
+
+                continue;
+            }
+
+            var login = UserExternalLogin.Create(
+                Guid.NewGuid(),
+                user.Id,
+                ExternalLoginProviders.Google,
+                $"synthetic:{seed.Slug}",
+                SyntheticBotCatalog.EmailForSlug(seed.Slug),
+                now);
+            login.SetProviderPictureUrl(pictureUrl);
+            dbContext.UserExternalLogins.Add(login);
+            added++;
+        }
+
+        if (added > 0 || byUser.Count > 0)
+        {
+            await dbContext.SaveChangesAsync(cancellationToken);
+        }
     }
 
     private async Task<int> EnsureFollowGraphAsync(
