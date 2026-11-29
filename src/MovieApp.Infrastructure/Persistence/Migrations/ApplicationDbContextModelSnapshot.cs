@@ -735,6 +735,50 @@ namespace MovieApp.Infrastructure.Persistence.Migrations
                     b.ToTable("keyword_localizations", (string)null);
                 });
 
+            modelBuilder.Entity("MovieApp.Domain.Entities.MediaConnection", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("DisconnectedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("LastEventAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("LinkedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Provider")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<DateTime?>("RotatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("WebhookTokenHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("WebhookTokenHash")
+                        .IsUnique();
+
+                    b.HasIndex("UserId", "Provider")
+                        .IsUnique();
+
+                    b.ToTable("media_connections", (string)null);
+                });
+
             modelBuilder.Entity("MovieApp.Domain.Entities.Movie", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2805,6 +2849,17 @@ namespace MovieApp.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Keyword");
+                });
+
+            modelBuilder.Entity("MovieApp.Domain.Entities.MediaConnection", b =>
+                {
+                    b.HasOne("MovieApp.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("MovieApp.Domain.Entities.MovieGenre", b =>

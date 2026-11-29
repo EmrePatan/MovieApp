@@ -37,6 +37,9 @@ public interface IMovieRepository
 
     Task<Movie?> GetByTmdbIdAsync(int tmdbId, CancellationToken cancellationToken = default);
 
+    Task<Movie?> GetByImdbIdAsync(string imdbId, CancellationToken cancellationToken = default) =>
+        Task.FromResult<Movie?>(null);
+
     Task<IReadOnlyDictionary<Guid, int>> GetTmdbIdsByIdsAsync(
         IReadOnlyList<Guid> ids,
         CancellationToken cancellationToken = default) =>

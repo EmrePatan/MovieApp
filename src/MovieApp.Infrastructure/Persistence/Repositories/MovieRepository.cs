@@ -63,6 +63,19 @@ public sealed class MovieRepository(
             .FirstOrDefaultAsync(movie => movie.TmdbId == tmdbId, cancellationToken);
     }
 
+    public async Task<Movie?> GetByImdbIdAsync(string imdbId, CancellationToken cancellationToken = default)
+    {
+        var normalized = ImdbIdNormalizer.Normalize(imdbId);
+        if (normalized is null)
+        {
+            return null;
+        }
+
+        return await dbContext.Movies
+            .AsNoTracking()
+            .FirstOrDefaultAsync(movie => movie.ImdbId == normalized, cancellationToken);
+    }
+
     public async Task<IReadOnlyDictionary<Guid, int>> GetTmdbIdsByIdsAsync(
         IReadOnlyList<Guid> ids,
         CancellationToken cancellationToken = default)
