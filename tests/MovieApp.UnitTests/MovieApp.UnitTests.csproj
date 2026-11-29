@@ -24,4 +24,8 @@
     <ProjectReference Include="..\..\src\MovieApp.Infrastructure\MovieApp.Infrastructure.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="LibraryImports\Fixtures\**\*" CopyToOutputDirectory="PreserveNewest" Link="LibraryImports\Fixtures\%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
 </Project>
+

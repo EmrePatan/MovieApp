@@ -86,6 +86,9 @@ public sealed class ImportTitleMatcherTests
         public Task<ImportMatch?> FindByImdbIdAsync(string imdbId, CancellationToken cancellationToken = default) =>
             Task.FromResult<ImportMatch?>(null);
 
+        public Task<ImportMatch?> FindByTvdbIdAsync(int tvdbId, CancellationToken cancellationToken = default) =>
+            Task.FromResult<ImportMatch?>(null);
+
         public Task<IReadOnlyList<ImportTitleCandidate>> SearchAsync(
             ImportItemKind kind,
             string query,

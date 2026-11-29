@@ -14,10 +14,19 @@ public sealed class TmdbImportCatalogLookup(TmdbApiClient apiClient) : IImportCa
 
     public string ToExternalId(int tmdbId) => TmdbExternalIdFormatter.ToExternalId(tmdbId);
 
-    public async Task<ImportMatch?> FindByImdbIdAsync(string imdbId, CancellationToken cancellationToken = default)
+    public Task<ImportMatch?> FindByImdbIdAsync(string imdbId, CancellationToken cancellationToken = default) =>
+        FindByExternalIdAsync(imdbId, "imdb_id", cancellationToken);
+
+    public Task<ImportMatch?> FindByTvdbIdAsync(int tvdbId, CancellationToken cancellationToken = default) =>
+        FindByExternalIdAsync(tvdbId.ToString(CultureInfo.InvariantCulture), "tvdb_id", cancellationToken);
+
+    private async Task<ImportMatch?> FindByExternalIdAsync(
+        string externalId,
+        string externalSource,
+        CancellationToken cancellationToken)
     {
         var response = await apiClient.GetAsync<TmdbFindResponseJson>(
-            $"find/{Uri.EscapeDataString(imdbId)}?external_source=imdb_id",
+            $"find/{Uri.EscapeDataString(externalId)}?external_source={externalSource}",
             cancellationToken);
         if (response is null)
         {

@@ -21,6 +21,9 @@ public interface IImportCatalogLookup
 
     Task<ImportMatch?> FindByImdbIdAsync(string imdbId, CancellationToken cancellationToken = default);
 
+    /// <summary>TV Time exports identify shows by TheTVDB id.</summary>
+    Task<ImportMatch?> FindByTvdbIdAsync(int tvdbId, CancellationToken cancellationToken = default);
+
     /// <param name="kind">Movie or Show.</param>
     /// <param name="language">Language the exported title is written in, for example "tr-TR".</param>
     Task<IReadOnlyList<ImportTitleCandidate>> SearchAsync(

@@ -163,8 +163,9 @@ public sealed class ImportFileParserTests
     [Fact]
     public void UnknownFilesAreRejected()
     {
-        Assert.Throws<ValidationException>(() => Parse("a,b,c\n1,2,3"));
+        var error = Assert.Throws<ValidationException>(() => Parse("a,b,c\n1,2,3"));
         Assert.Throws<ValidationException>(() => Parse(string.Empty));
+        Assert.Contains("TV Time", error.Message, StringComparison.Ordinal);
     }
 
     [Fact]

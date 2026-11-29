@@ -42,6 +42,37 @@ public sealed partial class ImportTitleMatcher(IImportCatalogLookup lookup)
             return await lookup.FindByImdbIdAsync(item.ImdbId, cancellationToken);
         }
 
+        if (item.TvdbId is { } tvdbId)
+        {
+            var found = await lookup.FindByTvdbIdAsync(tvdbId, cancellationToken);
+            if (found is null)
+            {
+                return null;
+            }
+
+            return item.Kind switch
+            {
+                ImportItemKind.Episode when item.SeasonNumber is { } season && item.EpisodeNumber is { } episode =>
+                    new ImportMatch(
+                        ImportItemKind.Episode,
+                        found.ExternalId,
+                        string.IsNullOrWhiteSpace(item.Title) || item.Title.StartsWith("TVDB ", StringComparison.Ordinal)
+                            ? found.Title
+                            : item.Title,
+                        found.Year,
+                        season,
+                        episode),
+                ImportItemKind.Show => new ImportMatch(
+                    ImportItemKind.Show,
+                    found.ExternalId,
+                    string.IsNullOrWhiteSpace(item.Title) || item.Title.StartsWith("TVDB ", StringComparison.Ordinal)
+                        ? found.Title
+                        : item.Title,
+                    found.Year),
+                _ => found,
+            };
+        }
+
         return item.Kind switch
         {
             ImportItemKind.Episode => await MatchEpisodeAsync(item, language, cancellationToken),

@@ -227,6 +227,11 @@ public sealed class TraktExportParserTests
             CancellationToken cancellationToken = default) =>
             Task.FromResult<MovieApp.Application.Services.LibraryImports.ImportMatch?>(null);
 
+        public Task<MovieApp.Application.Services.LibraryImports.ImportMatch?> FindByTvdbIdAsync(
+            int tvdbId,
+            CancellationToken cancellationToken = default) =>
+            Task.FromResult<MovieApp.Application.Services.LibraryImports.ImportMatch?>(null);
+
         public Task<IReadOnlyList<MovieApp.Application.Abstractions.Providers.ImportTitleCandidate>> SearchAsync(
             ImportItemKind kind,
             string query,
