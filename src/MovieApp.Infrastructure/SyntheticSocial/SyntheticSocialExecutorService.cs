@@ -10,6 +10,7 @@ using MovieApp.Application.Models.Watchlists;
 using MovieApp.Application.Services.Favorites;
 using MovieApp.Application.Services.Ratings;
 using MovieApp.Application.Services.Reviews;
+using MovieApp.Application.Services.WatchHistory;
 using MovieApp.Application.Services.Watchlists;
 using MovieApp.Domain.Enums;
 using MovieApp.Infrastructure.Persistence;
@@ -21,6 +22,7 @@ public sealed class SyntheticSocialExecutorService(
     ISyntheticSocialBootstrapService bootstrapService,
     IReviewService reviewService,
     IRatingService ratingService,
+    IWatchHistoryService watchHistoryService,
     IAddMovieFavoriteService addMovieFavoriteService,
     ICreateWatchlistService createWatchlistService,
     IAddMovieToWatchlistService addMovieToWatchlistService,
@@ -109,6 +111,8 @@ public sealed class SyntheticSocialExecutorService(
                     return "skipped";
                 }
 
+                // Profiles without watch history read as fake; always pair review+rate with watched.
+                await watchHistoryService.MarkMovieWatchedAsync(payload.ContentId.Value, cancellationToken);
                 var text = payload.Text ?? "İzlendi.";
                 var locale = persona.Locale;
                 await reviewService.CreateMovieReviewAsync(payload.ContentId.Value, text, locale, cancellationToken);
@@ -123,6 +127,7 @@ public sealed class SyntheticSocialExecutorService(
                     return "skipped";
                 }
 
+                await watchHistoryService.MarkMovieWatchedAsync(payload.ContentId.Value, cancellationToken);
                 await addMovieFavoriteService.AddAsync(payload.ContentId.Value, cancellationToken);
                 return "ok";
             }
