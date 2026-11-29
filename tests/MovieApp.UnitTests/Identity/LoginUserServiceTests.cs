@@ -129,6 +129,21 @@ public sealed class LoginUserServiceTests
             service.LoginAsync(new LoginUserRequest("user@example.com", "StrongPassword123")));
     }
 
+    [Fact]
+    public async Task LoginAsyncThrowsAuthenticationExceptionForBotUser()
+    {
+        var user = CreateUser();
+        user.MarkEmailVerified(DateTime.UtcNow);
+        user.IsBot = true;
+        var service = new LoginUserService(
+            new FakeUserRepository(user),
+            new FakePasswordHasher(true),
+            new FakeAuthenticationSessionService());
+
+        await Assert.ThrowsAsync<AuthenticationException>(() =>
+            service.LoginAsync(new LoginUserRequest("user@example.com", "StrongPassword123")));
+    }
+
     private static User CreateUser() =>
         User.Create(
             Guid.NewGuid(),

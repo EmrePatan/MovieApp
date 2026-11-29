@@ -41,7 +41,8 @@ public sealed class SocialInteractionService(
                     var recipientId = await dbContext.SocialActivities.AsNoTracking()
                         .Where(activity => activity.Id == activityId)
                         .Select(activity => activity.ActorId).FirstAsync(transactionToken);
-                    if (recipientId != viewerId)
+                    if (recipientId != viewerId
+                        && !await BotNotificationGuard.IsBotActorAsync(dbContext, viewerId, transactionToken))
                     {
                         likeNotification = SocialNotification.Create(
                             recipientId, viewerId, "ActivityLike", activityId, null, null, DateTime.UtcNow);
@@ -179,22 +180,27 @@ public sealed class SocialInteractionService(
             .Where(activity => activity.Id == activityId)
             .Select(activity => activity.ActorId).FirstAsync(cancellationToken);
         var createdNotifications = new List<SocialNotification>();
-        if (activityOwnerId != viewerId)
-            createdNotifications.Add(SocialNotification.Create(
-                activityOwnerId, viewerId, parentCommentId.HasValue ? "CommentReply" : "NewComment",
-                activityId, comment.Id, null, createdAt));
-        if (parentCommentId.HasValue)
+        var actorIsBot = await BotNotificationGuard.IsBotActorAsync(dbContext, viewerId, cancellationToken);
+        if (!actorIsBot)
         {
-            var parentAuthorId = await dbContext.SocialComments.AsNoTracking()
-                .Where(parent => parent.Id == parentCommentId.Value)
-                .Select(parent => parent.AuthorId).FirstAsync(cancellationToken);
-            if (parentAuthorId != viewerId && parentAuthorId != activityOwnerId)
+            if (activityOwnerId != viewerId)
                 createdNotifications.Add(SocialNotification.Create(
-                    parentAuthorId, viewerId, "CommentReply", activityId, comment.Id, null, createdAt));
+                    activityOwnerId, viewerId, parentCommentId.HasValue ? "CommentReply" : "NewComment",
+                    activityId, comment.Id, null, createdAt));
+            if (parentCommentId.HasValue)
+            {
+                var parentAuthorId = await dbContext.SocialComments.AsNoTracking()
+                    .Where(parent => parent.Id == parentCommentId.Value)
+                    .Select(parent => parent.AuthorId).FirstAsync(cancellationToken);
+                if (parentAuthorId != viewerId && parentAuthorId != activityOwnerId)
+                    createdNotifications.Add(SocialNotification.Create(
+                        parentAuthorId, viewerId, "CommentReply", activityId, comment.Id, null, createdAt));
+            }
+            dbContext.SocialNotifications.AddRange(createdNotifications);
         }
-        dbContext.SocialNotifications.AddRange(createdNotifications);
         await dbContext.SaveChangesAsync(cancellationToken);
-        await pushNotifier.NotifyAsync(createdNotifications, cancellationToken);
+        if (createdNotifications.Count > 0)
+            await pushNotifier.NotifyAsync(createdNotifications, cancellationToken);
         var user = await dbContext.Users.AsNoTracking()
             .Where(item => item.Id == viewerId)
             .Select(item => new { item.UserName, item.DisplayName })
@@ -256,7 +262,9 @@ public sealed class SocialInteractionService(
                     VALUES ({Guid.NewGuid()}, {commentId}, {viewerId}, {DateTime.UtcNow})
                     ON CONFLICT ("CommentId", "UserId") DO NOTHING;
                     """, transactionToken);
-                if (inserted > 0 && comment.AuthorId != viewerId)
+                if (inserted > 0
+                    && comment.AuthorId != viewerId
+                    && !await BotNotificationGuard.IsBotActorAsync(dbContext, viewerId, transactionToken))
                 {
                     commentLikeNotification = SocialNotification.Create(
                         comment.AuthorId, viewerId, "CommentLike", comment.ActivityId, commentId, null, DateTime.UtcNow);

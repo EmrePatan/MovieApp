@@ -27,7 +27,7 @@ public sealed class LoginUserService(
         var normalizedEmail = UserEmailNormalizer.Normalize(request.Email);
         var user = await userRepository.GetByNormalizedEmailAsync(normalizedEmail, cancellationToken);
 
-        if (user is null || !user.IsActive || !user.HasPassword ||
+        if (user is null || !user.IsActive || user.IsBot || !user.HasPassword ||
             !passwordHasher.VerifyPassword(request.Password, user.PasswordHash!))
         {
             throw new AuthenticationException(InvalidCredentialsMessage);

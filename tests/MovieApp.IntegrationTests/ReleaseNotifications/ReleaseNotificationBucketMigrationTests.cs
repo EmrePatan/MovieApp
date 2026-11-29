@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 using MovieApp.Domain.Entities;
 using MovieApp.Domain.Enums;
 using MovieApp.Domain.Notifications;
+using MovieApp.Domain.Users;
 using MovieApp.Infrastructure.Persistence;
 
 namespace MovieApp.IntegrationTests.ReleaseNotifications;
@@ -26,7 +27,23 @@ public sealed class ReleaseNotificationBucketMigrationTests
         try
         {
             var now = new DateTime(2026, 9, 15, 12, 0, 0, DateTimeKind.Utc);
-            var user = User.Create(Guid.NewGuid(), "dedupe@example.com", "hash", "Dedupe User", now);
+            var userId = Guid.NewGuid();
+            var securityStamp = Guid.NewGuid();
+            const string email = "dedupe@example.com";
+            var normalizedEmail = UserEmailNormalizer.Normalize(email);
+
+            // Seed with SQL: current EF model includes users.IsBot (AddSyntheticSocial),
+            // which does not exist yet at PreviousMigration.
+            await context.Database.ExecuteSqlInterpolatedAsync(
+                $"""
+                 INSERT INTO users (
+                     "Id", "Email", "NormalizedEmail", "UserName", "PasswordHash",
+                     "DisplayName", "IsActive", "CreatedAt", "UpdatedAt", "SecurityStamp")
+                 VALUES (
+                     {userId}, {email}, {normalizedEmail}, {"dedupe"}, {"hash"},
+                     {"Dedupe User"}, {true}, {now}, {now}, {securityStamp});
+                 """);
+
             var show = new TvShow { Id = Guid.NewGuid(), Title = "Dedupe Show", CreatedAt = now, UpdatedAt = now };
             var events = Enumerable.Range(1, 2)
                 .Select(episode => CatalogReleaseEventFactory.CreateEpisodeEvent(
@@ -41,7 +58,7 @@ public sealed class ReleaseNotificationBucketMigrationTests
             UserReleaseNotification Notification(string window, int minute) => new()
             {
                 Id = Guid.NewGuid(),
-                UserId = user.Id,
+                UserId = userId,
                 TvShowId = show.Id,
                 NotificationType = UserReleaseNotificationType.NewEpisodes,
                 Status = UserReleaseNotificationStatus.Pending,
@@ -55,7 +72,6 @@ public sealed class ReleaseNotificationBucketMigrationTests
             var orphan = Notification("2026-09-15", 2);
             var otherBucket = Notification("2026-09-16", 3);
 
-            context.Users.Add(user);
             context.TvShows.Add(show);
             context.CatalogReleaseEvents.AddRange(events);
             context.UserReleaseNotifications.AddRange(first, second, orphan, otherBucket);
@@ -64,13 +80,13 @@ public sealed class ReleaseNotificationBucketMigrationTests
                 {
                     UserReleaseNotificationId = first.Id,
                     CatalogReleaseEventId = events[0].Id,
-                    UserId = user.Id
+                    UserId = userId
                 },
                 new UserReleaseNotificationEvent
                 {
                     UserReleaseNotificationId = second.Id,
                     CatalogReleaseEventId = events[1].Id,
-                    UserId = user.Id
+                    UserId = userId
                 });
             await context.SaveChangesAsync();
 

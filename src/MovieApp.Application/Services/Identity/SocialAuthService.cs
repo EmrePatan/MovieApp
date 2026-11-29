@@ -218,7 +218,7 @@ public sealed class SocialAuthService(
         SocialAuthPerfState perf,
         CancellationToken cancellationToken)
     {
-        if (!user.IsActive)
+        if (!user.IsActive || user.IsBot)
         {
             throw new AuthenticationException("This account is inactive.");
         }
@@ -243,7 +243,7 @@ public sealed class SocialAuthService(
         SocialAuthPerfState perf,
         CancellationToken cancellationToken)
     {
-        if (!user.IsActive)
+        if (!user.IsActive || user.IsBot)
         {
             throw new AuthenticationException("This account is inactive.");
         }

@@ -9,6 +9,8 @@ public static class SupportedContentLocales
     public const string FrenchFrance = "fr-FR";
     public const string ItalianItaly = "it-IT";
     public const string PortugueseBrazil = "pt-BR";
+    public const string ArabicSaudiArabia = "ar-SA";
+    public const string SwedishSweden = "sv-SE";
     public const string Default = EnglishUnitedStates;
 
     private static readonly string[] All =
@@ -20,6 +22,8 @@ public static class SupportedContentLocales
         FrenchFrance,
         ItalianItaly,
         PortugueseBrazil,
+        ArabicSaudiArabia,
+        SwedishSweden,
     ];
 
     private static readonly Dictionary<string, string> ExactLocaleMap =
@@ -46,6 +50,12 @@ public static class SupportedContentLocales
             ["pt"] = PortugueseBrazil,
             ["pt-br"] = PortugueseBrazil,
             [PortugueseBrazil] = PortugueseBrazil,
+            ["ar"] = ArabicSaudiArabia,
+            ["ar-sa"] = ArabicSaudiArabia,
+            [ArabicSaudiArabia] = ArabicSaudiArabia,
+            ["sv"] = SwedishSweden,
+            ["sv-se"] = SwedishSweden,
+            [SwedishSweden] = SwedishSweden,
         };
 
     public static IReadOnlyList<string> SupportedLocales => All;

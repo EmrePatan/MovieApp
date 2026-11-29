@@ -76,6 +76,12 @@ internal sealed class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(user => user.IsActive)
             .IsRequired();
 
+        builder.Property(user => user.IsBot)
+            .IsRequired()
+            .HasDefaultValue(false);
+
+        builder.HasIndex(user => user.IsBot);
+
         builder.Property(user => user.CreatedAt)
             .IsRequired();
 

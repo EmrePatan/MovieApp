@@ -58,7 +58,7 @@ public sealed class AuthenticationSessionService(
             }
 
             var user = await userRepository.GetByIdAsync(userId.Value, innerCancellationToken);
-            if (user is null || !user.IsActive || !user.IsEmailVerified)
+            if (user is null || !user.IsActive || user.IsBot || !user.IsEmailVerified)
             {
                 throw new AuthenticationException(InvalidRefreshTokenMessage);
             }

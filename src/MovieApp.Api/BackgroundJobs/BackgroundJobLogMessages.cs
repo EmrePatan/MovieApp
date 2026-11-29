@@ -324,6 +324,26 @@ internal static partial class BackgroundJobLogMessages
         int skippedItemCount);
 
     [LoggerMessage(
+        EventId = 6018,
+        Level = LogLevel.Information,
+        Message = "SyntheticSocialPlanner finished. Enqueued={Enqueued} Bots={Bots}")]
+    internal static partial void LogSyntheticSocialPlannerFinished(
+        ILogger logger,
+        int enqueued,
+        int bots);
+
+    [LoggerMessage(
+        EventId = 6019,
+        Level = LogLevel.Information,
+        Message = "SyntheticSocialExecutor finished. Claimed={Claimed} Ok={Ok} Skipped={Skipped} Failed={Failed}")]
+    internal static partial void LogSyntheticSocialExecutorFinished(
+        ILogger logger,
+        int claimed,
+        int ok,
+        int skipped,
+        int failed);
+
+    [LoggerMessage(
         EventId = 6016,
         Level = LogLevel.Warning,
         Message = "Keyword catalog statistics refresh failed: reason={Reason} durationMs={DurationMilliseconds}")]

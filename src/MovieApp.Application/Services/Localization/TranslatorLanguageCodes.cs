@@ -11,6 +11,8 @@ public static class TranslatorLanguageCodes
             SupportedContentLocales.FrenchFrance => "fr",
             SupportedContentLocales.ItalianItaly => "it",
             SupportedContentLocales.PortugueseBrazil => "pt",
+            SupportedContentLocales.ArabicSaudiArabia => "ar",
+            SupportedContentLocales.SwedishSweden => "sv",
             _ => "en",
         };
 

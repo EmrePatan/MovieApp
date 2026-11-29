@@ -45,13 +45,16 @@ public sealed class SocialFollowService(
 
             var now = DateTime.UtcNow;
             var follow = UserFollow.Create(followerId, targetUserId, isPrivate, now);
-            var notification = SocialNotification.Create(
-                targetUserId, followerId, isPrivate ? "FollowRequest" : "NewFollower",
-                null, null, follow.Id, now);
             dbContext.UserFollows.Add(follow);
-            dbContext.SocialNotifications.Add(notification);
+            if (!await BotNotificationGuard.IsBotActorAsync(dbContext, followerId, ct))
+            {
+                var notification = SocialNotification.Create(
+                    targetUserId, followerId, isPrivate ? "FollowRequest" : "NewFollower",
+                    null, null, follow.Id, now);
+                dbContext.SocialNotifications.Add(notification);
+                followNotification = notification;
+            }
             await dbContext.SaveChangesAsync(ct);
-            followNotification = notification;
             return ToResult(targetUserId, follow.Status);
         }, cancellationToken);
 
@@ -119,9 +122,12 @@ public sealed class SocialFollowService(
 
                 var acceptedAt = DateTime.UtcNow;
                 follow.Accept(acceptedAt);
-                acceptedNotification = SocialNotification.Create(
-                    followerUserId, followedUserId, "FollowAccepted", null, null, follow.Id, acceptedAt);
-                dbContext.SocialNotifications.Add(acceptedNotification);
+                if (!await BotNotificationGuard.IsBotActorAsync(dbContext, followedUserId, ct))
+                {
+                    acceptedNotification = SocialNotification.Create(
+                        followerUserId, followedUserId, "FollowAccepted", null, null, follow.Id, acceptedAt);
+                    dbContext.SocialNotifications.Add(acceptedNotification);
+                }
                 await dbContext.SaveChangesAsync(ct);
                 return ToResult(followerUserId, follow.Status);
             }, cancellationToken);

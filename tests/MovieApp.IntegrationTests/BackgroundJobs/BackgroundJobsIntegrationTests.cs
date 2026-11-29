@@ -170,6 +170,12 @@ public sealed class BackgroundJobsIntegrationTests(BackgroundJobsFixture fixture
                 SafetyNetEnabled = true,
                 SafetyNetRecurringCron = "0 */2 * * *"
             }),
+            Options.Create(new SyntheticSocialOptions
+            {
+                Enabled = false,
+                PlannerCron = "7 * * * *",
+                ExecutorCron = "*/5 * * * *"
+            }),
             NullLogger<HangfireRecurringBackgroundJobRegistrar>.Instance);
 
     private static async Task SeedFanoutDiscoveryDataAsync()
