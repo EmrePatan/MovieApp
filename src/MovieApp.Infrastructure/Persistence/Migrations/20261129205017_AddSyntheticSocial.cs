@@ -11,13 +11,12 @@ namespace MovieApp.Infrastructure.Persistence.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropColumn(
+            migrationBuilder.AddColumn<bool>(
                 name: "IsBot",
-                table: "user_watchlist_shares");
-
-            migrationBuilder.DropColumn(
-                name: "IsBot",
-                table: "media_connections");
+                table: "users",
+                type: "boolean",
+                nullable: false,
+                defaultValue: false);
 
             migrationBuilder.CreateTable(
                 name: "synthetic_social_actions",
@@ -111,19 +110,9 @@ namespace MovieApp.Infrastructure.Persistence.Migrations
                 name: "IX_users_IsBot",
                 table: "users");
 
-            migrationBuilder.AddColumn<bool>(
+            migrationBuilder.DropColumn(
                 name: "IsBot",
-                table: "user_watchlist_shares",
-                type: "boolean",
-                nullable: false,
-                defaultValue: false);
-
-            migrationBuilder.AddColumn<bool>(
-                name: "IsBot",
-                table: "media_connections",
-                type: "boolean",
-                nullable: false,
-                defaultValue: false);
+                table: "users");
         }
     }
 }
