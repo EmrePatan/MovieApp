@@ -2,9 +2,11 @@
 
 Static site for **https://moviecaveapp.com**.
 
+Visual tokens match the mobile app (`MovieApp.Mobile` theme: `#050508` background, `#C4A35A` accent). The live `/`, `/movies`, `/tv`, and title pages are server-rendered by the API (`PublicWebSiteRenderer`) and proxied by the Worker; static files below cover legal, auth bridges, and `/app`.
+
 ## Routes
 
-- `/` — landing page
+- `/` — catalog landing (API HTML via Worker; static `index.html` is fallback only)
 - `/privacy/` — Privacy Policy
 - `/terms/` — Terms of Service
 - `/delete-account/` — account deletion instructions (Google Play URL)
