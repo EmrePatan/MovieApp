@@ -8,6 +8,12 @@ public interface IEpisodeRepository
 {
     Task<Episode?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
 
+    Task<Episode?> GetByTmdbIdAsync(int tmdbId, CancellationToken cancellationToken = default) =>
+        Task.FromResult<Episode?>(null);
+
+    Task<Episode?> GetByImdbIdAsync(string imdbId, CancellationToken cancellationToken = default) =>
+        Task.FromResult<Episode?>(null);
+
     async Task<bool> ExistsAsync(Guid id, CancellationToken cancellationToken = default)
     {
         var episode = await GetByIdAsync(id, cancellationToken);

@@ -31,6 +31,7 @@ public sealed class WatchHistoryApiFixture : IAsyncLifetime
             SearchPaginationDefaults.DefaultPageSize));
 
         await using var context = CreateContext();
+        context.UserReleaseNotifications.RemoveRange(context.UserReleaseNotifications);
         context.WatchedEpisodes.RemoveRange(context.WatchedEpisodes);
         context.WatchedMovies.RemoveRange(context.WatchedMovies);
         context.Reviews.RemoveRange(context.Reviews);

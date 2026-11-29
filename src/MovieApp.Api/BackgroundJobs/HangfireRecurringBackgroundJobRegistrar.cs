@@ -1,4 +1,4 @@
-﻿using Hangfire;
+using Hangfire;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using MovieApp.Application.Configuration;
@@ -93,6 +93,25 @@ public sealed class HangfireRecurringBackgroundJobRegistrar(
         {
             SkipRecurringJob(RecurringJobIds.ReleaseFanout, "NotificationFanoutEnabled=false");
         }
+
+        if (backgroundJobs.WatchlistAvailabilityEnabled)
+        {
+            recurringJobManager.AddOrUpdate<WatchlistAvailabilityJob>(
+                RecurringJobIds.WatchlistAvailability,
+                job => job.ExecuteAsync(),
+                "20 * * * *",
+                UtcOptions);
+        }
+        else
+        {
+            SkipRecurringJob(RecurringJobIds.WatchlistAvailability, "WatchlistAvailabilityEnabled=false");
+        }
+
+        recurringJobManager.AddOrUpdate<LibraryImportMaintenanceJob>(
+            RecurringJobIds.LibraryImportMaintenance,
+            job => job.ExecuteAsync(),
+            Cron.MinuteInterval(2),
+            UtcOptions);
 
         var pushJobsEnabled = backgroundJobs.PushDeliveryEnabled && pushNotifications.Enabled;
 

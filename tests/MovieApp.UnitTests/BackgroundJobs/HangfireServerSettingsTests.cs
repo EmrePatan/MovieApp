@@ -11,7 +11,7 @@ public sealed class HangfireServerSettingsTests
     }
 
     [Fact]
-    public void QueuesIncludeDefaultTvFollowBaselineAndExternalRatings()
+    public void QueuesListTheLibraryImportQueueLast()
     {
         Assert.Equal(
             new[]
@@ -19,6 +19,8 @@ public sealed class HangfireServerSettingsTests
                 "default",
                 TvShowFollowBaselineJob.QueueName,
                 ExternalRatingsRefreshJob.QueueName,
+                // Last on purpose: a large import must not delay e-mail or follow work.
+                LibraryImportChunkJob.QueueName,
             },
             HangfireServerSettings.Queues);
     }

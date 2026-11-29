@@ -5,7 +5,7 @@ using MovieApp.Application.Exceptions;
 
 namespace MovieApp.Api.Controllers;
 
-public sealed record UpdateWatchPlatformPreferencesRequest(IReadOnlyList<int>? ProviderIds);
+public sealed record UpdateWatchPlatformPreferencesRequest(IReadOnlyList<int>? ProviderIds, string? Region = null);
 
 [Authorize]
 [ApiController]
@@ -28,7 +28,7 @@ public sealed class WatchPlatformPreferencesController(IWatchPlatformPreferences
             return BadRequest(new ProblemDetails { Title = "providerIds is required." });
         }
 
-        try { return Ok(await preferences.UpdateAsync(request.ProviderIds, cancellationToken)); }
+        try { return Ok(await preferences.UpdateAsync(request.ProviderIds, request.Region, cancellationToken)); }
         catch (AuthenticationException exception) { return Unauthorized(new ProblemDetails { Title = exception.Message }); }
         catch (ValidationException exception) { return BadRequest(new ProblemDetails { Title = exception.Message }); }
     }

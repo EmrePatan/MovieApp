@@ -13,6 +13,12 @@ public static class ReleaseNotificationBodyLocalization
         string? storedBody,
         string contentLocale)
     {
+        // For availability alerts the stored body is the list of platform names.
+        if (notificationType == UserReleaseNotificationType.WatchlistAvailable)
+        {
+            return LocalizeAvailability(storedBody, ContentLocaleResolver.Normalize(contentLocale));
+        }
+
         return LocalizeBody(notificationType, ParseEventCount(storedBody), contentLocale);
     }
 
@@ -32,6 +38,21 @@ public static class ReleaseNotificationBodyLocalization
             ContentLocaleResolver.ItalianItaly => LocalizeItalian(notificationType, eventCount),
             ContentLocaleResolver.PortugueseBrazil => LocalizePortugueseBrazil(notificationType, eventCount),
             _ => LocalizeEnglish(notificationType, eventCount),
+        };
+    }
+
+    private static string LocalizeAvailability(string? platforms, string locale)
+    {
+        var names = platforms?.Trim() ?? string.Empty;
+        return locale switch
+        {
+            ContentLocaleResolver.TurkishTurkey => $"Listendeki yapım artık platformunda: {names}",
+            ContentLocaleResolver.SpanishSpain => $"De tu lista, ya disponible en {names}",
+            ContentLocaleResolver.GermanGermany => $"Von deiner Watchlist, jetzt bei {names}",
+            ContentLocaleResolver.FrenchFrance => $"De ta liste, désormais sur {names}",
+            ContentLocaleResolver.ItalianItaly => $"Dalla tua lista, ora su {names}",
+            ContentLocaleResolver.PortugueseBrazil => $"Da sua lista, agora em {names}",
+            _ => $"From your watchlist, now on {names}",
         };
     }
 

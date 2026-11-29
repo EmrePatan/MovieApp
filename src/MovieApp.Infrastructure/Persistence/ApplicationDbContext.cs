@@ -74,6 +74,8 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
 
     public DbSet<UserExternalLogin> UserExternalLogins => Set<UserExternalLogin>();
 
+    public DbSet<MediaConnection> MediaConnections => Set<MediaConnection>();
+
     public DbSet<Favorite> Favorites => Set<Favorite>();
 
     public DbSet<RecommendationDismissal> RecommendationDismissals => Set<RecommendationDismissal>();
@@ -119,6 +121,12 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
     public DbSet<PushDevice> PushDevices => Set<PushDevice>();
     public DbSet<UserNotificationPreference> UserNotificationPreferences => Set<UserNotificationPreference>();
     public DbSet<UserWatchPlatformPreference> UserWatchPlatformPreferences => Set<UserWatchPlatformPreference>();
+
+    public DbSet<WatchAvailabilitySnapshot> WatchAvailabilitySnapshots => Set<WatchAvailabilitySnapshot>();
+
+    public DbSet<LibraryImportJob> LibraryImportJobs => Set<LibraryImportJob>();
+
+    public DbSet<LibraryImportRow> LibraryImportRows => Set<LibraryImportRow>();
 
     public DbSet<StreamingLeavingItem> StreamingLeavingItems => Set<StreamingLeavingItem>();
 
