@@ -13,7 +13,7 @@ public sealed class MediaConnectionsApiFixture : IAsyncLifetime
         await context.Database.MigrateAsync();
     }
 
-    public async Task ResetAsync()
+    public static async Task ResetAsync()
     {
         await using var context = CreateContext();
         context.WatchedEpisodes.RemoveRange(context.WatchedEpisodes);

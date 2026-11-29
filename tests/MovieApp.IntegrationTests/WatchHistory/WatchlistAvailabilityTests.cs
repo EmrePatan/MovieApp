@@ -19,6 +19,9 @@ namespace MovieApp.IntegrationTests.WatchHistory;
 [Collection("WatchHistoryApi")]
 public sealed class WatchlistAvailabilityTests(WatchHistoryApiFixture fixture)
 {
+    private static readonly int[] NetflixProviderIds = [8];
+    private static readonly int[] NetflixAndPrimeProviderIds = [8, 119];
+
     private readonly HttpClient _client = fixture.Factory.CreateClient();
 
     [Fact]
@@ -75,7 +78,7 @@ public sealed class WatchlistAvailabilityTests(WatchHistoryApiFixture fixture)
             _client, fixture.Factory.Services, $"availability-tv-{Guid.NewGuid():N}@example.com");
         _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
-        (await _client.PutAsJsonAsync("/api/watch-platforms", new { providerIds = new[] { 8 }, region = "tr" }))
+        (await _client.PutAsJsonAsync("/api/watch-platforms", new { providerIds = NetflixProviderIds, region = "tr" }))
             .EnsureSuccessStatusCode();
 
         var now = DateTime.UtcNow;
@@ -130,8 +133,12 @@ public sealed class WatchlistAvailabilityTests(WatchHistoryApiFixture fixture)
         await fixture.ResetAsync();
         await ArrangeWatchlistedMovieAsync(platformIds: [8], region: "TR");
 
-        var invalid = await _client.PutAsJsonAsync("/api/watch-platforms", new { providerIds = new[] { 8 }, region = "T1" });
-        await _client.PutAsJsonAsync("/api/watch-platforms", new { providerIds = new[] { 8, 119 } });
+        var invalid = await _client.PutAsJsonAsync(
+            "/api/watch-platforms",
+            new { providerIds = NetflixProviderIds, region = "T1" });
+        await _client.PutAsJsonAsync(
+            "/api/watch-platforms",
+            new { providerIds = NetflixAndPrimeProviderIds });
 
         Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
         using var scope = fixture.Factory.Services.CreateScope();
