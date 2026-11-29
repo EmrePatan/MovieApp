@@ -390,15 +390,17 @@ public static partial class ImportFileParser
     private static string Key(ImportItem item) =>
         // Prefer TMDB so Trakt history + ratings for the same title collapse even when one row lacks IMDb.
         item.TmdbId is { } tmdb
-            ? $"tmdb:{tmdb}:{item.Kind}:{item.SeasonNumber}:{item.EpisodeNumber?.ToString() ?? item.EpisodeTitle}"
+            ? string.Create(
+                CultureInfo.InvariantCulture,
+                $"tmdb:{tmdb}:{item.Kind}:{item.SeasonNumber}:{item.EpisodeNumber?.ToString(CultureInfo.InvariantCulture) ?? item.EpisodeTitle}")
             : item.ImdbId
                 ?? string.Join(
                     '\u001f',
                     item.Kind,
                     item.Title.ToLowerInvariant(),
-                    item.Year,
-                    item.SeasonNumber,
-                    item.EpisodeNumber,
+                    item.Year?.ToString(CultureInfo.InvariantCulture),
+                    item.SeasonNumber?.ToString(CultureInfo.InvariantCulture),
+                    item.EpisodeNumber?.ToString(CultureInfo.InvariantCulture),
                     item.EpisodeTitle?.ToLowerInvariant());
 
     /// <summary>Rewatches and the same film in several files collapse into one row with the first watch date.</summary>
