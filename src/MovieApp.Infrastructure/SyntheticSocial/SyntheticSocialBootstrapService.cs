@@ -6,6 +6,7 @@ using MovieApp.Application.Abstractions.SyntheticSocial;
 using MovieApp.Application.Configuration;
 using MovieApp.Application.Services.Localization;
 using MovieApp.Domain.Entities;
+using MovieApp.Domain.Enums;
 using MovieApp.Domain.Users;
 using MovieApp.Infrastructure.Persistence;
 
@@ -66,6 +67,7 @@ public sealed class SyntheticSocialBootstrapService(
 
         await dbContext.SaveChangesAsync(cancellationToken);
         await EnsureBotAvatarsAsync(createdUsers, now, cancellationToken);
+        await EnsureBotLibraryAsync(createdUsers, now, cancellationToken);
 
         var userIds = createdUsers.Select(x => x.User.Id).ToList();
         var existingPersonas = await dbContext.SyntheticSocialPersonas
@@ -150,6 +152,14 @@ public sealed class SyntheticSocialBootstrapService(
             bio,
             null, null, null, null, null, null, null, null,
             now);
+
+        // Backdate membership so tenure milestones are not stuck at day-0.
+        var tenureDays = 21 + SyntheticBotCatalog.StableIndex(seed.Slug + ":tenure", 400);
+        var desiredCreated = now.AddDays(-tenureDays);
+        if (user.CreatedAt > desiredCreated)
+        {
+            user.CreatedAt = desiredCreated;
+        }
     }
 
     private async Task EnsureBotAvatarsAsync(
@@ -157,6 +167,15 @@ public sealed class SyntheticSocialBootstrapService(
         DateTime now,
         CancellationToken cancellationToken)
     {
+        // Real cinema faces from TMDB person stills already in DB (not Dicebear clones).
+        var profilePaths = await dbContext.People.AsNoTracking()
+            .Where(p => p.ProfilePath != null && p.ProfilePath != "")
+            .Select(p => p.ProfilePath!)
+            .Distinct()
+            .OrderBy(path => path)
+            .Take(800)
+            .ToListAsync(cancellationToken);
+
         var userIds = bots.Select(b => b.User.Id).ToList();
         var existingPictureLogins = await dbContext.UserExternalLogins
             .Where(login =>
@@ -166,16 +185,17 @@ public sealed class SyntheticSocialBootstrapService(
             .ToListAsync(cancellationToken);
 
         var byUser = existingPictureLogins.ToDictionary(login => login.UserId);
-        var added = 0;
+        var touched = false;
 
         foreach (var (user, seed) in bots)
         {
-            var pictureUrl = SyntheticBotCatalog.AvatarUrlForSlug(seed.Slug);
+            var pictureUrl = SyntheticBotCatalog.ResolveAvatarUrl(seed.Slug, profilePaths);
             if (byUser.TryGetValue(user.Id, out var existing))
             {
                 if (!string.Equals(existing.ProviderPictureUrl, pictureUrl, StringComparison.Ordinal))
                 {
                     existing.SetProviderPictureUrl(pictureUrl);
+                    touched = true;
                 }
 
                 continue;
@@ -190,10 +210,123 @@ public sealed class SyntheticSocialBootstrapService(
                 now);
             login.SetProviderPictureUrl(pictureUrl);
             dbContext.UserExternalLogins.Add(login);
-            added++;
+            touched = true;
         }
 
-        if (added > 0 || byUser.Count > 0)
+        if (touched)
+        {
+            await dbContext.SaveChangesAsync(cancellationToken);
+        }
+    }
+
+    private async Task EnsureBotLibraryAsync(
+        List<(User User, SyntheticBotCatalog.BotSeed Seed)> bots,
+        DateTime now,
+        CancellationToken cancellationToken)
+    {
+        var movieIds = await dbContext.Movies.AsNoTracking()
+            .Where(m => m.PosterPath != null && m.PosterPath != "")
+            .OrderByDescending(m => m.VoteCount)
+            .Select(m => m.Id)
+            .Take(400)
+            .ToListAsync(cancellationToken);
+
+        if (movieIds.Count == 0)
+        {
+            return;
+        }
+
+        var userIds = bots.Select(b => b.User.Id).ToList();
+        var existingWatchCounts = await dbContext.WatchedMovies.AsNoTracking()
+            .Where(w => userIds.Contains(w.UserId))
+            .GroupBy(w => w.UserId)
+            .Select(g => new { UserId = g.Key, Count = g.Count() })
+            .ToDictionaryAsync(x => x.UserId, x => x.Count, cancellationToken);
+
+        var existingRatedMovieIds = await dbContext.Ratings.AsNoTracking()
+            .Where(r => userIds.Contains(r.UserId) && r.MovieId != null)
+            .Select(r => new { r.UserId, MovieId = r.MovieId!.Value })
+            .ToListAsync(cancellationToken);
+        var ratedByUser = existingRatedMovieIds
+            .GroupBy(x => x.UserId)
+            .ToDictionary(g => g.Key, g => g.Select(x => x.MovieId).ToHashSet());
+
+        var existingWatchedPairs = await dbContext.WatchedMovies.AsNoTracking()
+            .Where(w => userIds.Contains(w.UserId))
+            .Select(w => new { w.UserId, w.MovieId })
+            .ToListAsync(cancellationToken);
+        var watchedByUser = existingWatchedPairs
+            .GroupBy(x => x.UserId)
+            .ToDictionary(g => g.Key, g => g.Select(x => x.MovieId).ToHashSet());
+
+        var addedWatches = 0;
+        var addedRatings = 0;
+
+        foreach (var (user, seed) in bots)
+        {
+            var desiredWatches = Math.Min(
+                SyntheticBotCatalog.DesiredWatchedCount(seed.Slug, seed.IsLurker),
+                movieIds.Count);
+            var haveWatches = existingWatchCounts.GetValueOrDefault(user.Id);
+            if (!watchedByUser.TryGetValue(user.Id, out var watchedSet))
+            {
+                watchedSet = [];
+                watchedByUser[user.Id] = watchedSet;
+            }
+
+            if (haveWatches < desiredWatches)
+            {
+                var start = SyntheticBotCatalog.StableIndex(seed.Slug + ":movie", movieIds.Count);
+                for (var i = 0; haveWatches < desiredWatches && i < movieIds.Count; i++)
+                {
+                    var movieId = movieIds[(start + i) % movieIds.Count];
+                    if (!watchedSet.Add(movieId))
+                    {
+                        continue;
+                    }
+
+                    var watchedAt = now.AddDays(-(1 + SyntheticBotCatalog.StableIndex(seed.Slug + movieId.ToString("N"), 180)));
+                    var row = WatchedMovie.Create(user.Id, movieId, now);
+                    row.SetWatchedDate(watchedAt, WatchDatePrecision.Exact, now);
+                    dbContext.WatchedMovies.Add(row);
+                    haveWatches++;
+                    addedWatches++;
+                }
+
+                existingWatchCounts[user.Id] = haveWatches;
+            }
+
+            var desiredRatings = SyntheticBotCatalog.DesiredRatingCount(haveWatches, seed.Slug);
+            if (!ratedByUser.TryGetValue(user.Id, out var ratedSet))
+            {
+                ratedSet = [];
+                ratedByUser[user.Id] = ratedSet;
+            }
+
+            if (ratedSet.Count >= desiredRatings)
+            {
+                continue;
+            }
+
+            foreach (var movieId in watchedSet)
+            {
+                if (ratedSet.Count >= desiredRatings)
+                {
+                    break;
+                }
+
+                if (!ratedSet.Add(movieId))
+                {
+                    continue;
+                }
+
+                var score = 4 + SyntheticBotCatalog.StableIndex(seed.Slug + ":score:" + movieId.ToString("N"), 7);
+                dbContext.Ratings.Add(Rating.CreateForMovie(user.Id, movieId, score, now));
+                addedRatings++;
+            }
+        }
+
+        if (addedWatches > 0 || addedRatings > 0)
         {
             await dbContext.SaveChangesAsync(cancellationToken);
         }

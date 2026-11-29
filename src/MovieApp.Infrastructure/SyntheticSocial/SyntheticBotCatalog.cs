@@ -20,8 +20,71 @@ internal static class SyntheticBotCatalog
         public string PublicHandle => string.IsNullOrWhiteSpace(Handle) ? Slug : Handle.Trim();
     }
 
+    /// <summary>Fallback only when the catalog has no person profile paths (empty DB / tests).</summary>
     public static string AvatarUrlForSlug(string slug) =>
         $"https://api.dicebear.com/9.x/notionists/png?seed={Uri.EscapeDataString(slug)}&size=128";
+
+    public static string TmdbAvatarUrl(string profilePath)
+    {
+        var path = profilePath.StartsWith('/') ? profilePath : "/" + profilePath;
+        return $"https://image.tmdb.org/t/p/w185{path}";
+    }
+
+    /// <summary>Stable TMDB face per slug when paths exist; otherwise Dicebear fallback.</summary>
+    public static string ResolveAvatarUrl(string slug, IReadOnlyList<string> profilePaths)
+    {
+        if (profilePaths.Count == 0)
+        {
+            return AvatarUrlForSlug(slug);
+        }
+
+        return TmdbAvatarUrl(profilePaths[StableIndex(slug, profilePaths.Count)]);
+    }
+
+    public static int StableIndex(string key, int length)
+    {
+        if (length <= 0)
+        {
+            return 0;
+        }
+
+        unchecked
+        {
+            uint hash = 2166136261;
+            foreach (var c in key.AsSpan())
+            {
+                hash ^= c;
+                hash *= 16777619;
+            }
+
+            return (int)(hash % (uint)length);
+        }
+    }
+
+    /// <summary>Target watched-movie count so follower seals are not all Level 1.</summary>
+    public static int DesiredWatchedCount(string slug, bool isLurker)
+    {
+        if (isLurker)
+        {
+            return StableIndex(slug, 5) == 0 ? 2 + StableIndex(slug + ":w", 6) : 0;
+        }
+
+        // 30–140 → mixes movies tiers (25/100) so levels spread past 1.
+        int[] buckets = [30, 40, 55, 80, 110, 140];
+        return buckets[StableIndex(slug, buckets.Length)];
+    }
+
+    public static int DesiredRatingCount(int watchedCount, string slug)
+    {
+        if (watchedCount <= 0)
+        {
+            return 0;
+        }
+
+        // Prefer enough ratings for tier 10/25/50 when watches allow.
+        var floor = Math.Min(watchedCount, 12 + StableIndex(slug + ":r", 50));
+        return Math.Clamp(floor, 1, watchedCount);
+    }
 
     /// <summary>Fixed seed list: first N active, rest lurkers (trimmed by options).</summary>
     public static IReadOnlyList<BotSeed> All { get; } =
