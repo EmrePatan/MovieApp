@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -24,7 +25,7 @@ public sealed class SyntheticSocialPlannerService(
         var opts = options.Value;
         var now = DateTime.UtcNow;
         var random = Random.Shared;
-        var dayBucket = now.ToString("yyyyMMddHH");
+        var dayBucket = now.ToString("yyyyMMddHH", CultureInfo.InvariantCulture);
 
         var personas = await dbContext.SyntheticSocialPersonas.AsNoTracking()
             .Where(p => !p.IsLurker)
@@ -59,7 +60,7 @@ public sealed class SyntheticSocialPlannerService(
             }
             catch (Exception ex)
             {
-                logger.LogDebug(ex, "Skipping synthetic plan action {ActionType}", actionType);
+                SyntheticSocialLogMessages.LogPlanActionSkipped(logger, ex, actionType);
                 continue;
             }
 
@@ -84,10 +85,7 @@ public sealed class SyntheticSocialPlannerService(
             await dbContext.SaveChangesAsync(cancellationToken);
         }
 
-        logger.LogInformation(
-            "Synthetic social planner enqueued {Count} actions for {Bots} active bots",
-            enqueued,
-            active.Count);
+        SyntheticSocialLogMessages.LogPlannerFinished(logger, enqueued, active.Count);
 
         return new SyntheticSocialPlannerResult(enqueued, active.Count);
     }

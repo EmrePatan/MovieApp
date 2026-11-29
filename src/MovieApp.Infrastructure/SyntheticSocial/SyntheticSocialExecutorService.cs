@@ -71,7 +71,7 @@ public sealed class SyntheticSocialExecutorService(
             }
             catch (Exception ex)
             {
-                logger.LogWarning(ex, "Synthetic action {ActionId} failed", action.Id);
+                SyntheticSocialLogMessages.LogActionFailed(logger, ex, action.Id);
                 action.MarkFailed(ex.Message, now);
                 failed++;
             }
@@ -82,8 +82,8 @@ public sealed class SyntheticSocialExecutorService(
             await dbContext.SaveChangesAsync(cancellationToken);
         }
 
-        logger.LogInformation(
-            "Synthetic executor claimed={Claimed} ok={Ok} skipped={Skipped} failed={Failed}",
+        SyntheticSocialLogMessages.LogExecutorFinished(
+            logger,
             due.Count,
             succeeded,
             skipped,

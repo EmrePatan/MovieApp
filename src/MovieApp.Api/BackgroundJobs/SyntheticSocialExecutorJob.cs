@@ -16,8 +16,8 @@ public sealed class SyntheticSocialExecutorJob(
             async () =>
             {
                 var result = await executorService.ExecuteDueAsync(CancellationToken.None);
-                logger.LogInformation(
-                    "SyntheticSocialExecutor finished. Claimed={Claimed} Ok={Ok} Skipped={Skipped} Failed={Failed}",
+                BackgroundJobLogMessages.LogSyntheticSocialExecutorFinished(
+                    logger,
                     result.Claimed,
                     result.Succeeded,
                     result.Skipped,

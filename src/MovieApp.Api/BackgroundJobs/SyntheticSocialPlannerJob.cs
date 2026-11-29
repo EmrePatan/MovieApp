@@ -16,8 +16,8 @@ public sealed class SyntheticSocialPlannerJob(
             async () =>
             {
                 var result = await plannerService.PlanAsync(CancellationToken.None);
-                logger.LogInformation(
-                    "SyntheticSocialPlanner finished. Enqueued={Enqueued} Bots={Bots}",
+                BackgroundJobLogMessages.LogSyntheticSocialPlannerFinished(
+                    logger,
                     result.ActionsEnqueued,
                     result.BotsConsidered);
             });

@@ -29,7 +29,7 @@ public sealed class SyntheticContentGenerator(
             }
             catch (Exception ex)
             {
-                logger.LogWarning(ex, "Synthetic LLM review generation failed; falling back to templates.");
+                SyntheticSocialLogMessages.LogLlmReviewFailed(logger, ex);
             }
         }
 

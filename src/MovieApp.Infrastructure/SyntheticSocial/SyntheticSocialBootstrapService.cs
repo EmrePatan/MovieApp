@@ -130,8 +130,8 @@ public sealed class SyntheticSocialBootstrapService(
 
         var activeCount = createdUsers.Count(x => !x.Seed.IsLurker);
         var lurkerCount = createdUsers.Count(x => x.Seed.IsLurker);
-        logger.LogInformation(
-            "Synthetic social bootstrap ready. Active={Active} Lurkers={Lurkers} Follows={Follows} Lists={Lists}",
+        SyntheticSocialLogMessages.LogBootstrapReady(
+            logger,
             activeCount,
             lurkerCount,
             followEdges,
