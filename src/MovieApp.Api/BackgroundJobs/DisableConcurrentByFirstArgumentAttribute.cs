@@ -14,10 +14,10 @@ public sealed class DisableConcurrentByFirstArgumentAttribute(string resourcePre
 {
     private const string LockItemKey = "DisableConcurrentByFirstArgumentLock";
 
-    public void OnPerforming(PerformingContext filterContext)
+    public void OnPerforming(PerformingContext context)
     {
-        var argument = filterContext.BackgroundJob.Job.Args.Count > 0
-            ? filterContext.BackgroundJob.Job.Args[0]?.ToString()
+        var argument = context.BackgroundJob.Job.Args.Count > 0
+            ? context.BackgroundJob.Job.Args[0]?.ToString()
             : null;
         if (string.IsNullOrWhiteSpace(argument))
         {
@@ -26,14 +26,14 @@ public sealed class DisableConcurrentByFirstArgumentAttribute(string resourcePre
         }
 
         var resource = $"{resourcePrefix}:{argument}";
-        filterContext.Items[LockItemKey] = filterContext.Connection.AcquireDistributedLock(
+        context.Items[LockItemKey] = context.Connection.AcquireDistributedLock(
             resource,
             TimeSpan.FromSeconds(timeoutSeconds));
     }
 
-    public void OnPerformed(PerformedContext filterContext)
+    public void OnPerformed(PerformedContext context)
     {
-        if (filterContext.Items.TryGetValue(LockItemKey, out var value) && value is IDisposable distributedLock)
+        if (context.Items.TryGetValue(LockItemKey, out var value) && value is IDisposable distributedLock)
         {
             distributedLock.Dispose();
         }
