@@ -16,6 +16,7 @@ using MovieApp.Application.Services.Discovery;
 using MovieApp.Application.Services.Search;
 using MovieApp.Application.Services.Reviews;
 using MovieApp.Application.Services.TvShows;
+using MovieApp.Application.Services.MediaConnections;
 using MovieApp.Application.Services.WatchHistory;
 using MovieApp.Application.Abstractions.ReleaseDetection;
 using MovieApp.Application.Services.ReleaseDetection;
@@ -185,6 +186,9 @@ public static class DependencyInjection
         services.AddScoped<MovieApp.Application.Services.LibraryImports.ILibraryImportJobRunner, MovieApp.Application.Services.LibraryImports.LibraryImportJobRunner>();
         services.AddScoped<MovieApp.Application.Services.LibraryImports.ILibraryImportJobService, MovieApp.Application.Services.LibraryImports.LibraryImportJobService>();
         services.AddScoped<IWatchStatusBatchService, WatchStatusBatchService>();
+
+        services.AddScoped<IMediaConnectionService, MediaConnectionService>();
+        services.AddScoped<IPlexWebhookService, PlexWebhookService>();
 
         services.AddScoped<IUnifiedSearchProviderIngestionService, UnifiedSearchProviderIngestionService>();
         services.AddScoped<ISearchService, SearchService>();

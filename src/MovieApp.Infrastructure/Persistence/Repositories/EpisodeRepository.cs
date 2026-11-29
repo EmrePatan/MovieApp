@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using MovieApp.Application.Abstractions.Persistence;
+using MovieApp.Application.Common;
 using MovieApp.Application.Models.Providers;
 using MovieApp.Application.Models.WatchHistory;
 using MovieApp.Application.Services.WatchHistory;
@@ -15,6 +16,24 @@ public sealed class EpisodeRepository(ApplicationDbContext dbContext) : IEpisode
             .AsNoTracking()
             .Include(episode => episode.Season)
             .FirstOrDefaultAsync(episode => episode.Id == id, cancellationToken);
+    }
+
+    public async Task<Episode?> GetByTmdbIdAsync(int tmdbId, CancellationToken cancellationToken = default) =>
+        await dbContext.Episodes
+            .AsNoTracking()
+            .FirstOrDefaultAsync(episode => episode.TmdbId == tmdbId, cancellationToken);
+
+    public async Task<Episode?> GetByImdbIdAsync(string imdbId, CancellationToken cancellationToken = default)
+    {
+        var normalized = ImdbIdNormalizer.Normalize(imdbId);
+        if (normalized is null)
+        {
+            return null;
+        }
+
+        return await dbContext.Episodes
+            .AsNoTracking()
+            .FirstOrDefaultAsync(episode => episode.ImdbId == normalized, cancellationToken);
     }
 
     public Task<bool> ExistsAsync(Guid id, CancellationToken cancellationToken = default) =>

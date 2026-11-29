@@ -309,6 +309,8 @@ public static class DependencyInjection
 
         services.AddScoped<IUserExternalLoginRepository, UserExternalLoginRepository>();
 
+        services.AddScoped<IMediaConnectionRepository, MediaConnectionRepository>();
+
         services.AddScoped<IUserAvatarReadRepository, UserAvatarReadRepository>();
         services.AddScoped<IUserAvatarImageProcessor, UserAvatarImageProcessor>();
         services.AddUserAvatarStorage(configuration);
