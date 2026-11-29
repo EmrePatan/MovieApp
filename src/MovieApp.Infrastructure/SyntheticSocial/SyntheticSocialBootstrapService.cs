@@ -45,7 +45,7 @@ public sealed class SyntheticSocialBootstrapService(
                     existing.IsBot = true;
                 }
 
-                ApplyBotProfile(existing, seed, random, now, refreshBio: false);
+                ApplyBotProfile(existing, seed, now);
                 createdUsers.Add((existing, seed));
                 continue;
             }
@@ -58,7 +58,7 @@ public sealed class SyntheticSocialBootstrapService(
                 now);
             user.IsBot = true;
             user.MarkEmailVerified(now);
-            ApplyBotProfile(user, seed, random, now, refreshBio: true);
+            ApplyBotProfile(user, seed, now);
             dbContext.Users.Add(user);
             existingByEmail[normalized] = user;
             createdUsers.Add((user, seed));
@@ -140,14 +140,11 @@ public sealed class SyntheticSocialBootstrapService(
     private static void ApplyBotProfile(
         User user,
         SyntheticBotCatalog.BotSeed seed,
-        Random random,
-        DateTime now,
-        bool refreshBio)
+        DateTime now)
     {
         user.UserName = seed.PublicHandle;
-        var bio = refreshBio || string.IsNullOrWhiteSpace(user.Bio)
-            ? SyntheticContentSnippetBank.PickBio(seed.Locale, random)
-            : user.Bio;
+        // Slug-stable pick overwrites samey old bank lines on every bootstrap.
+        var bio = SyntheticContentSnippetBank.PickBio(seed.Locale, seed.Slug);
         user.UpdateProfile(
             seed.DisplayName,
             bio,
