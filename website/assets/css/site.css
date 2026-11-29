@@ -1,17 +1,19 @@
 :root {
+  /* Aligned with MovieApp.Mobile src/theme/colors.ts */
   color-scheme: dark;
-  --bg: #0a0a0f;
-  --surface: #14141c;
-  --surface-elevated: #1c1c27;
-  --border: #2a2a38;
-  --text: #f4f1ea;
-  --text-muted: #b8b3a8;
+  --bg: #050508;
+  --surface: #0c0c12;
+  --surface-elevated: #14141c;
+  --border: #2a2a3a;
+  --text: #f5f5f7;
+  --text-muted: #a1a1b5;
   --accent: #c4a35a;
+  --accent-strong: #d4b36a;
   --accent-soft: rgba(196, 163, 90, 0.14);
   --max-width: 760px;
   --page-width: 1080px;
-  --font-body: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-display: Georgia, "Times New Roman", serif;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
 * {
@@ -187,8 +189,9 @@ img {
 }
 
 .button-primary {
-  background: var(--accent);
-  color: #111;
+  background: var(--accent-strong);
+  color: #1a1408;
+  border-color: rgba(255, 240, 200, 0.55);
 }
 
 .button-secondary {

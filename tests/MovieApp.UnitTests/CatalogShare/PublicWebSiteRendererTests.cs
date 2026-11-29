@@ -13,12 +13,12 @@ public sealed class PublicWebSiteRendererTests
     }));
 
     [Fact]
-    public void RenderLanding_IncludesCanonicalTrendingAndCta()
+    public void RenderLanding_IncludesCanonicalTrendingAndGetAppCta()
     {
         var movieId = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
         var model = new PublicWebLandingPageModel(
             "https://moviecaveapp.com/",
-            "https://open.moviecaveapp.com/movie/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+            "https://moviecaveapp.com/app",
             [
                 new PublicWebCatalogCard(
                     movieId,
@@ -37,6 +37,33 @@ public sealed class PublicWebSiteRendererTests
         Assert.Contains("Trend Filmler", html, StringComparison.Ordinal);
         Assert.Contains("/movie/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa", html, StringComparison.Ordinal);
         Assert.Contains("Movie Cave", html, StringComparison.Ordinal);
-        Assert.Contains("open.moviecaveapp.com", html, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("https://moviecaveapp.com/app", html, StringComparison.Ordinal);
+        Assert.Contains("Tümünü gör", html, StringComparison.Ordinal);
+        Assert.Contains("--accent:#C4A35A", html, StringComparison.Ordinal);
+        Assert.Contains("--bg:#050508", html, StringComparison.Ordinal);
+        Assert.Contains("theme-color", html, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void RenderContentPage_KeepsOpenInAppDeepLinkAndGetAppSecondary()
+    {
+        var movieId = Guid.Parse("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb");
+        var model = new CatalogPublicSharePageModel(
+            CatalogShareContentKind.Movie,
+            movieId,
+            "Example",
+            "Overview text",
+            2020,
+            ["Drama"],
+            "/poster.jpg",
+            8.1m,
+            "https://moviecaveapp.com/movie/bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
+            "https://open.moviecaveapp.com/movie/bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb");
+
+        var html = _renderer.RenderContentPage(model, "en");
+
+        Assert.Contains("open.moviecaveapp.com/movie/", html, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("https://moviecaveapp.com/app", html, StringComparison.Ordinal);
+        Assert.Contains("Get the app", html, StringComparison.Ordinal);
     }
 }

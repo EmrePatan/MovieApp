@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Net;
 using System.Text;
 using Microsoft.Extensions.Options;
 using MovieApp.Application.Configuration;
@@ -8,47 +7,107 @@ namespace MovieApp.Application.Services.CatalogShare;
 
 public sealed class PublicWebSiteRenderer(IOptions<CatalogShareOptions> catalogShareOptions)
 {
+    /// <summary>
+    /// Visual tokens mirror MovieApp.Mobile <c>src/theme/colors.ts</c> / glass / layout poster rails.
+    /// </summary>
     private const string SharedStyles =
-        "<style>:root{color-scheme:dark;--bg:#0a0a0f;--text:#f4f4f5;--muted:#a1a1aa;--accent:#e8c872;--card:#12121a;--border:rgba(255,255,255,.08)}"
-        + "body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}"
-        + "a{color:inherit;text-decoration:none}.site{max-width:1100px;margin:0 auto;padding:20px 16px 48px}"
-        + ".top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px;flex-wrap:wrap}"
-        + ".logo{display:inline-flex;align-items:center;line-height:0}.logo img{display:block;height:36px;width:auto}"
-        + ".nav{display:flex;gap:18px;font-size:.95rem}.nav a{color:var(--muted)}.nav a:hover{color:var(--text)}"
-        + ".cta{display:inline-block;padding:10px 18px;border-radius:999px;background:var(--accent);color:#1a1408;font-weight:700}"
-        + ".hero{margin-bottom:36px}.hero h1{font-size:clamp(1.6rem,4vw,2.4rem);margin:0 0 10px;line-height:1.15}"
-        + ".hero p{color:var(--muted);max-width:52ch;line-height:1.55;margin:0}"
-        + ".section{margin-bottom:36px}.section h2{font-size:1.15rem;margin:0 0 14px;color:var(--text)}"
-        + ".rail{display:flex;gap:14px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}"
-        + ".card{flex:0 0 132px;scroll-snap-align:start;background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden}"
+        "<style>"
+        + ":root{color-scheme:dark;--bg:#050508;--surface:#0C0C12;--surface-elevated:#14141C;--text:#F5F5F7;"
+        + "--text-secondary:#A1A1B5;--muted:#6B6B80;--accent:#C4A35A;--accent-strong:#D4B36A;"
+        + "--border:#2A2A3A;--glass:rgba(255,255,255,.07);--glass-border:rgba(255,255,255,.18);"
+        + "--accent-tint:rgba(196,163,90,.14);--poster-w:120px}"
+        + "*,*::before,*::after{box-sizing:border-box}"
+        + "html{scroll-behavior:smooth}"
+        + "@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}"
+        + "body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;"
+        + "background:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(196,163,90,.1),transparent 55%),var(--bg);"
+        + "color:var(--text);line-height:1.5;-webkit-font-smoothing:antialiased}"
+        + "a{color:var(--accent);text-decoration:none}"
+        + "a:hover{color:var(--accent-strong)}"
+        + "img{max-width:100%;height:auto;display:block}"
+        + ".skip{position:absolute;left:-9999px;top:0;background:var(--accent);color:#111;padding:.75rem 1rem;z-index:100}"
+        + ".skip:focus{left:1rem;top:1rem}"
+        + ":focus-visible{outline:2px solid var(--accent-strong);outline-offset:3px}"
+        + ".site{max-width:1100px;margin:0 auto;padding:0 16px 48px}"
+        + ".top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;"
+        + "gap:12px;flex-wrap:wrap;margin:0 -16px 28px;padding:12px 16px;"
+        + "background:rgba(8,8,14,.82);border-bottom:1px solid var(--border);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}"
+        + ".logo{display:inline-flex;align-items:center;line-height:0;flex-shrink:0}"
+        + ".logo img{height:36px;width:auto}"
+        + ".nav{display:flex;gap:16px;font-size:.95rem;font-weight:500}"
+        + ".nav a{color:var(--text-secondary);min-height:44px;display:inline-flex;align-items:center}"
+        + ".nav a:hover,.nav a[aria-current=page]{color:var(--text)}"
+        + ".cta,.button-primary{display:inline-flex;align-items:center;justify-content:center;min-height:44px;"
+        + "padding:10px 18px;border-radius:999px;background:var(--accent-strong);color:#1a1408;font-weight:700;"
+        + "border:1px solid rgba(255,240,200,.55);white-space:nowrap}"
+        + ".cta:hover,.button-primary:hover{color:#1a1408;filter:brightness(1.05)}"
+        + ".button-secondary{display:inline-flex;align-items:center;justify-content:center;min-height:44px;"
+        + "padding:10px 18px;border-radius:999px;background:var(--glass);color:var(--text);"
+        + "border:1px solid var(--glass-border);font-weight:600}"
+        + ".hero{margin-bottom:32px;padding:8px 0 4px}"
+        + ".hero h1{font-size:clamp(1.75rem,4.5vw,2.5rem);margin:0 0 10px;line-height:1.15;letter-spacing:.01em;font-weight:700}"
+        + ".hero p{color:var(--text-secondary);max-width:42ch;line-height:1.55;margin:0;font-size:1.05rem}"
+        + ".hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}"
+        + ".section{margin-bottom:32px}"
+        + ".section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}"
+        + ".section-head h2{font-size:1.125rem;margin:0;font-weight:600;letter-spacing:.15px}"
+        + ".see-all{color:var(--accent);font-size:.75rem;font-weight:600;min-height:44px;display:inline-flex;align-items:center}"
+        + ".see-all:hover{color:var(--accent-strong)}"
+        + ".rail{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scroll-snap-type:x mandatory;"
+        + "-webkit-overflow-scrolling:touch;scrollbar-width:none}"
+        + ".rail::-webkit-scrollbar{display:none}"
+        + ".card{flex:0 0 var(--poster-w);scroll-snap-align:start;color:inherit;border-radius:10px;overflow:hidden;"
+        + "transition:transform .15s ease}"
+        + ".card:hover{transform:translateY(-2px);color:inherit}"
+        + ".card img{width:100%;aspect-ratio:2/3;object-fit:cover;background:var(--surface-elevated);border-radius:10px;"
+        + "border:1px solid rgba(255,255,255,.08)}"
+        + ".card-body{padding:8px 2px 0}"
+        + ".card-title{font-size:.8125rem;font-weight:600;line-height:1.25;margin:0 0 2px;"
+        + "display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}"
+        + ".card-meta{font-size:.75rem;color:var(--muted);margin:0}"
+        + ".grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--poster-w),1fr));gap:16px 8px}"
         + ".grid>.card{flex:unset}"
-        + ".card img{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;background:#1a1a24}"
-        + ".card-body{padding:10px}.card-title{font-size:.85rem;font-weight:600;line-height:1.25;margin:0 0 4px}"
-        + ".card-meta{font-size:.75rem;color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:14px}"
-        + ".value{padding:28px 20px;border-radius:16px;background:linear-gradient(135deg,#14141f,#0f0f16);border:1px solid var(--border)}"
-        + ".value h2{margin:0 0 14px;font-size:1.25rem}.value ul{margin:0;padding-left:18px;color:var(--muted);line-height:1.7}"
-        + ".detail-card{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start}.detail-poster{width:180px;border-radius:12px;border:1px solid var(--border)}"
-        + ".detail-meta{flex:1;min-width:240px}.detail-meta h1{margin:0 0 8px;font-size:1.7rem}.muted{color:var(--muted)}"
-        + ".actions{margin-top:22px}.button-primary{display:inline-block;padding:12px 18px;border-radius:999px;background:var(--accent);color:#1a1408;font-weight:700}"
-        + ".footer{margin-top:40px;font-size:.8rem;color:var(--muted);text-align:center}</style>";
+        + ".value{padding:24px 20px;border-radius:16px;background:var(--glass);border:1px solid var(--glass-border)}"
+        + ".value h2{margin:0 0 14px;font-size:1.25rem;font-weight:700}"
+        + ".value ul{margin:0;padding-left:18px;color:var(--text-secondary);line-height:1.7}"
+        + ".value-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}"
+        + ".detail-card{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start}"
+        + ".detail-poster{width:min(180px,42vw);border-radius:12px;border:1px solid var(--border);background:var(--surface-elevated)}"
+        + ".detail-meta{flex:1;min-width:240px}"
+        + ".detail-meta h1{margin:0 0 8px;font-size:clamp(1.4rem,3vw,1.85rem);font-weight:700;line-height:1.2}"
+        + ".muted{color:var(--text-secondary)}"
+        + ".actions{margin-top:22px;display:flex;flex-wrap:wrap;gap:10px}"
+        + ".footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--border);font-size:.85rem;color:var(--muted)}"
+        + ".footer-links{display:flex;flex-wrap:wrap;gap:8px 16px;margin-bottom:10px}"
+        + ".footer-links a{color:var(--muted);min-height:44px;display:inline-flex;align-items:center}"
+        + ".footer-links a:hover{color:var(--text)}"
+        + "@media(max-width:540px){.top{gap:10px}.nav{order:3;width:100%;justify-content:flex-start}"
+        + ".cta{margin-left:auto}.hero-actions .cta,.hero-actions .button-secondary,.value-actions .cta{flex:1 1 100%;text-align:center}}"
+        + "</style>";
 
     public string RenderLanding(PublicWebLandingPageModel model, string? acceptLanguageHeader)
     {
         var shareOptions = catalogShareOptions.Value;
         var site = PublicWebSiteCopy.Resolve(acceptLanguageHeader);
         var language = CatalogShareWebCopy.HtmlLang(CatalogShareWebCopy.ResolveLanguageCode(acceptLanguageHeader));
-        var canonical = model.CanonicalPageUrl;
+        var getAppUrl = BuildGetAppUrl();
 
         var builder = new StringBuilder();
-        AppendHead(builder, site.SiteTitle, site.SiteDescription, canonical, null, language);
-        builder.Append("<body><div class=\"site\">");
-        AppendHeader(builder, site, model.OpenAppUrl);
-        builder.Append("<section class=\"hero\"><h1>").Append(Encode(site.SiteTitle)).Append("</h1><p>")
-            .Append(Encode(site.SiteDescription)).Append("</p></section>");
-        AppendRailSection(builder, site.TrendingMovies, model.TrendingMovies, site, shareOptions);
-        AppendRailSection(builder, site.TrendingTv, model.TrendingTvShows, site, shareOptions);
-        AppendValueSection(builder, site);
-        AppendFooter(builder);
+        AppendHead(builder, site.SiteTitle, site.SiteDescription, model.CanonicalPageUrl, null, language);
+        builder.Append("<body><a class=\"skip\" href=\"#main\">Skip to content</a><div class=\"site\">");
+        AppendHeader(builder, site, getAppUrl);
+        builder.Append("<main id=\"main\">");
+        builder.Append("<section class=\"hero\"><h1>").Append(Encode(site.HeroHeadline)).Append("</h1><p>")
+            .Append(Encode(site.SiteDescription)).Append("</p>")
+            .Append("<div class=\"hero-actions\"><a class=\"cta\" href=\"").Append(Encode(getAppUrl)).Append("\">")
+            .Append(Encode(site.GetTheApp)).Append("</a>")
+            .Append("<a class=\"button-secondary\" href=\"/movies\">").Append(Encode(site.NavMovies))
+            .Append("</a></div></section>");
+        AppendRailSection(builder, site.TrendingMovies, "/movies", model.TrendingMovies, site, shareOptions);
+        AppendRailSection(builder, site.TrendingTv, "/tv", model.TrendingTvShows, site, shareOptions);
+        AppendValueSection(builder, site, getAppUrl);
+        builder.Append("</main>");
+        AppendFooter(builder, site);
         builder.Append("</div></body></html>");
         return builder.ToString();
     }
@@ -57,13 +116,14 @@ public sealed class PublicWebSiteRenderer(IOptions<CatalogShareOptions> catalogS
     {
         var site = PublicWebSiteCopy.Resolve(acceptLanguageHeader);
         var language = CatalogShareWebCopy.HtmlLang(CatalogShareWebCopy.ResolveLanguageCode(acceptLanguageHeader));
+        var getAppUrl = BuildGetAppUrl();
+        var shareOptions = catalogShareOptions.Value;
 
         var builder = new StringBuilder();
-        var shareOptions = catalogShareOptions.Value;
-        var openAppUrl = ResolveListingOpenAppUrl(model);
         AppendHead(builder, model.PageTitle, model.PageDescription, model.CanonicalPageUrl, null, language);
-        builder.Append("<body><div class=\"site\">");
-        AppendHeader(builder, site, openAppUrl);
+        builder.Append("<body><a class=\"skip\" href=\"#main\">Skip to content</a><div class=\"site\">");
+        AppendHeader(builder, site, getAppUrl);
+        builder.Append("<main id=\"main\">");
         builder.Append("<section class=\"section\"><h1>").Append(Encode(model.PageTitle.Split('—')[0].Trim()))
             .Append("</h1><p class=\"muted\">").Append(Encode(model.PageDescription)).Append("</p></section>");
         builder.Append("<section class=\"section\"><div class=\"grid\">");
@@ -72,8 +132,8 @@ public sealed class PublicWebSiteRenderer(IOptions<CatalogShareOptions> catalogS
             AppendGridCard(builder, card, site, shareOptions);
         }
 
-        builder.Append("</div></section>");
-        AppendFooter(builder);
+        builder.Append("</div></section></main>");
+        AppendFooter(builder, site);
         builder.Append("</div></body></html>");
         return builder.ToString();
     }
@@ -90,13 +150,14 @@ public sealed class PublicWebSiteRenderer(IOptions<CatalogShareOptions> catalogS
         var posterUrl = ResolvePosterUrl(model.PosterPath);
         var ogType = model.ContentKind == CatalogShareContentKind.Movie ? "video.movie" : "video.tv_show";
         var rating = FormatRating(model.VoteAverage, site.RatingLabel);
+        var getAppUrl = BuildGetAppUrl();
 
         var builder = new StringBuilder();
         var description = Truncate(model.Overview, 200);
         AppendHead(builder, $"{titleWithYear} — Movie Cave", description, model.CanonicalPageUrl, posterUrl, language, ogType);
-        builder.Append("<body><div class=\"site\">");
-        AppendHeader(builder, site, model.OpenInAppUrl);
-        builder.Append("<article class=\"detail-card\"><img class=\"detail-poster\" src=\"")
+        builder.Append("<body><a class=\"skip\" href=\"#main\">Skip to content</a><div class=\"site\">");
+        AppendHeader(builder, site, getAppUrl);
+        builder.Append("<main id=\"main\"><article class=\"detail-card\"><img class=\"detail-poster\" src=\"")
             .Append(Encode(posterUrl)).Append("\" alt=\"").Append(Encode(model.Title))
             .Append("\" width=\"180\" height=\"270\" loading=\"lazy\" /><div class=\"detail-meta\"><h1>")
             .Append(Encode(model.Title));
@@ -123,9 +184,11 @@ public sealed class PublicWebSiteRenderer(IOptions<CatalogShareOptions> catalogS
         }
 
         builder.Append("<div class=\"actions\"><a class=\"button-primary\" href=\"")
-            .Append(Encode(model.OpenInAppUrl)).Append("\">").Append(Encode(detail.OpenInApp)).Append("</a></div>")
-            .Append("</div></article>");
-        AppendFooter(builder);
+            .Append(Encode(model.OpenInAppUrl)).Append("\">").Append(Encode(detail.OpenInApp)).Append("</a>")
+            .Append("<a class=\"button-secondary\" href=\"").Append(Encode(getAppUrl)).Append("\">")
+            .Append(Encode(site.GetTheApp)).Append("</a></div>")
+            .Append("</div></article></main>");
+        AppendFooter(builder, site);
         builder.Append("</div></body></html>");
         return builder.ToString();
     }
@@ -139,6 +202,7 @@ public sealed class PublicWebSiteRenderer(IOptions<CatalogShareOptions> catalogS
         var language = CatalogShareWebCopy.HtmlLang(CatalogShareWebCopy.ResolveLanguageCode(acceptLanguageHeader));
         var shareOptions = catalogShareOptions.Value;
         var ogImage = CatalogShareWebUrls.BuildPublicAppIconImageUrl(shareOptions);
+        var getAppUrl = BuildGetAppUrl();
 
         var builder = new StringBuilder();
         AppendHead(
@@ -151,9 +215,9 @@ public sealed class PublicWebSiteRenderer(IOptions<CatalogShareOptions> catalogS
             ogImageWidth: 1024,
             ogImageHeight: 1024,
             twitterCard: "summary");
-        builder.Append("<body><div class=\"site\">");
-        AppendHeader(builder, site, openAppUrl);
-        builder.Append("<section class=\"section\"><h1>").Append(Encode(model.Heading)).Append("</h1>");
+        builder.Append("<body><a class=\"skip\" href=\"#main\">Skip to content</a><div class=\"site\">");
+        AppendHeader(builder, site, getAppUrl);
+        builder.Append("<main id=\"main\"><section class=\"section\"><h1>").Append(Encode(model.Heading)).Append("</h1>");
         if (!string.IsNullOrEmpty(model.ItemCountLabel))
         {
             builder.Append("<p class=\"muted\">").Append(Encode(model.ItemCountLabel)).Append("</p>");
@@ -180,7 +244,14 @@ public sealed class PublicWebSiteRenderer(IOptions<CatalogShareOptions> catalogS
             builder.Append("</div></section>");
         }
 
-        AppendFooter(builder);
+        if (!string.IsNullOrWhiteSpace(openAppUrl))
+        {
+            builder.Append("<div class=\"actions\"><a class=\"button-primary\" href=\"")
+                .Append(Encode(openAppUrl)).Append("\">").Append(Encode(site.OpenMovieCave)).Append("</a></div>");
+        }
+
+        builder.Append("</main>");
+        AppendFooter(builder, site);
         builder.Append("</div></body></html>");
         return builder.ToString();
     }
@@ -191,21 +262,27 @@ public sealed class PublicWebSiteRenderer(IOptions<CatalogShareOptions> catalogS
         var site = PublicWebSiteCopy.Resolve(acceptLanguageHeader);
         var language = CatalogShareWebCopy.HtmlLang(CatalogShareWebCopy.ResolveLanguageCode(acceptLanguageHeader));
         var homeUrl = catalogShareOptions.Value.PublicWebBaseUrl.TrimEnd('/');
+        var getAppUrl = BuildGetAppUrl();
 
         var builder = new StringBuilder();
         builder.Append("<!DOCTYPE html><html lang=\"").Append(language).Append("\"><head><meta charset=\"utf-8\" />")
             .Append("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />")
+            .Append("<meta name=\"theme-color\" content=\"#050508\" />")
             .Append("<meta name=\"robots\" content=\"noindex\" />")
+            .Append("<link rel=\"icon\" href=\"/assets/images/movie-cave-logo.png\" type=\"image/png\" />")
             .Append("<title>").Append(Encode(copy.ContentNotFoundTitle)).Append(" — Movie Cave</title>")
             .Append(SharedStyles).Append("</head>");
         builder.Append("<body><div class=\"site\">");
-        AppendHeader(builder, site, homeUrl);
-        builder.Append("<h1>").Append(Encode(copy.ContentNotFoundTitle)).Append("</h1><p>")
-            .Append(Encode(copy.ContentNotFoundBody)).Append("</p>");
-        AppendFooter(builder);
+        AppendHeader(builder, site, getAppUrl);
+        builder.Append("<main><h1>").Append(Encode(copy.ContentNotFoundTitle)).Append("</h1><p>")
+            .Append(Encode(copy.ContentNotFoundBody)).Append("</p>")
+            .Append("<p><a class=\"button-secondary\" href=\"").Append(Encode(homeUrl)).Append("\">Movie Cave</a></p></main>");
+        AppendFooter(builder, site);
         builder.Append("</div></body></html>");
         return builder.ToString();
     }
+
+    private string BuildGetAppUrl() => $"{catalogShareOptions.Value.PublicWebBaseUrl.TrimEnd('/')}/app";
 
     private static void AppendHead(
         StringBuilder builder,
@@ -221,6 +298,8 @@ public sealed class PublicWebSiteRenderer(IOptions<CatalogShareOptions> catalogS
     {
         builder.Append("<!DOCTYPE html><html lang=\"").Append(language).Append("\"><head><meta charset=\"utf-8\" />")
             .Append("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />")
+            .Append("<meta name=\"theme-color\" content=\"#050508\" />")
+            .Append("<link rel=\"icon\" href=\"/assets/images/movie-cave-logo.png\" type=\"image/png\" />")
             .Append("<title>").Append(Encode(title)).Append("</title>")
             .Append("<meta name=\"description\" content=\"").Append(Encode(description)).Append("\" />")
             .Append("<link rel=\"canonical\" href=\"").Append(Encode(canonicalUrl)).Append("\" />")
@@ -250,33 +329,25 @@ public sealed class PublicWebSiteRenderer(IOptions<CatalogShareOptions> catalogS
         builder.Append(SharedStyles).Append("</head>");
     }
 
-    private string ResolveListingOpenAppUrl(PublicWebCatalogListingPageModel model)
+    private static void AppendHeader(StringBuilder builder, PublicWebSiteCopy.SiteCopy site, string getAppUrl)
     {
-        if (model.Items.Count == 0)
-        {
-            return model.CanonicalPageUrl;
-        }
-
-        var segment = model.ContentKind == "movie" ? "movie" : "tv";
-        return CatalogShareWebUrls.BuildAppOpenUrl(catalogShareOptions.Value, segment, model.Items[0].Id);
-    }
-
-    private static void AppendHeader(StringBuilder builder, PublicWebSiteCopy.SiteCopy site, string openAppUrl)
-    {
-        builder.Append("<header class=\"top\"><a class=\"logo\" href=\"/\"><img src=\"/assets/images/movie-cave-logo.png\" alt=\"Movie Cave\" width=\"148\" height=\"40\" loading=\"eager\" /></a><nav class=\"nav\"><a href=\"/movies\">")
+        builder.Append("<header class=\"top\"><a class=\"logo\" href=\"/\"><img src=\"/assets/images/movie-cave-logo.png\" alt=\"Movie Cave\" width=\"148\" height=\"40\" loading=\"eager\" /></a><nav class=\"nav\" aria-label=\"Primary\"><a href=\"/movies\">")
             .Append(Encode(site.NavMovies)).Append("</a><a href=\"/tv\">").Append(Encode(site.NavTv))
-            .Append("</a></nav><a class=\"cta\" href=\"").Append(Encode(openAppUrl)).Append("\">")
+            .Append("</a></nav><a class=\"cta\" href=\"").Append(Encode(getAppUrl)).Append("\">")
             .Append(Encode(site.OpenMovieCave)).Append("</a></header>");
     }
 
     private static void AppendRailSection(
         StringBuilder builder,
         string title,
+        string seeAllHref,
         IReadOnlyList<PublicWebCatalogCard> cards,
         PublicWebSiteCopy.SiteCopy site,
         CatalogShareOptions shareOptions)
     {
-        builder.Append("<section class=\"section\"><h2>").Append(Encode(title)).Append("</h2><div class=\"rail\">");
+        builder.Append("<section class=\"section\"><div class=\"section-head\"><h2>").Append(Encode(title))
+            .Append("</h2><a class=\"see-all\" href=\"").Append(Encode(seeAllHref)).Append("\">")
+            .Append(Encode(site.SeeAll)).Append("</a></div><div class=\"rail\">");
         foreach (var card in cards)
         {
             AppendRailCard(builder, card, site, shareOptions);
@@ -294,7 +365,8 @@ public sealed class PublicWebSiteRenderer(IOptions<CatalogShareOptions> catalogS
         var poster = ResolvePosterUrlStatic(card.PosterPath, shareOptions);
         builder.Append("<a class=\"card\" href=\"").Append(Encode(card.CanonicalDetailUrl)).Append("\">")
             .Append("<img src=\"").Append(Encode(poster)).Append("\" alt=\"").Append(Encode(card.Title))
-            .Append("\" loading=\"lazy\" /><div class=\"card-body\"><p class=\"card-title\">").Append(Encode(card.Title))
+            .Append("\" width=\"120\" height=\"180\" loading=\"lazy\" /><div class=\"card-body\"><p class=\"card-title\">")
+            .Append(Encode(card.Title))
             .Append("</p><p class=\"card-meta\">").Append(Encode(FormatCardMeta(card.Year, card.VoteAverage, site)))
             .Append("</p></div></a>");
     }
@@ -308,17 +380,23 @@ public sealed class PublicWebSiteRenderer(IOptions<CatalogShareOptions> catalogS
         AppendRailCard(builder, card, site, shareOptions);
     }
 
-    private static void AppendValueSection(StringBuilder builder, PublicWebSiteCopy.SiteCopy site)
+    private static void AppendValueSection(StringBuilder builder, PublicWebSiteCopy.SiteCopy site, string getAppUrl)
     {
         builder.Append("<section class=\"value\"><h2>").Append(Encode(site.ValueHeadline)).Append("</h2><ul><li>")
             .Append(Encode(site.ValueDiscover)).Append("</li><li>").Append(Encode(site.ValueRatings))
             .Append("</li><li>").Append(Encode(site.ValueLibrary)).Append("</li><li>")
-            .Append(Encode(site.ValueEpisodes)).Append("</li></ul></section>");
+            .Append(Encode(site.ValueEpisodes)).Append("</li></ul>")
+            .Append("<div class=\"value-actions\"><a class=\"cta\" href=\"").Append(Encode(getAppUrl)).Append("\">")
+            .Append(Encode(site.GetTheApp)).Append("</a></div></section>");
     }
 
-    private static void AppendFooter(StringBuilder builder)
+    private static void AppendFooter(StringBuilder builder, PublicWebSiteCopy.SiteCopy site)
     {
-        builder.Append("<footer class=\"footer\">Movie Cave</footer>");
+        builder.Append("<footer class=\"footer\"><div class=\"footer-links\">")
+            .Append("<a href=\"/privacy/\">").Append(Encode(site.Privacy)).Append("</a>")
+            .Append("<a href=\"/terms/\">").Append(Encode(site.Terms)).Append("</a>")
+            .Append("<a href=\"/app\">").Append(Encode(site.GetTheApp)).Append("</a>")
+            .Append("</div><p>Movie Cave</p></footer>");
     }
 
     private string ResolvePosterUrl(string? posterPath) => ResolvePosterUrlStatic(posterPath, catalogShareOptions.Value);
@@ -368,7 +446,24 @@ public sealed class PublicWebSiteRenderer(IOptions<CatalogShareOptions> catalogS
         return $"{ratingLabel} {voteAverage.Value.ToString("0.0", CultureInfo.InvariantCulture)} ★";
     }
 
-    private static string Encode(string? value) => WebUtility.HtmlEncode(value ?? string.Empty);
+    /// <summary>
+    /// Escape HTML special characters only. Keep Unicode letters intact for UTF-8 pages
+    /// (WebUtility.HtmlEncode would turn Turkish/German copy into numeric entities).
+    /// </summary>
+    private static string Encode(string? value)
+    {
+        if (string.IsNullOrEmpty(value))
+        {
+            return string.Empty;
+        }
+
+        return value
+            .Replace("&", "&amp;", StringComparison.Ordinal)
+            .Replace("<", "&lt;", StringComparison.Ordinal)
+            .Replace(">", "&gt;", StringComparison.Ordinal)
+            .Replace("\"", "&quot;", StringComparison.Ordinal)
+            .Replace("'", "&#39;", StringComparison.Ordinal);
+    }
 
     private static string Truncate(string? value, int maxLength)
     {

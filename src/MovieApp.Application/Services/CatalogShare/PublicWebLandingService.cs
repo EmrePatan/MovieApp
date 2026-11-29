@@ -22,13 +22,10 @@ public sealed class PublicWebLandingService(
         var options = catalogShareOptions.Value;
         var canonical = options.PublicWebBaseUrl.TrimEnd('/');
 
-        var openAppUrl = movies.Count > 0
-            ? CatalogShareWebUrls.BuildAppOpenUrl(options, "movie", movies[0].Id)
-            : tv.Count > 0
-                ? CatalogShareWebUrls.BuildAppOpenUrl(options, "tv", tv[0].Id)
-                : $"{canonical}/movies";
+        // Landing CTA sends users to the store redirect page, not a random deep link.
+        var getAppUrl = $"{canonical}/app";
 
-        return new PublicWebLandingPageModel($"{canonical}/", openAppUrl, movies, tv);
+        return new PublicWebLandingPageModel($"{canonical}/", getAppUrl, movies, tv);
     }
 
     public async Task<PublicWebCatalogListingPageModel> GetMoviesListingAsync(
