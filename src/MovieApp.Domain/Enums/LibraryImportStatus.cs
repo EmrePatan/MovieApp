@@ -21,4 +21,7 @@ public enum LibraryImportRowStatus
     Failed,
     Imported,
     AlreadyInLibrary,
+
+    /// <summary>The user left this matched row out of the confirmed import.</summary>
+    Rejected,
 }

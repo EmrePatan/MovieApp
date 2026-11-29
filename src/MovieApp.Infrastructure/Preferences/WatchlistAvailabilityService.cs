@@ -156,12 +156,17 @@ public sealed partial class WatchlistAvailabilityService(
             .Where(item => movieId != null ? item.MovieId == movieId : item.TvShowId == tvShowId)
             .Select(item => item.Watchlist.UserId);
 
+        // Movies use WatchedMovies. Shows use any watched episode of that title.
         var subscribers = await dbContext.UserWatchPlatformPreferences
             .AsNoTracking()
             .Where(preference => preference.Region == target.Region
                 && watchlisted.Contains(preference.UserId)
-                && !dbContext.WatchedMovies.Any(watched =>
-                    watched.UserId == preference.UserId && watched.MovieId == movieId))
+                && (movieId != null
+                    ? !dbContext.WatchedMovies.Any(watched =>
+                        watched.UserId == preference.UserId && watched.MovieId == movieId)
+                    : !dbContext.WatchedEpisodes.Any(watched =>
+                        watched.UserId == preference.UserId
+                        && watched.Episode.Season.TvShowId == tvShowId)))
             .ToListAsync(cancellationToken);
 
         // At most one alert per title and month, so a catalog that flickers does not spam.

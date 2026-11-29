@@ -4,10 +4,10 @@ using MovieApp.Application.Exceptions;
 
 namespace MovieApp.Application.Services.LibraryImports;
 
-/// <summary>Turns IMDb, Letterboxd and Netflix CSV exports into normalized import rows.</summary>
+/// <summary>Turns IMDb, Letterboxd, Netflix and Trakt exports into normalized import rows.</summary>
 public static partial class ImportFileParser
 {
-    public const int MaxFiles = 6;
+    public const int MaxFiles = 12;
     public const int MaxFileCharacters = 3_000_000;
     public const int MaxRows = 20_000;
     private const int MaxTitleLength = 500;
@@ -36,6 +36,18 @@ public static partial class ImportFileParser
                 throw new ValidationException("The file is too large.");
             }
 
+            if (TraktExportParser.LooksLikeZip(file))
+            {
+                TraktExportParser.ParseZip(file, items, sources, today, ref invalid);
+                continue;
+            }
+
+            if (TraktExportParser.LooksLikeJson(file))
+            {
+                TraktExportParser.ParseJsonFile(file, items, sources, today, ref invalid);
+                continue;
+            }
+
             var rows = CsvReader.Read(file.Content, MaxRows + 1);
             if (rows.Count == 0)
             {
@@ -49,6 +61,34 @@ public static partial class ImportFileParser
             }
 
             var table = new Table(rows);
+            if (TraktExportParser.IsTraktCsv(rows[0]))
+            {
+                sources.Add(ImportSource.Trakt);
+                for (var index = 1; index < rows.Count; index++)
+                {
+                    var (traktItem, traktUnsupported) = TraktExportParser.ParseCsvRow(table.Columns, rows[index], today);
+                    if (traktUnsupported)
+                    {
+                        unsupported++;
+                    }
+                    else if (traktItem is null
+                        || traktItem.Title.Length > MaxTitleLength
+                        || traktItem.EpisodeTitle?.Length > MaxTitleLength)
+                    {
+                        invalid++;
+                    }
+                    else
+                    {
+                        var traktKey = ItemKey(traktItem);
+                        items[traktKey] = items.TryGetValue(traktKey, out var existing)
+                            ? MergeItems(existing, traktItem)
+                            : traktItem;
+                    }
+                }
+
+                continue;
+            }
+
             var source = DetectSource(table, file.Name);
             sources.Add(source);
 
@@ -75,16 +115,25 @@ public static partial class ImportFileParser
                 }
                 else
                 {
-                    var key = Key(item);
-                    items[key] = items.TryGetValue(key, out var existing) ? Merge(existing, item) : item;
+                    var key = ItemKey(item);
+                    items[key] = items.TryGetValue(key, out var existing) ? MergeItems(existing, item) : item;
                 }
             }
+        }
+
+        if (items.Count == 0 && unsupported == 0 && invalid == 0)
+        {
+            throw new ValidationException("The files contain nothing that can be imported.");
         }
 
         return new ImportParseResult(sources, items.Values.ToList(), unsupported, invalid);
     }
 
     internal static bool IsImdbId(string value) => ImdbIdPattern().IsMatch(value);
+
+    internal static string ItemKey(ImportItem item) => Key(item);
+
+    internal static ImportItem MergeItems(ImportItem current, ImportItem next) => Merge(current, next);
 
     private static ImportSource DetectSource(Table table, string fileName)
     {
@@ -121,7 +170,7 @@ public static partial class ImportFileParser
         }
 
         throw new ValidationException(
-            "Unrecognized file. Upload an IMDb, Letterboxd or Netflix CSV export.");
+            "Unrecognized file. Upload an IMDb, Letterboxd, Netflix or Trakt export.");
     }
 
     private static (ImportItem? Item, bool Unsupported) ParseImdb(
@@ -339,14 +388,18 @@ public static partial class ImportFileParser
             : null;
 
     private static string Key(ImportItem item) =>
-        item.ImdbId
-        ?? string.Join(
-            '\u001f',
-            item.Kind,
-            item.Title.ToLowerInvariant(),
-            item.Year,
-            item.SeasonNumber,
-            item.EpisodeTitle?.ToLowerInvariant());
+        // Prefer TMDB so Trakt history + ratings for the same title collapse even when one row lacks IMDb.
+        item.TmdbId is { } tmdb
+            ? $"tmdb:{tmdb}:{item.Kind}:{item.SeasonNumber}:{item.EpisodeNumber?.ToString() ?? item.EpisodeTitle}"
+            : item.ImdbId
+                ?? string.Join(
+                    '\u001f',
+                    item.Kind,
+                    item.Title.ToLowerInvariant(),
+                    item.Year,
+                    item.SeasonNumber,
+                    item.EpisodeNumber,
+                    item.EpisodeTitle?.ToLowerInvariant());
 
     /// <summary>Rewatches and the same film in several files collapse into one row with the first watch date.</summary>
     private static ImportItem Merge(ImportItem current, ImportItem next)
@@ -361,6 +414,10 @@ public static partial class ImportFileParser
 
         return current with
         {
+            ImdbId = current.ImdbId ?? next.ImdbId,
+            TmdbId = current.TmdbId ?? next.TmdbId,
+            EpisodeNumber = current.EpisodeNumber ?? next.EpisodeNumber,
+            EpisodeTitle = current.EpisodeTitle ?? next.EpisodeTitle,
             Rating = current.Rating ?? next.Rating,
             Watched = watched,
             WatchedOn = watchedOn,
@@ -383,6 +440,8 @@ public static partial class ImportFileParser
         }
 
         public IReadOnlyList<IReadOnlyList<string>> Rows { get; }
+
+        public IReadOnlyDictionary<string, int> Columns => _columns;
 
         public int ColumnCount => _columns.Count;
 

@@ -7,6 +7,7 @@ using MovieApp.Contracts.LibraryImports;
 using MovieApp.Domain.Entities;
 using MovieApp.Domain.Enums;
 using MovieApp.Infrastructure.Persistence;
+using MovieApp.Infrastructure.Providers;
 using MovieApp.IntegrationTests.Auth;
 
 namespace MovieApp.IntegrationTests.WatchHistory;
@@ -39,7 +40,9 @@ public sealed class LibraryImportApiTests(WatchHistoryApiFixture fixture)
         Assert.Equal("awaitingConfirmation", started.Status);
         Assert.Equal(1, started.Ready);
         Assert.Equal(1, started.NotFound);
-        Assert.Equal("Nothing", Assert.Single(started.NotFoundRows).Title);
+        var missing = Assert.Single(started.NotFoundRows);
+        Assert.Equal("Nothing", missing.Title);
+        Assert.NotEqual(Guid.Empty, missing.Id);
         Assert.Equal(0, await CountAsync(db => db.WatchedMovies.CountAsync()));
         Assert.Equal(0, await CountAsync(db => db.Ratings.CountAsync()));
 
@@ -188,6 +191,58 @@ public sealed class LibraryImportApiTests(WatchHistoryApiFixture fixture)
             .ToListAsync();
         Assert.True(seasons.Count > 1, "The fake show needs several seasons for this test to mean anything.");
         Assert.All(seasons, season => Assert.True(season.Stored > 0, $"Season {season.SeasonNumber} is empty."));
+    }
+
+    [Fact]
+    public async Task ConfirmCanExcludeMatchedRowsAndRematchIsUsedOnImport()
+    {
+        await fixture.ResetAsync();
+        await AuthenticateAsync(_client, "library-import-exclude");
+
+        var started = await StartAsync("ratings.csv", RatingsHeader, MatrixRating, UnknownRating);
+        Assert.Equal(1, started.Ready);
+        var ready = Assert.Single(started.ReadyRows);
+        Assert.Equal("The Matrix", ready.MatchTitle);
+
+        var excluded = await _client.PostAsJsonAsync(
+            $"{Jobs}/{started.Id}/confirm",
+            new ConfirmImportRequest([ready.Id]));
+        Assert.True(excluded.IsSuccessStatusCode, await excluded.Content.ReadAsStringAsync());
+        var finished = (await excluded.Content.ReadFromJsonAsync<ImportJobResponse>())!;
+
+        Assert.Equal("completed", finished.Status);
+        Assert.Equal(1, finished.Rejected);
+        Assert.Equal(0, finished.Imported);
+        Assert.Equal(0, await CountAsync(db => db.WatchedMovies.CountAsync()));
+    }
+
+    [Fact]
+    public async Task NotFoundRowCanBeMatchedManuallyBeforeConfirm()
+    {
+        await fixture.ResetAsync();
+        await AuthenticateAsync(_client, "library-import-rematch");
+
+        var started = await StartAsync("ratings.csv", RatingsHeader, UnknownRating);
+        Assert.Equal(0, started.Ready);
+        Assert.Equal(1, started.NotFound);
+        var rowId = Assert.Single(started.NotFoundRows).Id;
+
+        var rematched = await _client.PostAsJsonAsync(
+            $"{Jobs}/{started.Id}/rows/{rowId}/match",
+            new UpdateImportRowMatchRequest(
+                "movie",
+                FakeMovieDataProvider.MatrixExternalId,
+                "The Matrix",
+                1999));
+        Assert.True(rematched.IsSuccessStatusCode, await rematched.Content.ReadAsStringAsync());
+        var preview = (await rematched.Content.ReadFromJsonAsync<ImportJobResponse>())!;
+        Assert.Equal(1, preview.Ready);
+        Assert.Equal(0, preview.NotFound);
+        Assert.Equal("The Matrix", Assert.Single(preview.ReadyRows).MatchTitle);
+
+        var finished = await PostAsync($"{Jobs}/{started.Id}/confirm");
+        Assert.Equal(1, finished.Imported);
+        Assert.Equal(1, await CountAsync(db => db.WatchedMovies.CountAsync()));
     }
 
     [Fact]

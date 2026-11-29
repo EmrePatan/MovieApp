@@ -8,6 +8,7 @@ using MovieApp.Application.Abstractions.Providers;
 using MovieApp.Application.Models.WatchProviders;
 using MovieApp.Contracts.LibraryImports;
 using MovieApp.Contracts.Notifications;
+using MovieApp.Domain.Entities;
 using MovieApp.Domain.Enums;
 using MovieApp.Infrastructure.Persistence;
 using MovieApp.Infrastructure.Preferences;
@@ -63,6 +64,63 @@ public sealed class WatchlistAvailabilityTests(WatchHistoryApiFixture fixture)
             new WatchProviderResult(8, "Netflix", null, 1, [WatchProviderAvailabilityType.Rent], null),
         ];
 
+        Assert.Equal(0, await RunAsync(providers));
+    }
+
+    [Fact]
+    public async Task WatchedShowDoesNotGetAvailabilityAlert()
+    {
+        await fixture.ResetAsync();
+        var token = await AuthIntegrationHelpers.RegisterVerifyAndGetAccessTokenAsync(
+            _client, fixture.Factory.Services, $"availability-tv-{Guid.NewGuid():N}@example.com");
+        _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
+        (await _client.PutAsJsonAsync("/api/watch-platforms", new { providerIds = new[] { 8 }, region = "tr" }))
+            .EnsureSuccessStatusCode();
+
+        var now = DateTime.UtcNow;
+        using (var scope = fixture.Factory.Services.CreateScope())
+        {
+            var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            var userId = await context.Users.Select(user => user.Id).SingleAsync();
+            var show = new TvShow
+            {
+                Id = Guid.NewGuid(),
+                Title = "Watched Show",
+                TmdbId = 910070,
+                CreatedAt = now,
+                UpdatedAt = now,
+            };
+            var season = new Season
+            {
+                Id = Guid.NewGuid(),
+                TvShowId = show.Id,
+                SeasonNumber = 1,
+                CreatedAt = now,
+                UpdatedAt = now,
+            };
+            var episode = new Episode
+            {
+                Id = Guid.NewGuid(),
+                SeasonId = season.Id,
+                EpisodeNumber = 1,
+                Name = "Pilot",
+                CreatedAt = now,
+                UpdatedAt = now,
+            };
+            var list = Watchlist.Create(userId, "Main", now);
+            context.TvShows.Add(show);
+            context.Seasons.Add(season);
+            context.Episodes.Add(episode);
+            context.Watchlists.Add(list);
+            context.WatchlistItems.Add(WatchlistItem.CreateForTvShow(list.Id, show.Id, now));
+            context.WatchedEpisodes.Add(WatchedEpisode.Create(userId, episode.Id, now));
+            await context.SaveChangesAsync();
+        }
+
+        var providers = new StubWatchProviders();
+        Assert.Equal(0, await RunAsync(providers));
+        providers.Offers = [Offer(8, "Netflix")];
         Assert.Equal(0, await RunAsync(providers));
     }
 

@@ -9,6 +9,7 @@ public enum ImportSource
     LetterboxdWatched,
     LetterboxdWatchlist,
     Netflix,
+    Trakt,
 }
 
 public enum ImportItemKind
@@ -30,14 +31,17 @@ public sealed record ImportItem(
     string Title,
     int? Year = null,
     string? ImdbId = null,
+    int? TmdbId = null,
     int? SeasonNumber = null,
+    int? EpisodeNumber = null,
     string? EpisodeTitle = null,
     int? Rating = null,
     bool Watched = false,
     DateOnly? WatchedOn = null,
     bool Watchlist = false);
 
-public sealed record ImportFile(string Name, string Content);
+/// <param name="IsBase64">True for binary exports such as a Trakt ZIP.</param>
+public sealed record ImportFile(string Name, string Content, bool IsBase64 = false);
 
 public sealed record ImportParseResult(
     IReadOnlyList<ImportSource> Sources,

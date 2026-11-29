@@ -67,16 +67,24 @@ public sealed class LibraryImportJobStore(ApplicationDbContext dbContext) : ILib
             .Take(take)
             .ToListAsync(cancellationToken);
 
+    public Task<LibraryImportRow?> GetRowAsync(
+        Guid jobId,
+        Guid rowId,
+        CancellationToken cancellationToken = default) =>
+        dbContext.LibraryImportRows.AsNoTracking()
+            .FirstOrDefaultAsync(row => row.JobId == jobId && row.Id == rowId, cancellationToken);
+
     public async Task SaveRowResultsAsync(
         Guid jobId,
         IReadOnlyList<LibraryImportRow> rows,
+        LibraryImportRowStatus expectedStatus,
         DateTime utcNow,
         CancellationToken cancellationToken = default)
     {
         foreach (var row in rows)
         {
             await dbContext.LibraryImportRows
-                .Where(stored => stored.Id == row.Id)
+                .Where(stored => stored.Id == row.Id && stored.Status == expectedStatus)
                 .ExecuteUpdateAsync(
                     update => update
                         .SetProperty(stored => stored.Status, row.Status)
@@ -94,27 +102,90 @@ public sealed class LibraryImportJobStore(ApplicationDbContext dbContext) : ILib
                 cancellationToken);
     }
 
+    public async Task<bool> TrySetRowMatchAsync(
+        Guid jobId,
+        Guid rowId,
+        string matchJson,
+        DateTime utcNow,
+        CancellationToken cancellationToken = default)
+    {
+        var updated = await dbContext.LibraryImportRows
+            .Where(row => row.JobId == jobId
+                && row.Id == rowId
+                && (row.Status == LibraryImportRowStatus.Matched
+                    || row.Status == LibraryImportRowStatus.NotFound
+                    || row.Status == LibraryImportRowStatus.Rejected))
+            .ExecuteUpdateAsync(
+                update => update
+                    .SetProperty(row => row.MatchJson, matchJson)
+                    .SetProperty(row => row.Status, LibraryImportRowStatus.Matched),
+                cancellationToken);
+
+        if (updated != 1)
+        {
+            return false;
+        }
+
+        await dbContext.LibraryImportJobs
+            .Where(job => job.Id == jobId)
+            .ExecuteUpdateAsync(
+                update => update.SetProperty(job => job.UpdatedAtUtc, utcNow),
+                cancellationToken);
+        return true;
+    }
+
+    public async Task<int> RejectMatchedRowsAsync(
+        Guid jobId,
+        IReadOnlyList<Guid> rowIds,
+        DateTime utcNow,
+        CancellationToken cancellationToken = default)
+    {
+        if (rowIds.Count == 0)
+        {
+            return 0;
+        }
+
+        var rejected = await dbContext.LibraryImportRows
+            .Where(row => row.JobId == jobId
+                && row.Status == LibraryImportRowStatus.Matched
+                && rowIds.Contains(row.Id))
+            .ExecuteUpdateAsync(
+                update => update.SetProperty(row => row.Status, LibraryImportRowStatus.Rejected),
+                cancellationToken);
+
+        if (rejected > 0)
+        {
+            await dbContext.LibraryImportJobs
+                .Where(job => job.Id == jobId)
+                .ExecuteUpdateAsync(
+                    update => update.SetProperty(job => job.UpdatedAtUtc, utcNow),
+                    cancellationToken);
+        }
+
+        return rejected;
+    }
+
     public async Task<bool> TryChangeStatusAsync(
         Guid jobId,
         LibraryImportJobStatus from,
-        LibraryImportJobStatus to,
+        LibraryImportJobStatus toStatus,
         DateTime utcNow,
         CancellationToken cancellationToken = default) =>
         await dbContext.LibraryImportJobs
             .Where(job => job.Id == jobId && job.Status == from)
             .ExecuteUpdateAsync(
                 update => update
-                    .SetProperty(job => job.Status, to)
+                    .SetProperty(job => job.Status, toStatus)
                     .SetProperty(job => job.UpdatedAtUtc, utcNow),
                 cancellationToken) == 1;
 
     public Task<int> ResetFailedRowsAsync(
         Guid jobId,
-        LibraryImportRowStatus to,
+        LibraryImportRowStatus toStatus,
         CancellationToken cancellationToken = default) =>
         dbContext.LibraryImportRows
             .Where(row => row.JobId == jobId && row.Status == LibraryImportRowStatus.Failed)
-            .ExecuteUpdateAsync(update => update.SetProperty(row => row.Status, to), cancellationToken);
+            .ExecuteUpdateAsync(update => update.SetProperty(row => row.Status, toStatus), cancellationToken);
 
     public async Task<IReadOnlyList<Guid>> GetStalledJobIdsAsync(
         DateTime untouchedSinceUtc,
@@ -128,6 +199,8 @@ public sealed class LibraryImportJobStore(ApplicationDbContext dbContext) : ILib
 
     public Task<int> DeleteOlderThanAsync(DateTime createdBeforeUtc, CancellationToken cancellationToken = default) =>
         dbContext.LibraryImportJobs
-            .Where(job => job.CreatedAtUtc < createdBeforeUtc)
+            .Where(job => job.CreatedAtUtc < createdBeforeUtc
+                && (job.Status == LibraryImportJobStatus.Completed
+                    || job.Status == LibraryImportJobStatus.AwaitingConfirmation))
             .ExecuteDeleteAsync(cancellationToken);
 }

@@ -17,6 +17,8 @@ public sealed class LibraryImportChunkJob(
 
     [Queue(QueueName)]
     [AutomaticRetry(Attempts = 3)]
+    // One worker per import job. Maintenance re-enqueue must not overlap an active chunk.
+    [DisableConcurrentByFirstArgument("movieapp:library-import", timeoutSeconds: 30 * 60)]
     public Task ExecuteAsync(Guid jobId) =>
         BackgroundJobOperationalRunner.RunAsync(
             logger,

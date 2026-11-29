@@ -12,6 +12,8 @@ public sealed class TmdbImportCatalogLookup(TmdbApiClient apiClient) : IImportCa
     public int? GetTmdbId(string externalId) =>
         TmdbExternalIdFormatter.TryParseExternalId(externalId, out var tmdbId) ? tmdbId : null;
 
+    public string ToExternalId(int tmdbId) => TmdbExternalIdFormatter.ToExternalId(tmdbId);
+
     public async Task<ImportMatch?> FindByImdbIdAsync(string imdbId, CancellationToken cancellationToken = default)
     {
         var response = await apiClient.GetAsync<TmdbFindResponseJson>(

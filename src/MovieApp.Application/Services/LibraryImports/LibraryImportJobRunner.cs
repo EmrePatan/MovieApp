@@ -68,7 +68,7 @@ public sealed class LibraryImportJobRunner(
                 Apply(batch[index], results[index]);
             }
 
-            await store.SaveRowResultsAsync(jobId, batch, DateTime.UtcNow, cancellationToken);
+            await store.SaveRowResultsAsync(jobId, batch, source, DateTime.UtcNow, cancellationToken);
         }
 
         var counts = await store.CountRowsAsync(jobId, cancellationToken);

@@ -21,6 +21,22 @@ public sealed partial class ImportTitleMatcher(IImportCatalogLookup lookup)
         string language,
         CancellationToken cancellationToken = default)
     {
+        // Trakt (and similar) exports already carry the catalog id — skip fuzzy search.
+        if (item.TmdbId is { } tmdbId)
+        {
+            var externalId = lookup.ToExternalId(tmdbId);
+            return item.Kind switch
+            {
+                ImportItemKind.Episode when item.SeasonNumber is { } season && item.EpisodeNumber is { } episode =>
+                    new ImportMatch(
+                        ImportItemKind.Episode, externalId, item.Title, item.Year, season, episode),
+                ImportItemKind.Show => new ImportMatch(ImportItemKind.Show, externalId, item.Title, item.Year),
+                ImportItemKind.Movie => new ImportMatch(ImportItemKind.Movie, externalId, item.Title, item.Year),
+                ImportItemKind.Unknown => new ImportMatch(ImportItemKind.Movie, externalId, item.Title, item.Year),
+                _ => null,
+            };
+        }
+
         if (item.ImdbId is not null)
         {
             return await lookup.FindByImdbIdAsync(item.ImdbId, cancellationToken);
@@ -54,7 +70,18 @@ public sealed partial class ImportTitleMatcher(IImportCatalogLookup lookup)
         string language,
         CancellationToken cancellationToken)
     {
-        if (item.SeasonNumber is not { } seasonNumber || string.IsNullOrWhiteSpace(item.EpisodeTitle))
+        if (item.SeasonNumber is not { } seasonNumber)
+        {
+            return null;
+        }
+
+        if (item.EpisodeNumber is { } knownNumber && string.IsNullOrWhiteSpace(item.EpisodeTitle))
+        {
+            var knownShow = await FindTitleAsync(ImportItemKind.Show, item.Title, year: null, language, cancellationToken);
+            return knownShow is null ? null : Episode(knownShow, seasonNumber, knownNumber);
+        }
+
+        if (string.IsNullOrWhiteSpace(item.EpisodeTitle))
         {
             return null;
         }

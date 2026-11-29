@@ -81,6 +81,8 @@ public sealed class ImportTitleMatcherTests
 
         public int? GetTmdbId(string externalId) => null;
 
+        public string ToExternalId(int tmdbId) => $"tmdb-{tmdbId}";
+
         public Task<ImportMatch?> FindByImdbIdAsync(string imdbId, CancellationToken cancellationToken = default) =>
             Task.FromResult<ImportMatch?>(null);
 

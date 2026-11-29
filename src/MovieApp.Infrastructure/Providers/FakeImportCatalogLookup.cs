@@ -13,6 +13,11 @@ public sealed class FakeImportCatalogLookup(
     public int? GetTmdbId(string externalId) =>
         externalId == FakeMovieDataProvider.MatrixExternalId ? FakeMovieDataProvider.MatrixTmdbId : null;
 
+    public string ToExternalId(int tmdbId) =>
+        tmdbId == FakeMovieDataProvider.MatrixTmdbId
+            ? FakeMovieDataProvider.MatrixExternalId
+            : $"fake-tmdb-{tmdbId}";
+
     public Task<ImportMatch?> FindByImdbIdAsync(string imdbId, CancellationToken cancellationToken = default) =>
         Task.FromResult(imdbId == "tt9000060"
             ? new ImportMatch(ImportItemKind.Movie, FakeMovieDataProvider.MatrixExternalId, "The Matrix", 1999)

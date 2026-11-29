@@ -16,6 +16,9 @@ public interface IImportCatalogLookup
     /// <summary>TMDB id encoded in a provider id, used to skip a fetch for titles already in the catalog.</summary>
     int? GetTmdbId(string externalId);
 
+    /// <summary>Provider external id for a TMDB catalog id (Trakt exports carry these).</summary>
+    string ToExternalId(int tmdbId);
+
     Task<ImportMatch?> FindByImdbIdAsync(string imdbId, CancellationToken cancellationToken = default);
 
     /// <param name="kind">Movie or Show.</param>

@@ -32,9 +32,37 @@ public interface ILibraryImportJobStore
         int take,
         CancellationToken cancellationToken = default);
 
+    Task<LibraryImportRow?> GetRowAsync(
+        Guid jobId,
+        Guid rowId,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Writes results only while each row is still in <paramref name="expectedStatus"/>.
+    /// A second worker that lost the race updates zero rows and cannot overwrite progress.
+    /// </summary>
     Task SaveRowResultsAsync(
         Guid jobId,
         IReadOnlyList<LibraryImportRow> rows,
+        LibraryImportRowStatus expectedStatus,
+        DateTime utcNow,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Overrides the match while the row is still in preview.
+    /// Accepts Matched or NotFound so the user can fix a miss.
+    /// </summary>
+    Task<bool> TrySetRowMatchAsync(
+        Guid jobId,
+        Guid rowId,
+        string matchJson,
+        DateTime utcNow,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Marks the given Matched rows as Rejected. Ignores ids that are not Matched.</summary>
+    Task<int> RejectMatchedRowsAsync(
+        Guid jobId,
+        IReadOnlyList<Guid> rowIds,
         DateTime utcNow,
         CancellationToken cancellationToken = default);
 
@@ -42,14 +70,14 @@ public interface ILibraryImportJobStore
     Task<bool> TryChangeStatusAsync(
         Guid jobId,
         LibraryImportJobStatus from,
-        LibraryImportJobStatus to,
+        LibraryImportJobStatus toStatus,
         DateTime utcNow,
         CancellationToken cancellationToken = default);
 
     /// <summary>Puts failed rows back in the queue of the given state.</summary>
     Task<int> ResetFailedRowsAsync(
         Guid jobId,
-        LibraryImportRowStatus to,
+        LibraryImportRowStatus toStatus,
         CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<Guid>> GetStalledJobIdsAsync(
