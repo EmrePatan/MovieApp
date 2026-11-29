@@ -124,25 +124,163 @@ internal static class SyntheticContentSnippetBank
         ["tr-TR"] =
         [
             "",
-            "sinema benim her şeyim",
-            "puanlarım serttir. IMAX > ev",
-            "sinema / dizi. puanlarım serttir",
+            "",
+            "haftasonu 2 film minimum",
+            "puanlarım biraz acımasız",
+            "dizi bitince boşluk hissi",
+            "korku severim ama jump scare değil",
+            "eski film > yeni film çoğu zaman",
+            "altyazısız izlemem",
+            "finali spoiler yemeden konuşun",
+            "İstanbul / gece seansı",
             "Greyfurt severim.",
+            "sadece izlerim, az yazarım",
+            "bilimkurgu kaçışım",
+            "dram + yağmurlu hava",
+            "aksiyon izlerken mısır şart",
+            "listelerim dağınık, affedin",
+            "yeniden izleme kralıyım",
+            "festival filmi deniyorum bazen",
+            "Türk sineması da takip",
+            "kötü film de izlenir, not düşerim",
+            "sessiz film geceleri",
+            "arkadaş tavsiyesiyle geliyorum",
+            "puan 6 altı nadiren",
+            "fragmana bakmadan girerim",
+            "uzun film korkutmuyor",
+            "komedi eksiğim var",
+            "watchlist şişiyor, izleme yetişmiyor",
+            "salonda izlemek ayrı keyif",
+            "ses tasarımı dikkatimden kaçmaz",
+            "oyunculuk bozarsa çıkarım",
+            "üçlemenin ortası genelde zayıf",
+            "anime de karışır ara sıra",
+            "belgesel mood'u da olur",
+            "spoiler = blok",
+            "kritik okurum, kendi kararımı veririm",
+            "gece 2'de film açan tip",
+            "sadece poster'a bakıp seçmem",
+            "kötü çeviri sinir",
+            "sevdiğim yönetmenleri tekrar ederim",
+            "romantik komedi utangaç fanı",
         ],
         ["en-US"] =
         [
             "",
-            "Sci-fi and slow burns.",
-            "IMAX > everything",
-            "lists > reviews",
+            "",
+            "rewatch first, opinions later",
+            "slow burns and hallway shots",
+            "lists over hot takes",
+            "horror nights, comedy mornings",
+            "sci-fi is my comfort food",
+            "mid credits? I stay",
+            "score > trailer music",
+            "watching from a tiny apartment",
+            "bad movies deserve notes too",
+            "festival backlog forever",
+            "subtitles on, always",
+            "directors over franchises",
+            "I rate mean, I mean well",
+            "quiet films when the city is loud",
+            "action if the stunt team cooks",
+            "romance only if it hurts a little",
+            "watchlist anxiety is real",
+            "poster design nerd",
+            "third acts make or break me",
+            "no spoilers in my mentions",
+            "late night runtime warrior",
+            "comedy when the week is rough",
+            "docs when fiction fails me",
+            "practical effects forever",
+            "I quit if the audio mix is trash",
+            "one foreign film a week if I can",
+            "cinema seats > couch, when I can",
+            "draft reviews in notes app",
+            "underrated > overhyped",
+            "ending credits are part of the movie",
+            "genre mutt, no loyalty",
+            "still catching up on the 90s",
+            "friends send me homework",
         ],
-        ["de-DE"] = ["", "Kino und Kaffee.", "Sci-Fi zuerst."],
-        ["ar-SA"] = ["", "أقلّدش التقييم.. بس أحب أتكلم عن النهاية", "سينما فقط"],
-        ["sv-SE"] = ["", "film och kaffe", "Sci-fi and slow burns. Stockholm."],
-        ["es-ES"] = ["", "cine primero", ""],
-        ["fr-FR"] = ["", "cinéma d'abord", ""],
-        ["it-IT"] = ["", "prima il cinema", ""],
-        ["pt-BR"] = ["", "cinema primeiro", ""],
+        ["de-DE"] =
+        [
+            "",
+            "Kino und Kaffee.",
+            "Sci-Fi zuerst, Drama danach.",
+            "Leise Filme, laute Stadt.",
+            "Untertitel an.",
+            "Festivals wenn Zeit bleibt.",
+            "Horror nur mit Licht aus.",
+            "Listen länger als Meinungen.",
+            "Schnitt entscheidet.",
+            "Wochenende = zwei Filme.",
+        ],
+        ["ar-SA"] =
+        [
+            "",
+            "أقلّدش التقييم.. بس أحب أتكلم عن النهاية",
+            "سينما فقط، بدون ضوضاء",
+            "أحب الإعادة أكثر من الأول مرة",
+            "رعب خفيف، دراما ثقيلة",
+            "قوائمي فوضى محبوبة",
+            "الترجمة مهمة",
+            "أكتب قليل وأشاهد كثير",
+        ],
+        ["sv-SE"] =
+        [
+            "",
+            "film och kaffe",
+            "Sci-fi i Stockholm-mörker",
+            "långsamma filmer, snabb te",
+            "horror på natten",
+            "listor före betyg",
+            "undertext alltid",
+            "helg = omstart av favoriter",
+        ],
+        ["es-ES"] =
+        [
+            "",
+            "cine primero, redes después",
+            "drama lento y café",
+            "terror sin spoilers",
+            "listas interminables",
+            "me quedo al crédito final",
+            "acción si el montaje vuela",
+            "finde = dos pelis mínimo",
+        ],
+        ["fr-FR"] =
+        [
+            "",
+            "cinéma d'abord",
+            "plans longs, thé chaud",
+            "SF et fins ambiguës",
+            "listes plus que notes",
+            "horreur uniquement lumières éteintes",
+            "sous-titres toujours",
+            "week-end = double séance",
+        ],
+        ["it-IT"] =
+        [
+            "",
+            "prima il cinema",
+            "drammi lenti, espresso veloce",
+            "liste infinite",
+            "horror solo al buio",
+            "resto fino ai titoli",
+            "azione se il montaggio tiene",
+            "weekend: due film almeno",
+        ],
+        ["pt-BR"] =
+        [
+            "",
+            "cinema primeiro",
+            "drama chuvoso",
+            "listas maiores que reviews",
+            "terror com luz apagada",
+            "fico até o crédito final",
+            "ficção científica de escape",
+            "fim de semana = duas sessões",
+        ],
     };
 
     private static readonly string[] ListNamesTr =
@@ -176,12 +314,33 @@ internal static class SyntheticContentSnippetBank
         return bank[random.Next(bank.Length)];
     }
 
-    public static string? PickBio(string locale, Random random)
+    /// <summary>Stable per <paramref name="stableKey"/> (bot slug) so bios stay fixed and spread across the bank.</summary>
+    public static string? PickBio(string locale, string stableKey)
     {
         var key = NormalizeKey(locale);
         var bank = Bios.TryGetValue(key, out var items) ? items : Bios["en-US"];
-        var value = bank[random.Next(bank.Length)];
+        var value = bank[StableIndex(stableKey, bank.Length)];
         return string.IsNullOrWhiteSpace(value) ? null : value;
+    }
+
+    private static int StableIndex(string key, int length)
+    {
+        if (length <= 0)
+        {
+            return 0;
+        }
+
+        unchecked
+        {
+            uint hash = 2166136261;
+            foreach (var c in key.AsSpan())
+            {
+                hash ^= c;
+                hash *= 16777619;
+            }
+
+            return (int)(hash % (uint)length);
+        }
     }
 
     public static string PickListName(string locale, Random random)
