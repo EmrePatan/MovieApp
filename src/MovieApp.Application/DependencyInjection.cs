@@ -181,6 +181,9 @@ public static class DependencyInjection
 
         services.AddScoped<IWatchHistoryService, WatchHistoryService>();
         services.AddScoped<IWatchDateService, WatchDateService>();
+        services.AddScoped<MovieApp.Application.Services.LibraryImports.ILibraryImportRowProcessor, MovieApp.Application.Services.LibraryImports.LibraryImportRowProcessor>();
+        services.AddScoped<MovieApp.Application.Services.LibraryImports.ILibraryImportJobRunner, MovieApp.Application.Services.LibraryImports.LibraryImportJobRunner>();
+        services.AddScoped<MovieApp.Application.Services.LibraryImports.ILibraryImportJobService, MovieApp.Application.Services.LibraryImports.LibraryImportJobService>();
         services.AddScoped<IWatchStatusBatchService, WatchStatusBatchService>();
 
         services.AddScoped<IUnifiedSearchProviderIngestionService, UnifiedSearchProviderIngestionService>();

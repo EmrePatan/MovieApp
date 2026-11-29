@@ -38,6 +38,11 @@ public sealed class BackgroundJobsOptions
 
     public bool NotificationFanoutEnabled { get; set; } = true;
 
+    public bool WatchlistAvailabilityEnabled { get; set; } = true;
+
+    /// <summary>Titles checked per hourly run; each one is a single provider request.</summary>
+    public int WatchlistAvailabilityBatchSize { get; set; } = 150;
+
     public bool PushDeliveryEnabled { get; set; } = true;
 
     public bool NotificationInboxCleanupEnabled { get; set; } = true;

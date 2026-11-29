@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
@@ -61,6 +61,7 @@ public static class DependencyInjection
         services.AddScoped<IDirectMessageService, DirectMessageService>();
         services.AddScoped<MovieApp.Application.Abstractions.Notifications.INotificationPreferencesService, MovieApp.Infrastructure.Notifications.NotificationPreferencesService>();
         services.AddScoped<MovieApp.Application.Abstractions.Preferences.IWatchPlatformPreferencesService, MovieApp.Infrastructure.Preferences.WatchPlatformPreferencesService>();
+        services.AddScoped<MovieApp.Application.Services.WatchlistAvailability.IWatchlistAvailabilityService, MovieApp.Infrastructure.Preferences.WatchlistAvailabilityService>();
         services.AddScoped<ISocialReviewEngagementLookup, SocialReviewEngagementLookup>();
 
         services.AddOptions<PostgreSqlOptions>()
@@ -376,6 +377,9 @@ public static class DependencyInjection
 
         services.AddScoped<IWatchedEpisodeRepository, WatchedEpisodeRepository>();
         services.AddScoped<IWatchDateRepository, WatchDateRepository>();
+        services.AddScoped<ILibraryImportRepository, LibraryImportRepository>();
+        services.AddScoped<ILibraryImportJobStore, LibraryImportJobStore>();
+        services.AddScoped<MovieApp.Application.Services.LibraryImports.ILibraryImportNotifier, MovieApp.Infrastructure.PushNotifications.LibraryImportPushNotifier>();
 
         services.AddScoped<ILibraryRepository, LibraryRepository>();
         services.AddScoped<ILibraryActionStatusRepository, LibraryActionStatusRepository>();

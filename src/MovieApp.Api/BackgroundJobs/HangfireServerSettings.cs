@@ -9,5 +9,6 @@ internal static class HangfireServerSettings
         "default",
         TvShowFollowBaselineJob.QueueName,
         ExternalRatingsRefreshJob.QueueName,
+        LibraryImportChunkJob.QueueName,
     ];
 }

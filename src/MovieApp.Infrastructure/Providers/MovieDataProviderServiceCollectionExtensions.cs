@@ -54,6 +54,7 @@ internal static class MovieDataProviderServiceCollectionExtensions
             services.AddScoped<TmdbMovieDataProvider>();
             services.AddScoped<TmdbLocalizedDetailDataProvider>();
             services.AddScoped<TmdbLocalizedListDataProvider>();
+            services.AddScoped<IImportCatalogLookup, TmdbImportCatalogLookup>();
             services.AddScoped<ILocalizedDetailDataProvider>(serviceProvider =>
                 serviceProvider.GetRequiredService<TmdbLocalizedDetailDataProvider>());
             services.AddScoped<ILocalizedListDataProvider>(serviceProvider =>
@@ -63,6 +64,7 @@ internal static class MovieDataProviderServiceCollectionExtensions
         {
             services.AddScoped<ILocalizedDetailDataProvider, NullLocalizedDetailDataProvider>();
             services.AddScoped<ILocalizedListDataProvider, NullLocalizedListDataProvider>();
+            services.AddScoped<IImportCatalogLookup, FakeImportCatalogLookup>();
         }
 
         services.AddScoped<IMovieDataProvider>(serviceProvider =>

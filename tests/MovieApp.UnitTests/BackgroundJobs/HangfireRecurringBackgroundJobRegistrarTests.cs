@@ -86,7 +86,7 @@ public sealed class HangfireRecurringBackgroundJobRegistrarTests
         registrar.RegisterRecurringJobs();
         registrar.RegisterRecurringJobs();
 
-        Assert.Equal(12, manager.AddedOrUpdated.Count);
+        Assert.Equal(14, manager.AddedOrUpdated.Count);
     }
 
     [Fact]

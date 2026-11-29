@@ -22,6 +22,15 @@ internal static class ApiExceptionMappings
 
         switch (exception)
         {
+            // Raised by the server itself, for example when a body exceeds its size limit.
+            case Microsoft.AspNetCore.Http.BadHttpRequestException badRequest:
+                mapping = new ApiExceptionMapping(
+                    badRequest.StatusCode,
+                    "Bad request.",
+                    "The request could not be read.",
+                    ApiErrorCodes.BadRequest,
+                    LogAsError: false);
+                return true;
             case MovieApp.Application.Exceptions.ValidationException validation:
                 mapping = new ApiExceptionMapping(
                     StatusCodes.Status400BadRequest,

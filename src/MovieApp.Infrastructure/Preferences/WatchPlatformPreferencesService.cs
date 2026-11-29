@@ -17,11 +17,13 @@ public sealed class WatchPlatformPreferencesService(
         var userId = GetUserId();
         var preference = await dbContext.UserWatchPlatformPreferences.AsNoTracking()
             .FirstOrDefaultAsync(item => item.UserId == userId, cancellationToken);
-        return new WatchPlatformPreferencesResult(preference?.ProviderIds ?? []);
+        return new WatchPlatformPreferencesResult(preference?.ProviderIds ?? [], preference?.Region);
     }
 
     public async Task<WatchPlatformPreferencesResult> UpdateAsync(
-        IReadOnlyList<int> providerIds, CancellationToken cancellationToken = default)
+        IReadOnlyList<int> providerIds,
+        string? region = null,
+        CancellationToken cancellationToken = default)
     {
         var userId = GetUserId();
 
@@ -30,6 +32,13 @@ public sealed class WatchPlatformPreferencesService(
         if (!validation.IsValid)
         {
             throw new ValidationException(validation.ErrorMessage!);
+        }
+
+        var normalizedRegion = region?.Trim().ToUpperInvariant();
+        if (normalizedRegion is not null
+            && (normalizedRegion.Length != 2 || !normalizedRegion.All(char.IsAsciiLetterUpper)))
+        {
+            throw new ValidationException("Region must be a two-letter country code.");
         }
 
         var preference = await dbContext.UserWatchPlatformPreferences
@@ -41,9 +50,11 @@ public sealed class WatchPlatformPreferencesService(
         }
 
         preference.ProviderIds = providerIds.Order().ToList();
+        // Older app versions do not send a region; they must not erase a stored one.
+        preference.Region = normalizedRegion ?? preference.Region;
         preference.UpdatedAtUtc = DateTime.UtcNow;
         await dbContext.SaveChangesAsync(cancellationToken);
-        return new WatchPlatformPreferencesResult(preference.ProviderIds);
+        return new WatchPlatformPreferencesResult(preference.ProviderIds, preference.Region);
     }
 
     private Guid GetUserId()

@@ -18,6 +18,9 @@ internal sealed class UserWatchPlatformPreferenceConfiguration : IEntityTypeConf
         builder.Property(preference => preference.ProviderIds)
             .IsRequired();
 
+        builder.Property(preference => preference.Region)
+            .HasMaxLength(2);
+
         builder.Property(preference => preference.UpdatedAtUtc)
             .IsRequired();
 
