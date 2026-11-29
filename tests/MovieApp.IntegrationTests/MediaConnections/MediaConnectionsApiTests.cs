@@ -23,7 +23,7 @@ public sealed class MediaConnectionsApiTests(MediaConnectionsApiFixture fixture)
     [Fact]
     public async Task ConnectRotateDisconnectPlexWebhookLifecycle()
     {
-        await fixture.ResetAsync();
+        await MediaConnectionsApiFixture.ResetAsync();
         var token = await RegisterAndGetTokenAsync("plex-lifecycle");
 
         var connectResponse = await SendAuthorizedPostAsync("/api/connections/plex", token);
@@ -63,7 +63,7 @@ public sealed class MediaConnectionsApiTests(MediaConnectionsApiFixture fixture)
     [Fact]
     public async Task PlexWebhookScrobbleMarksMovieWatched()
     {
-        await fixture.ResetAsync();
+        await MediaConnectionsApiFixture.ResetAsync();
         var token = await RegisterAndGetTokenAsync("plex-scrobble-movie");
         const int tmdbId = 603;
         var movieId = await SeedCatalogMovieAsync(tmdbId, "tt0133093", "The Matrix");
@@ -87,7 +87,7 @@ public sealed class MediaConnectionsApiTests(MediaConnectionsApiFixture fixture)
     [Fact]
     public async Task PlexWebhookIgnoresPlayEventAndBadPayload()
     {
-        await fixture.ResetAsync();
+        await MediaConnectionsApiFixture.ResetAsync();
         var token = await RegisterAndGetTokenAsync("plex-ignore");
         const int tmdbId = 550;
         var movieId = await SeedCatalogMovieAsync(tmdbId, "tt0137523", "Fight Club");
@@ -113,7 +113,7 @@ public sealed class MediaConnectionsApiTests(MediaConnectionsApiFixture fixture)
     [Fact]
     public async Task PlexWebhookUnknownTokenReturns404()
     {
-        await fixture.ResetAsync();
+        await MediaConnectionsApiFixture.ResetAsync();
 
         var response = await PostPlexWebhookAsync(
             "definitely-not-a-real-token",
