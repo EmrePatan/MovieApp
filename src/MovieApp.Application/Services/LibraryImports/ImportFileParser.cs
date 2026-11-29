@@ -4,7 +4,7 @@ using MovieApp.Application.Exceptions;
 
 namespace MovieApp.Application.Services.LibraryImports;
 
-/// <summary>Turns IMDb, Letterboxd, Netflix and Trakt exports into normalized import rows.</summary>
+/// <summary>Turns IMDb, Letterboxd, Netflix, TV Time and Trakt exports into normalized import rows.</summary>
 public static partial class ImportFileParser
 {
     public const int MaxFiles = 12;
@@ -36,6 +36,12 @@ public static partial class ImportFileParser
                 throw new ValidationException("The file is too large.");
             }
 
+            if (TvTimeExportParser.LooksLikeZip(file))
+            {
+                TvTimeExportParser.ParseZip(file, items, sources, today, ref invalid);
+                continue;
+            }
+
             if (TraktExportParser.LooksLikeZip(file))
             {
                 TraktExportParser.ParseZip(file, items, sources, today, ref invalid);
@@ -61,6 +67,12 @@ public static partial class ImportFileParser
             }
 
             var table = new Table(rows);
+            if (TvTimeExportParser.IsTvTimeCsv(rows[0], file.Name))
+            {
+                TvTimeExportParser.ParseCsvFile(file, items, sources, today, ref invalid);
+                continue;
+            }
+
             if (TraktExportParser.IsTraktCsv(rows[0]))
             {
                 sources.Add(ImportSource.Trakt);
@@ -170,7 +182,7 @@ public static partial class ImportFileParser
         }
 
         throw new ValidationException(
-            "Unrecognized file. Upload an IMDb, Letterboxd, Netflix or Trakt export.");
+            "Unrecognized file. Upload an IMDb, Letterboxd, Netflix, TV Time or Trakt export.");
     }
 
     private static (ImportItem? Item, bool Unsupported) ParseImdb(
@@ -388,20 +400,24 @@ public static partial class ImportFileParser
             : null;
 
     private static string Key(ImportItem item) =>
-        // Prefer TMDB so Trakt history + ratings for the same title collapse even when one row lacks IMDb.
+        // Prefer stable catalog ids so history + ratings for the same title collapse.
         item.TmdbId is { } tmdb
             ? string.Create(
                 CultureInfo.InvariantCulture,
                 $"tmdb:{tmdb}:{item.Kind}:{item.SeasonNumber}:{item.EpisodeNumber?.ToString(CultureInfo.InvariantCulture) ?? item.EpisodeTitle}")
-            : item.ImdbId
-                ?? string.Join(
-                    '\u001f',
-                    item.Kind,
-                    item.Title.ToLowerInvariant(),
-                    item.Year?.ToString(CultureInfo.InvariantCulture),
-                    item.SeasonNumber?.ToString(CultureInfo.InvariantCulture),
-                    item.EpisodeNumber?.ToString(CultureInfo.InvariantCulture),
-                    item.EpisodeTitle?.ToLowerInvariant());
+            : item.TvdbId is { } tvdb
+                ? string.Create(
+                    CultureInfo.InvariantCulture,
+                    $"tvdb:{tvdb}:{item.Kind}:{item.SeasonNumber}:{item.EpisodeNumber?.ToString(CultureInfo.InvariantCulture) ?? item.EpisodeTitle}")
+                : item.ImdbId
+                    ?? string.Join(
+                        '\u001f',
+                        item.Kind,
+                        item.Title.ToLowerInvariant(),
+                        item.Year?.ToString(CultureInfo.InvariantCulture),
+                        item.SeasonNumber?.ToString(CultureInfo.InvariantCulture),
+                        item.EpisodeNumber?.ToString(CultureInfo.InvariantCulture),
+                        item.EpisodeTitle?.ToLowerInvariant());
 
     /// <summary>Rewatches and the same film in several files collapse into one row with the first watch date.</summary>
     private static ImportItem Merge(ImportItem current, ImportItem next)
@@ -418,6 +434,7 @@ public static partial class ImportFileParser
         {
             ImdbId = current.ImdbId ?? next.ImdbId,
             TmdbId = current.TmdbId ?? next.TmdbId,
+            TvdbId = current.TvdbId ?? next.TvdbId,
             EpisodeNumber = current.EpisodeNumber ?? next.EpisodeNumber,
             EpisodeTitle = current.EpisodeTitle ?? next.EpisodeTitle,
             Rating = current.Rating ?? next.Rating,

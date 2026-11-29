@@ -23,6 +23,11 @@ public sealed class FakeImportCatalogLookup(
             ? new ImportMatch(ImportItemKind.Movie, FakeMovieDataProvider.MatrixExternalId, "The Matrix", 1999)
             : null);
 
+    public Task<ImportMatch?> FindByTvdbIdAsync(int tvdbId, CancellationToken cancellationToken = default) =>
+        Task.FromResult(tvdbId == 81189
+            ? new ImportMatch(ImportItemKind.Show, "fake-tv-900101", "Breaking Bad", 2008)
+            : null);
+
     public async Task<IReadOnlyList<ImportTitleCandidate>> SearchAsync(
         ImportItemKind kind,
         string query,

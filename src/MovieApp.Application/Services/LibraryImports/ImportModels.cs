@@ -9,6 +9,7 @@ public enum ImportSource
     LetterboxdWatched,
     LetterboxdWatchlist,
     Netflix,
+    TvTime,
     Trakt,
 }
 
@@ -32,6 +33,7 @@ public sealed record ImportItem(
     int? Year = null,
     string? ImdbId = null,
     int? TmdbId = null,
+    int? TvdbId = null,
     int? SeasonNumber = null,
     int? EpisodeNumber = null,
     string? EpisodeTitle = null,

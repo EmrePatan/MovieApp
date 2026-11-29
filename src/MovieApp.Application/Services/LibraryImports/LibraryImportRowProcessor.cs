@@ -199,7 +199,11 @@ public sealed partial class LibraryImportRowProcessor(
     }
 
     private static string WatchlistName(ImportItem item) =>
-        item.ImdbId is null ? "Letterboxd Watchlist" : "IMDb Watchlist";
+        item.TvdbId is not null
+            ? "TV Time Watchlist"
+            : item.ImdbId is null
+                ? "Letterboxd Watchlist"
+                : "IMDb Watchlist";
 
     /// <summary>
     /// Lists and search results leave summary-only rows behind (no runtime, no extras). Statistics
