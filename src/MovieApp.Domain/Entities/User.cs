@@ -44,6 +44,11 @@ public sealed class User
 
     public bool IsActive { get; set; } = true;
 
+    /// <summary>
+    /// Synthetic social actor managed by background jobs. Cannot sign in.
+    /// </summary>
+    public bool IsBot { get; set; }
+
     public DateTime CreatedAt { get; set; }
 
     public DateTime UpdatedAt { get; set; }

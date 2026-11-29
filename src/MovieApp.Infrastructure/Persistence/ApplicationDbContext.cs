@@ -47,6 +47,10 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
 
     public DbSet<User> Users => Set<User>();
 
+    public DbSet<SyntheticSocialPersona> SyntheticSocialPersonas => Set<SyntheticSocialPersona>();
+
+    public DbSet<SyntheticSocialAction> SyntheticSocialActions => Set<SyntheticSocialAction>();
+
     public DbSet<UserFollow> UserFollows => Set<UserFollow>();
 
     public DbSet<UserPrivacySettings> UserPrivacySettings => Set<UserPrivacySettings>();

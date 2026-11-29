@@ -219,6 +219,7 @@ public sealed class HangfireRecurringBackgroundJobRegistrarTests
         bool genreBackfillEnabled = false,
         bool tvUpcomingEpisodeSyncEnabled = false,
         bool tmdbChangesEnabled = true,
+        bool syntheticSocialEnabled = false,
         string? tmdbMovieChangesCron = null,
         string? tmdbTvChangesCron = null,
         string? hotReleaseCron = null,
@@ -296,6 +297,32 @@ public sealed class HangfireRecurringBackgroundJobRegistrarTests
                 SafetyNetEnabled = true,
                 SafetyNetRecurringCron = "0 */2 * * *"
             }),
+            Options.Create(new SyntheticSocialOptions
+            {
+                Enabled = syntheticSocialEnabled,
+                PlannerCron = "7 * * * *",
+                ExecutorCron = "*/5 * * * *"
+            }),
             NullLogger<HangfireRecurringBackgroundJobRegistrar>.Instance);
+    }
+
+    [Fact]
+    public void RegisterRecurringJobs_WhenSyntheticSocialEnabled_RegistersPlannerAndExecutor()
+    {
+        var manager = new FakeRecurringJobManager();
+        var registrar = CreateRegistrar(
+            manager,
+            enabled: true,
+            pushEnabled: true,
+            syntheticSocialEnabled: true);
+
+        registrar.RegisterRecurringJobs();
+
+        Assert.Contains(
+            manager.AddedOrUpdated,
+            entry => entry.JobId == RecurringJobIds.SyntheticSocialPlanner && entry.Cron == "7 * * * *");
+        Assert.Contains(
+            manager.AddedOrUpdated,
+            entry => entry.JobId == RecurringJobIds.SyntheticSocialExecutor && entry.Cron == "*/5 * * * *");
     }
 }

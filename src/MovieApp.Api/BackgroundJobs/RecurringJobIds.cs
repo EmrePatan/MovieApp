@@ -27,6 +27,10 @@ public static class RecurringJobIds
 
     public const string CatalogMetadataFreshnessSafetyNet = "movieapp:catalog-metadata-freshness-safety-net";
 
+    public const string SyntheticSocialPlanner = "movieapp:synthetic-social-planner";
+
+    public const string SyntheticSocialExecutor = "movieapp:synthetic-social-executor";
+
     public static IReadOnlyList<string> All =>
     [
         TmdbTvChanges,
@@ -46,6 +50,8 @@ public static class RecurringJobIds
         NotificationInboxCleanup,
         HotThisWeekTrendingRefresh,
         KeywordCatalogStatisticsRefresh,
-        CatalogMetadataFreshnessSafetyNet
+        CatalogMetadataFreshnessSafetyNet,
+        SyntheticSocialPlanner,
+        SyntheticSocialExecutor
     ];
 }

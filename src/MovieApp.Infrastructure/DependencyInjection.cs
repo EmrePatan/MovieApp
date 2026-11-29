@@ -58,6 +58,14 @@ public static class DependencyInjection
         services.AddScoped<ISocialCommentTranslationService, SocialCommentTranslationService>();
         services.AddScoped<ISocialNotificationService, SocialNotificationService>();
         services.AddScoped<ISocialPushNotifier, SocialPushNotifier>();
+
+        services.Configure<SyntheticSocialOptions>(configuration.GetSection(SyntheticSocialOptions.SectionName));
+        services.AddHttpClient(nameof(MovieApp.Infrastructure.SyntheticSocial.SyntheticContentGenerator));
+        services.AddScoped<MovieApp.Application.Abstractions.SyntheticSocial.ISyntheticContentGenerator, MovieApp.Infrastructure.SyntheticSocial.SyntheticContentGenerator>();
+        services.AddScoped<MovieApp.Application.Abstractions.SyntheticSocial.ISyntheticTitlePicker, MovieApp.Infrastructure.SyntheticSocial.SyntheticTitlePicker>();
+        services.AddScoped<MovieApp.Application.Abstractions.SyntheticSocial.ISyntheticSocialBootstrapService, MovieApp.Infrastructure.SyntheticSocial.SyntheticSocialBootstrapService>();
+        services.AddScoped<MovieApp.Application.Abstractions.SyntheticSocial.ISyntheticSocialPlannerService, MovieApp.Infrastructure.SyntheticSocial.SyntheticSocialPlannerService>();
+        services.AddScoped<MovieApp.Application.Abstractions.SyntheticSocial.ISyntheticSocialExecutorService, MovieApp.Infrastructure.SyntheticSocial.SyntheticSocialExecutorService>();
         services.AddScoped<IDirectMessageService, DirectMessageService>();
         services.AddScoped<MovieApp.Application.Abstractions.Notifications.INotificationPreferencesService, MovieApp.Infrastructure.Notifications.NotificationPreferencesService>();
         services.AddScoped<MovieApp.Application.Abstractions.Preferences.IWatchPlatformPreferencesService, MovieApp.Infrastructure.Preferences.WatchPlatformPreferencesService>();

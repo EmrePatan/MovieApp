@@ -32,6 +32,8 @@ public static class BackgroundJobsServiceCollectionExtensions
             configuration.GetSection(KeywordCatalogStatisticsOptions.SectionName));
         services.Configure<CatalogMetadataFreshnessOptions>(
             configuration.GetSection(CatalogMetadataFreshnessOptions.SectionName));
+        services.Configure<SyntheticSocialOptions>(
+            configuration.GetSection(SyntheticSocialOptions.SectionName));
 
         var backgroundJobs = configuration
             .GetSection(BackgroundJobsOptions.SectionName)
@@ -98,6 +100,8 @@ public static class BackgroundJobsServiceCollectionExtensions
         services.AddScoped<HotThisWeekTrendingRefreshJob>();
         services.AddScoped<KeywordCatalogStatisticsRefreshJob>();
         services.AddScoped<CatalogMetadataFreshnessSafetyNetJob>();
+        services.AddScoped<SyntheticSocialPlannerJob>();
+        services.AddScoped<SyntheticSocialExecutorJob>();
 
         return services;
     }

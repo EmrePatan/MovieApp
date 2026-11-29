@@ -1,0 +1,59 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
+using MovieApp.Application.Abstractions.Identity;
+using MovieApp.Application.Configuration;
+using MovieApp.Domain.Entities;
+using MovieApp.Infrastructure.Persistence;
+using MovieApp.Infrastructure.SyntheticSocial;
+
+namespace MovieApp.UnitTests.SyntheticSocial;
+
+public sealed class SyntheticSocialBootstrapServiceTests
+{
+    [Fact]
+    public async Task EnsureBootstrapAsync_CreatesBotsPersonasAndFollows_Idempotent()
+    {
+        await using var context = CreateContext();
+        var options = Options.Create(new SyntheticSocialOptions
+        {
+            ActiveBotTarget = 5,
+            LurkerBotTarget = 8,
+        });
+        var service = new SyntheticSocialBootstrapService(
+            context,
+            new StubPasswordHasher(),
+            options,
+            NullLogger<SyntheticSocialBootstrapService>.Instance);
+
+        var first = await service.EnsureBootstrapAsync();
+        var second = await service.EnsureBootstrapAsync();
+
+        Assert.Equal(5, first.ActiveBots);
+        Assert.Equal(8, first.LurkerBots);
+        Assert.True(first.FollowEdgesCreated > 0);
+
+        Assert.Equal(5, second.ActiveBots);
+        Assert.Equal(8, second.LurkerBots);
+        Assert.Equal(0, second.FollowEdgesCreated);
+
+        Assert.Equal(13, await context.Users.CountAsync(u => u.IsBot));
+        Assert.Equal(13, await context.SyntheticSocialPersonas.CountAsync());
+        Assert.True(await context.UserFollows.AnyAsync());
+    }
+
+    private static ApplicationDbContext CreateContext()
+    {
+        var options = new DbContextOptionsBuilder<ApplicationDbContext>()
+            .UseInMemoryDatabase($"synthetic-bootstrap-{Guid.NewGuid()}")
+            .Options;
+        return new ApplicationDbContext(options);
+    }
+
+    private sealed class StubPasswordHasher : IPasswordHasher
+    {
+        public string HashPassword(string password) => "hashed-" + password.Length;
+
+        public bool VerifyPassword(string password, string passwordHash) => false;
+    }
+}

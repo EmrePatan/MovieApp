@@ -16,6 +16,7 @@ public sealed class HangfireRecurringBackgroundJobRegistrar(
     IOptions<HotThisWeekTrendingRefreshOptions> hotThisWeekTrendingRefreshOptions,
     IOptions<KeywordCatalogStatisticsOptions> keywordCatalogStatisticsOptions,
     IOptions<CatalogMetadataFreshnessOptions> catalogMetadataFreshnessOptions,
+    IOptions<SyntheticSocialOptions> syntheticSocialOptions,
     ILogger<HangfireRecurringBackgroundJobRegistrar> logger) : IRecurringBackgroundJobRegistrar
 {
     private static readonly RecurringJobOptions UtcOptions = new()
@@ -255,6 +256,30 @@ public sealed class HangfireRecurringBackgroundJobRegistrar(
             SkipRecurringJob(
                 RecurringJobIds.CatalogMetadataFreshnessSafetyNet,
                 "CatalogMetadataFreshnessSafetyNetEnabled=false or CatalogMetadataFreshness:SafetyNetEnabled=false");
+        }
+
+        if (syntheticSocialOptions.Value.Enabled)
+        {
+            recurringJobManager.AddOrUpdate<SyntheticSocialPlannerJob>(
+                RecurringJobIds.SyntheticSocialPlanner,
+                job => job.ExecuteAsync(),
+                syntheticSocialOptions.Value.PlannerCron,
+                UtcOptions);
+
+            recurringJobManager.AddOrUpdate<SyntheticSocialExecutorJob>(
+                RecurringJobIds.SyntheticSocialExecutor,
+                job => job.ExecuteAsync(),
+                syntheticSocialOptions.Value.ExecutorCron,
+                UtcOptions);
+        }
+        else
+        {
+            SkipRecurringJob(
+                RecurringJobIds.SyntheticSocialPlanner,
+                "SyntheticSocial:Enabled=false");
+            SkipRecurringJob(
+                RecurringJobIds.SyntheticSocialExecutor,
+                "SyntheticSocial:Enabled=false");
         }
     }
 
