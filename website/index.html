@@ -8,8 +8,21 @@
       name="description"
       content="Movie Cave helps you discover movies and TV shows, build watchlists, track what you watch, rate and review titles, and get personalized recommendations."
     />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Movie Cave" />
+    <meta property="og:title" content="Movie Cave — Discover, track, and enjoy movies &amp; TV" />
+    <meta
+      property="og:description"
+      content="Movie Cave helps you discover movies and TV shows, build watchlists, track what you watch, rate and review titles, and get personalized recommendations."
+    />
+    <meta property="og:url" content="https://moviecaveapp.com/" />
+    <meta property="og:image" content="https://moviecaveapp.com/assets/images/hero.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0a0a0f" />
+    <link rel="canonical" href="https://moviecaveapp.com/" />
     <link rel="stylesheet" href="/assets/css/site.css" />
     <link rel="icon" href="/assets/images/movie-cave-logo.png" type="image/png" />
+    <link rel="preload" as="image" href="/assets/images/hero.jpg" />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -43,6 +56,8 @@
             alt="Movie posters and TV imagery in a cinematic collage"
             width="960"
             height="540"
+            fetchpriority="high"
+            decoding="async"
             style="border-radius: 1rem; border: 1px solid var(--border)"
           />
         </div>
