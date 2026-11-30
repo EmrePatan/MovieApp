@@ -22,6 +22,24 @@ public sealed class SyntheticTitlePicker(ApplicationDbContext dbContext) : ISynt
         CancellationToken cancellationToken = default)
     {
         var random = Random.Shared;
+        // ~40% TV so bot libraries/reviews are not movie-only.
+        if (random.NextDouble() < 0.40)
+        {
+            var tv = await PickTvAsync(genreLane, random, cancellationToken);
+            if (tv is not null)
+            {
+                return tv;
+            }
+        }
+
+        return await PickMovieAsync(genreLane, random, cancellationToken);
+    }
+
+    private async Task<SyntheticTitlePick?> PickMovieAsync(
+        string genreLane,
+        Random random,
+        CancellationToken cancellationToken)
+    {
         var (tier, minVotes, maxVotes) = SyntheticSocialSampling.PickTitleTier(random.NextDouble());
 
         var query = dbContext.Movies.AsNoTracking()
@@ -39,7 +57,6 @@ public sealed class SyntheticTitlePicker(ApplicationDbContext dbContext) : ISynt
         var count = await query.CountAsync(cancellationToken);
         if (count == 0)
         {
-            // Fallback without genre filter.
             query = dbContext.Movies.AsNoTracking()
                 .Where(movie => movie.PosterPath != null
                                 && movie.PosterPath != ""
@@ -50,7 +67,6 @@ public sealed class SyntheticTitlePicker(ApplicationDbContext dbContext) : ISynt
 
         if (count == 0)
         {
-            // Last resort: any poster movie.
             query = dbContext.Movies.AsNoTracking()
                 .Where(movie => movie.PosterPath != null && movie.PosterPath != "");
             count = await query.CountAsync(cancellationToken);
@@ -81,6 +97,71 @@ public sealed class SyntheticTitlePicker(ApplicationDbContext dbContext) : ISynt
             movie.Overview,
             movie.PosterPath,
             movie.VoteCount,
+            tier);
+    }
+
+    private async Task<SyntheticTitlePick?> PickTvAsync(
+        string genreLane,
+        Random random,
+        CancellationToken cancellationToken)
+    {
+        var (tier, minVotes, maxVotes) = SyntheticSocialSampling.PickTitleTier(random.NextDouble());
+
+        var query = dbContext.TvShows.AsNoTracking()
+            .Where(show => show.PosterPath != null
+                           && show.PosterPath != ""
+                           && show.VoteCount >= minVotes
+                           && show.VoteCount <= maxVotes);
+
+        if (LaneGenreNames.TryGetValue(genreLane, out var genreNames))
+        {
+            query = query.Where(show => show.TvShowGenres.Any(tg =>
+                genreNames.Contains(tg.Genre.Name)));
+        }
+
+        var count = await query.CountAsync(cancellationToken);
+        if (count == 0)
+        {
+            query = dbContext.TvShows.AsNoTracking()
+                .Where(show => show.PosterPath != null
+                               && show.PosterPath != ""
+                               && show.VoteCount >= minVotes
+                               && show.VoteCount <= maxVotes);
+            count = await query.CountAsync(cancellationToken);
+        }
+
+        if (count == 0)
+        {
+            query = dbContext.TvShows.AsNoTracking()
+                .Where(show => show.PosterPath != null && show.PosterPath != "");
+            count = await query.CountAsync(cancellationToken);
+            if (count == 0)
+            {
+                return null;
+            }
+
+            tier = "A";
+        }
+
+        var skip = random.Next(0, Math.Min(count, 400));
+        var show = await query
+            .OrderByDescending(s => s.VoteCount)
+            .Skip(skip)
+            .Select(s => new { s.Id, s.Title, s.Overview, s.PosterPath, s.VoteCount })
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (show is null)
+        {
+            return null;
+        }
+
+        return new SyntheticTitlePick(
+            show.Id,
+            "TvShow",
+            show.Title,
+            show.Overview,
+            show.PosterPath,
+            show.VoteCount,
             tier);
     }
 }

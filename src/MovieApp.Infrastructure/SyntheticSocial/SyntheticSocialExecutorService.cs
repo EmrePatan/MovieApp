@@ -24,8 +24,10 @@ public sealed class SyntheticSocialExecutorService(
     IRatingService ratingService,
     IWatchHistoryService watchHistoryService,
     IAddMovieFavoriteService addMovieFavoriteService,
+    IAddTvShowFavoriteService addTvShowFavoriteService,
     ICreateWatchlistService createWatchlistService,
     IAddMovieToWatchlistService addMovieToWatchlistService,
+    IAddTvShowToWatchlistService addTvShowToWatchlistService,
     ISocialInteractionService socialInteractionService,
     ISocialFollowService socialFollowService,
     IOptions<SyntheticSocialOptions> options,
@@ -106,34 +108,55 @@ public sealed class SyntheticSocialExecutorService(
         {
             case SyntheticSocialActionType.ReviewAndRate:
             {
-                if (payload.ContentId is null || payload.ContentType != "Movie")
+                if (payload.ContentId is null
+                    || (payload.ContentType is not ("Movie" or "TvShow")))
                 {
                     return "skipped";
                 }
 
-                // Profiles without watch history read as fake; always pair review+rate with watched.
-                await watchHistoryService.MarkMovieWatchedAsync(payload.ContentId.Value, cancellationToken);
                 var text = payload.Text ?? "İzlendi.";
                 var locale = persona.Locale;
-                await reviewService.CreateMovieReviewAsync(payload.ContentId.Value, text, locale, cancellationToken);
                 var score = Math.Clamp(payload.Score ?? 7, 1, 10);
-                await ratingService.UpsertMovieRatingAsync(payload.ContentId.Value, score, cancellationToken);
+                if (payload.ContentType == "Movie")
+                {
+                    await watchHistoryService.MarkMovieWatchedAsync(payload.ContentId.Value, cancellationToken);
+                    await reviewService.CreateMovieReviewAsync(payload.ContentId.Value, text, locale, cancellationToken);
+                    await ratingService.UpsertMovieRatingAsync(payload.ContentId.Value, score, cancellationToken);
+                }
+                else
+                {
+                    await MarkSomeEpisodesWatchedAsync(payload.ContentId.Value, cancellationToken);
+                    await reviewService.CreateTvShowReviewAsync(payload.ContentId.Value, text, locale, cancellationToken);
+                    await ratingService.UpsertTvShowRatingAsync(payload.ContentId.Value, score, cancellationToken);
+                }
+
                 return "ok";
             }
             case SyntheticSocialActionType.Favorite:
             {
-                if (payload.ContentId is null || payload.ContentType != "Movie")
+                if (payload.ContentId is null
+                    || (payload.ContentType is not ("Movie" or "TvShow")))
                 {
                     return "skipped";
                 }
 
-                await watchHistoryService.MarkMovieWatchedAsync(payload.ContentId.Value, cancellationToken);
-                await addMovieFavoriteService.AddAsync(payload.ContentId.Value, cancellationToken);
+                if (payload.ContentType == "Movie")
+                {
+                    await watchHistoryService.MarkMovieWatchedAsync(payload.ContentId.Value, cancellationToken);
+                    await addMovieFavoriteService.AddAsync(payload.ContentId.Value, cancellationToken);
+                }
+                else
+                {
+                    await MarkSomeEpisodesWatchedAsync(payload.ContentId.Value, cancellationToken);
+                    await addTvShowFavoriteService.AddAsync(payload.ContentId.Value, cancellationToken);
+                }
+
                 return "ok";
             }
             case SyntheticSocialActionType.WatchlistAdd:
             {
-                if (payload.ContentId is null || payload.ContentType != "Movie")
+                if (payload.ContentId is null
+                    || (payload.ContentType is not ("Movie" or "TvShow")))
                 {
                     return "skipped";
                 }
@@ -153,7 +176,15 @@ public sealed class SyntheticSocialExecutorService(
                     watchlistId = created.Id;
                 }
 
-                await addMovieToWatchlistService.AddAsync(watchlistId.Value, payload.ContentId.Value, cancellationToken);
+                if (payload.ContentType == "Movie")
+                {
+                    await addMovieToWatchlistService.AddAsync(watchlistId.Value, payload.ContentId.Value, cancellationToken);
+                }
+                else
+                {
+                    await addTvShowToWatchlistService.AddAsync(watchlistId.Value, payload.ContentId.Value, cancellationToken);
+                }
+
                 return "ok";
             }
             case SyntheticSocialActionType.EnsureList:
@@ -220,6 +251,22 @@ public sealed class SyntheticSocialExecutorService(
             }
             default:
                 return "skipped";
+        }
+    }
+
+    private async Task MarkSomeEpisodesWatchedAsync(Guid tvShowId, CancellationToken cancellationToken)
+    {
+        var episodeIds = await dbContext.Episodes.AsNoTracking()
+            .Where(e => e.Season.TvShowId == tvShowId)
+            .OrderBy(e => e.Season.SeasonNumber)
+            .ThenBy(e => e.EpisodeNumber)
+            .Select(e => e.Id)
+            .Take(3)
+            .ToListAsync(cancellationToken);
+
+        foreach (var episodeId in episodeIds)
+        {
+            await watchHistoryService.MarkEpisodeWatchedAsync(episodeId, cancellationToken);
         }
     }
 }
