@@ -18,6 +18,7 @@ public sealed class ProductMetricValidatorTests
     [InlineData(ProductMetricNames.ReviewCreated)]
     [InlineData(ProductMetricNames.RatingCreated)]
     [InlineData(ProductMetricNames.InsightsOpened)]
+    [InlineData(ProductMetricNames.YearStoryShared)]
     [InlineData(ProductMetricNames.PickSomethingUsed)]
     [InlineData(ProductMetricNames.AiRecommendationsUsed)]
     public void ValidateAcceptsAllowListedMetrics(string metricName)

@@ -138,6 +138,18 @@ public sealed class InsightsRepository(
                 (context, phaseCt) => InsightsV3SqlQueries.GetOldestTitleAsync(context, userId, phaseCt),
                 ct),
             cancellationToken);
+        var ratingOutlierTask = InsightsV3RepositoryPhaseScheduler.RunBoundedAsync(
+            concurrencyGate,
+            ct => TimedScopedV3PgCommandAsync(
+                metrics,
+                (context, phaseCt) => InsightsV3SqlQueries.GetRatingOutlierAsync(
+                    context,
+                    userId,
+                    currentYearStart,
+                    currentYearEnd,
+                    phaseCt),
+                ct),
+            cancellationToken);
         var showCompletionsTask = InsightsV3RepositoryPhaseScheduler.RunBoundedAsync(
             concurrencyGate,
             ct => TimedScopedV3PgCommandAsync(
@@ -163,6 +175,7 @@ public sealed class InsightsRepository(
             ratingScoreCountsTask,
             genreRatingsTask,
             oldestTitleTask,
+            ratingOutlierTask,
             showCompletionsTask,
             milestoneTimestampsTask);
 
@@ -175,6 +188,7 @@ public sealed class InsightsRepository(
         var (ratingScoreCounts, ratingScoreMs) = await ratingScoreCountsTask;
         var (genreRatings, genreRatingsMs) = await genreRatingsTask;
         var (oldestTitle, _) = await oldestTitleTask;
+        var (ratingOutlier, ratingOutlierMs) = await ratingOutlierTask;
         var (showCompletions, showCompletionsMs) = await showCompletionsTask;
         var (milestoneTimestamps, milestoneTimestampsMs) = await milestoneTimestampsTask;
 
@@ -183,7 +197,7 @@ public sealed class InsightsRepository(
         metrics.YearActivityMs = yearActivityMs;
         metrics.RecordsMs = recordsMs;
         metrics.RuntimeMs = runtimeMs;
-        metrics.RatingsMs = Math.Max(ratingScoreMs, genreRatingsMs);
+        metrics.RatingsMs = Math.Max(Math.Max(ratingScoreMs, genreRatingsMs), ratingOutlierMs);
         metrics.MilestonesMs = Math.Max(showCompletionsMs, milestoneTimestampsMs);
 
         var distinctGenreCount = genreContributions.AllTime
@@ -244,7 +258,8 @@ public sealed class InsightsRepository(
             ratingScoreCounts,
             genreRatings,
             oldestTitle,
-            milestoneRaw);
+            milestoneRaw,
+            ratingOutlier);
 
         return (raw, metrics);
     }

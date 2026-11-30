@@ -52,7 +52,8 @@ public static class InsightsContractMapper
                 (result.YourYear.Days ?? [])
                     .Select(day => new InsightsV3DayActivityResponse(day.DayOfYear, day.Total))
                     .ToList(),
-                result.YourYear.YearOnlyCount),
+                result.YourYear.YearOnlyCount,
+                ToInsightsV3YearStoryResponse(result.YourYear.Story)),
             new InsightsV3TasteSectionResponse(
                 result.YourTaste.Genres.Select(ToInsightsTasteGenreResponse).ToList(),
                 result.YourTaste.RisingGenre is null
@@ -99,6 +100,26 @@ public static class InsightsContractMapper
             result.Achievements
                 .Select(milestone => ToInsightsMilestoneResponse(milestone, contentLocale))
                 .ToList());
+
+    private static InsightsV3YearStoryResponse? ToInsightsV3YearStoryResponse(
+        InsightsV3YearStoryResult? story) =>
+        story is null
+            ? null
+            : new InsightsV3YearStoryResponse(
+                story.DatedMovies,
+                story.DatedEpisodes,
+                story.DatedMinutes,
+                story.UnknownDateCount,
+                story.RatingOutlier is null
+                    ? null
+                    : new InsightsV3RatingOutlierResponse(
+                        story.RatingOutlier.ContentType,
+                        story.RatingOutlier.ContentId,
+                        story.RatingOutlier.Title,
+                        story.RatingOutlier.Year,
+                        story.RatingOutlier.PosterPath,
+                        story.RatingOutlier.Score,
+                        story.RatingOutlier.CommunityAverage));
 
     private static InsightsMilestoneResponse ToInsightsMilestoneResponse(
         InsightsMilestoneResult milestone,

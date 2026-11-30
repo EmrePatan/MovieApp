@@ -23,6 +23,7 @@ public static class ProductMetricNames
     public const string InsightsOpened = "insights_opened";
     public const string DetailShareOpened = "detail_share_opened";
     public const string SharedContentLinkOpened = "shared_content_link_opened";
+    public const string YearStoryShared = "year_story_shared";
 
     /// <summary>Legacy mobile metric retained for backward-compatible increments.</summary>
     public const string PickSomethingUsed = "pick_something_used";
@@ -52,6 +53,7 @@ public static class ProductMetricNames
         InsightsOpened,
         DetailShareOpened,
         SharedContentLinkOpened,
+        YearStoryShared,
         PickSomethingUsed,
         AiRecommendationsUsed,
     };

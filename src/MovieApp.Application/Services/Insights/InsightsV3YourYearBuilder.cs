@@ -6,6 +6,9 @@ public static class InsightsV3YourYearBuilder
 {
     public const int MinimumWeekdayActivity = 10;
 
+    /// <summary>On the 1-10 score scale; 2 points is one full star.</summary>
+    public const decimal MinimumRatingOutlierDelta = 2m;
+
     public static InsightsV3YourYearResult Build(InsightsV3RawData raw, int year)
     {
         var monthly = raw.YearActivity.Months.ToDictionary(month => month.Month);
@@ -42,8 +45,20 @@ public static class InsightsV3YourYearBuilder
             peakMonth,
             CalculateFavoriteWeekday(raw.YearActivity.WeekdayTotals),
             raw.YearActivity.DayCounts ?? [],
-            raw.YearActivity.YearOnlyCount);
+            raw.YearActivity.YearOnlyCount,
+            new InsightsV3YearStoryResult(
+                raw.YearActivity.DatedMovies,
+                raw.YearActivity.DatedEpisodes,
+                raw.YearActivity.DatedMinutes,
+                raw.YearActivity.UnknownDateCount,
+                ToOutlier(raw.RatingOutlier)));
     }
+
+    private static InsightsV3RatingOutlierResult? ToOutlier(InsightsV3RatingOutlierResult? candidate) =>
+        candidate is not null
+        && Math.Abs(candidate.Score - candidate.CommunityAverage) >= MinimumRatingOutlierDelta
+            ? candidate
+            : null;
 
     public static DayOfWeek? CalculateFavoriteWeekday(IReadOnlyDictionary<DayOfWeek, int> weekdayTotals)
     {
