@@ -15,10 +15,68 @@ public sealed class SyntheticContentSnippetBankTests
     }
 
     [Fact]
-    public void PickReviewTemplate_ContainsTitlePlaceholder()
+    public void PickReviewTemplate_DoesNotLeadWithTitlePlaceholder()
     {
-        var template = SyntheticContentSnippetBank.PickReviewTemplate("en-US", new Random(7));
-        Assert.Contains("{title}", template, StringComparison.OrdinalIgnoreCase);
+        for (var seed = 0; seed < 40; seed++)
+        {
+            var template = SyntheticContentSnippetBank.PickReviewTemplate("tr-TR", "casual", new Random(seed));
+            Assert.False(
+                template.StartsWith("{title}", StringComparison.OrdinalIgnoreCase),
+                $"template led with title placeholder: {template}");
+            Assert.False(
+                template.StartsWith("{title} için", StringComparison.OrdinalIgnoreCase),
+                $"template led with title için: {template}");
+        }
+    }
+
+    [Fact]
+    public void PickReviewTemplate_HypeOftenPlayful()
+    {
+        var playful = 0;
+        for (var seed = 0; seed < 80; seed++)
+        {
+            var template = SyntheticContentSnippetBank.PickReviewTemplate("tr-TR", "hype", new Random(seed));
+            if (LooksPlayful(template))
+            {
+                playful++;
+            }
+        }
+
+        Assert.True(playful >= 35, $"expected many playful hype reviews, got {playful}/80");
+    }
+
+    private static bool LooksPlayful(string template) =>
+        template.Contains("😭", StringComparison.Ordinal)
+        || template.Contains("🍿", StringComparison.Ordinal)
+        || template.Contains("😂", StringComparison.Ordinal)
+        || template.Contains("😅", StringComparison.Ordinal)
+        || template.Contains("💀", StringComparison.Ordinal)
+        || template.Contains("🤡", StringComparison.Ordinal)
+        || template.Contains("??", StringComparison.Ordinal)
+        || template.Contains("wow", StringComparison.OrdinalIgnoreCase)
+        || template.Contains("idare", StringComparison.OrdinalIgnoreCase)
+        || template.Contains("ya bu ne", StringComparison.OrdinalIgnoreCase)
+        || template.Contains("mısır", StringComparison.OrdinalIgnoreCase)
+        || template.Contains("watchlist", StringComparison.OrdinalIgnoreCase)
+        || template.Contains("yumuşadım", StringComparison.OrdinalIgnoreCase)
+        || template.Contains("hızlandırdım", StringComparison.OrdinalIgnoreCase)
+        || template.Contains("CGI", StringComparison.Ordinal)
+        || template.Contains("korkudan", StringComparison.OrdinalIgnoreCase)
+        || template.Contains("telefonu", StringComparison.OrdinalIgnoreCase)
+        || template.Contains("bu ne şimdi", StringComparison.OrdinalIgnoreCase)
+        || template.Contains("komedi mi", StringComparison.OrdinalIgnoreCase)
+        || template.Contains("kötü çeviri", StringComparison.OrdinalIgnoreCase)
+        || template.Contains("kötü puan", StringComparison.OrdinalIgnoreCase)
+        || template.Contains("sessiz film", StringComparison.OrdinalIgnoreCase);
+
+    [Fact]
+    public void StripLeadingTitle_RemovesTitlePrefix()
+    {
+        var cleaned = SyntheticContentGenerator.StripLeadingTitle(
+            "The Invisible Man için: görsel olarak doyuruyor ama hikaye ortalama.",
+            "The Invisible Man");
+        Assert.Equal("görsel olarak doyuruyor ama hikaye ortalama.", cleaned);
+        Assert.DoesNotContain("The Invisible Man", cleaned, StringComparison.Ordinal);
     }
 
     [Fact]
