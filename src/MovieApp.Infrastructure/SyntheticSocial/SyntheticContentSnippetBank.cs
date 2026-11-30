@@ -69,53 +69,154 @@ internal static class SyntheticContentSnippetBank
         ],
     };
 
+    // Prefer no leading title — the feed already shows the poster/title card.
     private static readonly Dictionary<string, string[]> ReviewTemplates = new(StringComparer.OrdinalIgnoreCase)
     {
         ["tr-TR"] =
         [
-            "{title} için: görsel olarak doyuruyor ama hikaye ortalama. Tempo yer yer düşüyor, yine de izlenir.",
-            "İlkinden daha sürükleyici ama kitaba uymayan yerler var. {title} görsel olarak doyuruyor, hikaye ortalama.",
-            "{title} baya oturmuş. Oyunculuklar iyi, son biraz acele bitmiş gibi.",
-            "Açıkçası {title} temposu bana ağır geldi. Efektler süper, konu biraz dağınık.",
-            "Görsel şöleni yüksek, hikaye derinliği ortalama bir film. {title} tekrar listemde.",
+            "görsel olarak doyuruyor ama hikaye ortalama. Tempo yer yer düşüyor, yine de izlenir.",
+            "oyunculuklar iyi, son biraz acele bitmiş gibi. Genel olarak oturmuş.",
+            "temposu bana ağır geldi. Efektler süper, konu biraz dağınık.",
+            "görsel şölen yüksek, derinlik orta. Tekrar listemde.",
+            "ilk yarı yavaş, ikinci yarı toparlıyor. Spoiler yok, tavsiye ederim.",
+            "ses tasarımı ayrı bir film. Hikaye familiar ama izlettiriyor.",
+            "beklediğim kadar sert değilmiş. Yine de atmosfer sağlam.",
+            "karakterler zayıf kaldı, görüntü kurtarıyor. 3. perde daha iyi.",
+            "kitaba uymayan yerler var ama sinemada daha sürükleyici hissettirdi.",
+            "uzun film korkutmuyor, birkaç sahne tek başına yetiyor.",
         ],
         ["en-US"] =
         [
-            "{title} looks huge on a big screen. Story is fine, not deep. Still glad I watched it.",
-            "Solid craft on {title}. Third act works harder than the middle for me.",
-            "I wanted more from {title}'s characters, but the sound and images stick.",
-            "{title} is a bit long, yet a few scenes make it worth it.",
+            "looks huge on a big screen. Story is fine, not deep. Still glad I watched.",
+            "solid craft. Third act works harder than the middle for me.",
+            "wanted more from the characters, but the sound and images stick.",
+            "a bit long, yet a few scenes make it worth it.",
+            "slow open, strong close. No spoilers — I’d recommend it.",
+            "familiar plot, great atmosphere. Rewatchable in parts.",
+            "not as sharp as the trailers sold it. Still a solid night in.",
+            "middle sags, ending lands. Craft over novelty.",
         ],
         ["de-DE"] =
         [
-            "{title} ist visuell stark, inhaltlich eher mittel. Trotzdem sehenswert.",
-            "Bei {title} hält der Schnitt Distanz. Die letzte Einstellung bleibt hängen.",
+            "visuell stark, inhaltlich eher mittel. Trotzdem sehenswert.",
+            "der Schnitt hält Distanz. Die letzte Einstellung bleibt hängen.",
+            "langsam gestartet, stark geendet. Keine Spoiler.",
+            "vertrautes Plot, starke Atmosphäre.",
         ],
         ["ar-SA"] =
         [
-            "{title}: الإيقاع بطيء في البداية لكن النهاية تستاهل. تجربة بصرية قوية.",
-            "فيلم {title} جميل بصرياً، القصة متوسطة بالنسبة لي.",
+            "الإيقاع بطيء في البداية لكن النهاية تستاهل. تجربة بصرية قوية.",
+            "جميل بصرياً، القصة متوسطة بالنسبة لي.",
+            "النصف الأول ثقيل، الثاني أفضل. بدون حرق.",
         ],
         ["sv-SE"] =
         [
-            "{title} ser fantastisk ut. Berättelsen är okej, sista akten räddar mycket.",
-            "Snygg film, lite tom i mitten. {title} funkar ändå.",
+            "ser fantastisk ut. Berättelsen är okej, sista akten räddar mycket.",
+            "snygg film, lite tom i mitten. Funkar ändå.",
+            "långsam start, stark finish. Inga spoilers.",
         ],
         ["es-ES"] =
         [
-            "{title} se ve enorme. La historia está bien, no profunda. Vale la pena.",
+            "se ve enorme. La historia está bien, no profunda. Vale la pena.",
+            "arranque lento, cierre fuerte. Sin spoilers.",
+            "trama familiar, gran atmósfera.",
         ],
         ["fr-FR"] =
         [
-            "{title} est magnifique à l'écran. L'histoire reste moyenne, mais ça passe.",
+            "magnifique à l'écran. L'histoire reste moyenne, mais ça passe.",
+            "début lent, fin solide. Sans spoiler.",
+            "intrigue connue, belle atmosphère.",
         ],
         ["it-IT"] =
         [
-            "{title} è spettacolare da vedere. Storia nella media, ma vale.",
+            "spettacolare da vedere. Storia nella media, ma vale.",
+            "inizio lento, finale forte. Niente spoiler.",
+            "trama familiare, atmosfera top.",
         ],
         ["pt-BR"] =
         [
-            "{title} é lindo na tela. História mediana, ainda assim vale.",
+            "lindo na tela. História mediana, ainda assim vale.",
+            "começo lento, final firme. Sem spoiler.",
+            "enredo familiar, atmosfera boa.",
+        ],
+    };
+
+    private static readonly Dictionary<string, string[]> PlayfulReviewTemplates = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["tr-TR"] =
+        [
+            "ya bu ne ya 😭 finalde sesim çıktı",
+            "mısır bitmeden film bitti, tempo efsane 🍿",
+            "kötü film değil ama 'wow' da demedim. idare",
+            "arkadaşa spoiler verdim, dostluk bitti 💀",
+            "korkudan telefonu bırakamadım (ışık açık izledim) 😅",
+            "romantik sahnede utanıp hızlandırdım… sonra geri aldım",
+            "efektler CGI çorbası gibi ama eğlenceliydi 😂",
+            "3. saatte hâlâ yeni karakter mi çıkıyor??",
+            "kötü çeviri olmasa 1 puan daha verirdim",
+            "izlerken 2 kez durup 'bu ne şimdi' dedim",
+            "komedi mi trajedi mi karar veremedim, ikisi birden 🤡",
+            "sessiz film keyfi, yorum da kısa: baya iyi",
+            "watchlist'ten sildim → hemen tekrar ekledim",
+            "kötü puan yazcam dedim, sonra yumuşadım. net orta+",
+        ],
+        ["en-US"] =
+        [
+            "bro the hallway shot?? i rewound it 😭",
+            "popcorn gone before act 2. pacing cooked 🍿",
+            "not bad, not wow. mid in the best way",
+            "spoiled the ending for my friend. friendship over 💀",
+            "jumped so hard i paused and turned a light on 😅",
+            "CGI soup but i had fun anyway 😂",
+            "three hours and still introducing characters??",
+            "subtitles saved me. dub was committing crimes",
+            "came for the vibes, stayed for one scene",
+            "rated it mean, then bumped it up. softie arc",
+            "is this comedy or tragedy. yes 🤡",
+            "quiet movie night win. short take: solid",
+        ],
+        ["de-DE"] =
+        [
+            "der Flur-Shot?? nochmal zurückgespult 😭",
+            "Popcorn weg vor Akt 2. Tempo top 🍿",
+            "nicht schlecht, nicht wow. Mid, aber okay",
+            "CGI-Suppe, trotzdem Spaß 😂",
+        ],
+        ["ar-SA"] =
+        [
+            "المشهد هذا؟ رجّعته ثلاث مرات 😭",
+            "الفشار خلص قبل منتصف الفيلم 🍿",
+            "مو وحش، مو واو. وسط لطيف",
+        ],
+        ["sv-SE"] =
+        [
+            "den där scener?? spolade tillbaka 😭",
+            "popcorn slut före akt 2 🍿",
+            "inte dålig, inte wow. mid men okej",
+        ],
+        ["es-ES"] =
+        [
+            "esa escena?? la repetí 😭",
+            "palomitas acabadas antes del acto 2 🍿",
+            "ni malo ni wow. mid rico",
+        ],
+        ["fr-FR"] =
+        [
+            "ce plan?? je l'ai rewind 😭",
+            "popcorn fini avant l'acte 2 🍿",
+            "pas mal, pas wow. mid sympa",
+        ],
+        ["it-IT"] =
+        [
+            "quella scena?? rewind immediato 😭",
+            "popcorn finiti prima dell'atto 2 🍿",
+            "né male né wow. mid ok",
+        ],
+        ["pt-BR"] =
+        [
+            "aquela cena?? voltei 3 vezes 😭",
+            "pipoca acabou antes do ato 2 🍿",
+            "nem ruim nem uau. mid gostoso",
         ],
     };
 
@@ -307,10 +408,25 @@ internal static class SyntheticContentSnippetBank
         return bank[random.Next(bank.Length)];
     }
 
-    public static string PickReviewTemplate(string locale, Random random)
+    public static string PickReviewTemplate(string locale, Random random) =>
+        PickReviewTemplate(locale, tone: "casual", random);
+
+    public static string PickReviewTemplate(string locale, string tone, Random random)
     {
         var key = NormalizeKey(locale);
-        var bank = ReviewTemplates.TryGetValue(key, out var items) ? items : ReviewTemplates["en-US"];
+        var serious = ReviewTemplates.TryGetValue(key, out var items) ? items : ReviewTemplates["en-US"];
+        var playful = PlayfulReviewTemplates.TryGetValue(key, out var fun) ? fun : PlayfulReviewTemplates["en-US"];
+
+        var playfulChance = tone.Trim().ToLowerInvariant() switch
+        {
+            "hype" => 0.72,
+            "casual" => 0.55,
+            "dry" => 0.18,
+            "cinephile" => 0.12,
+            _ => 0.40,
+        };
+
+        var bank = random.NextDouble() < playfulChance ? playful : serious;
         return bank[random.Next(bank.Length)];
     }
 

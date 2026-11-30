@@ -34,9 +34,10 @@ public sealed class SyntheticContentGenerator(
         }
 
         var random = Random.Shared;
-        var template = SyntheticContentSnippetBank.PickReviewTemplate(request.Locale, random);
+        var template = SyntheticContentSnippetBank.PickReviewTemplate(request.Locale, request.Tone, random);
+        // Templates mostly omit the title on purpose — feed already shows the poster card.
         var text = template.Replace("{title}", request.Title, StringComparison.OrdinalIgnoreCase);
-        return ApplyRegister(text, request.RegisterBias, random);
+        return ApplyRegister(StripLeadingTitle(text, request.Title), request.RegisterBias, random);
     }
 
     public string GenerateComment(SyntheticContentRequest request)
@@ -68,9 +69,19 @@ public sealed class SyntheticContentGenerator(
         client.DefaultRequestHeaders.Authorization =
             new AuthenticationHeaderValue("Bearer", opts.LlmApiKey);
 
+        var moodHint = request.Tone.Trim().ToLowerInvariant() switch
+        {
+            "hype" => "Energetic, slang OK, 1-2 emojis OK.",
+            "casual" => "Chatty, light humor OK, occasional emoji OK.",
+            "dry" => "Understated, little or no emoji.",
+            "cinephile" => "Craft-focused, restrained, no emoji spam.",
+            _ => "Natural social voice.",
+        };
+
         var prompt =
-            $"Write a short authentic movie review in locale {request.Locale}. Tone={request.Tone}. " +
-            $"Title={request.Title}. Overview hint={request.Overview ?? "n/a"}. " +
+            $"Write a short authentic movie/TV review in locale {request.Locale}. Tone={request.Tone}. {moodHint} " +
+            $"Title context (do NOT open with the title; the app already shows it): {request.Title}. " +
+            $"Overview hint={request.Overview ?? "n/a"}. " +
             "1-3 sentences, no spoilers, no hashtags, no marketing voice. Return plain text only.";
 
         var body = new
@@ -79,7 +90,7 @@ public sealed class SyntheticContentGenerator(
             temperature = 0.9,
             messages = new object[]
             {
-                new { role = "system", content = "You write naturalistic social movie comments." },
+                new { role = "system", content = "You write naturalistic social movie comments that never lead with the title." },
                 new { role = "user", content = prompt },
             },
         };
@@ -108,5 +119,27 @@ public sealed class SyntheticContentGenerator(
         }
 
         return text;
+    }
+
+    internal static string StripLeadingTitle(string text, string title)
+    {
+        if (string.IsNullOrWhiteSpace(text) || string.IsNullOrWhiteSpace(title))
+        {
+            return text;
+        }
+
+        var trimmed = text.TrimStart();
+        if (!trimmed.StartsWith(title, StringComparison.OrdinalIgnoreCase))
+        {
+            return text;
+        }
+
+        var rest = trimmed[title.Length..].TrimStart(' ', '\t', ':', '-', '–', '—', ',');
+        if (rest.StartsWith("için", StringComparison.OrdinalIgnoreCase))
+        {
+            rest = rest["için".Length..].TrimStart(' ', '\t', ':');
+        }
+
+        return string.IsNullOrWhiteSpace(rest) ? text : rest;
     }
 }
