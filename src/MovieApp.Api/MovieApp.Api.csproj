@@ -27,6 +27,11 @@
     </PropertyGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="CatalogShare\WatchRoomPage.js" />
+    <EmbeddedResource Include="CatalogShare\WatchRoomPage.css" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="MovieApp.UnitTests" />
   </ItemGroup>
 </Project>

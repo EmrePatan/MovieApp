@@ -21,6 +21,7 @@ public static class CatalogShareEndpointRouteBuilderExtensions
         endpoints.MapGet("/movie/{id:guid}", HandleMoviePageAsync);
         endpoints.MapGet("/tv/{id:guid}", HandleTvPageAsync);
         endpoints.MapGet("/watchlist/{token}", HandleWatchlistSharePageAsync);
+        endpoints.MapGet("/watch/{token}", HandleWatchRoomPage);
         endpoints.MapGet(AppleAppSiteAssociationPath, HandleAppleAppSiteAssociation);
         endpoints.MapGet(AssetLinksPath, HandleAssetLinks);
 
@@ -161,6 +162,35 @@ public static class CatalogShareEndpointRouteBuilderExtensions
             StatusCodes.Status404NotFound);
     }
 
+    /// <summary>The page is the same for every valid-looking token; the API decides whether a room exists.</summary>
+    private static IResult HandleWatchRoomPage(
+        string token,
+        HttpContext httpContext,
+        [FromServices] IOptions<CatalogShareOptions> catalogShareOptions,
+        [FromServices] CatalogPublicSharePageRenderer notFoundRenderer)
+    {
+        if (!WatchlistShareTokenParser.IsValidPublicToken(token))
+        {
+            return NotFoundHtml(httpContext, notFoundRenderer);
+        }
+
+        var nonce = WatchRoomPageRenderer.CreateNonce();
+        var language = ResolveContentLocale(httpContext).StartsWith("tr", StringComparison.OrdinalIgnoreCase)
+            ? "tr"
+            : "en";
+        var headers = httpContext.Response.Headers;
+        headers.CacheControl = "no-store";
+        headers.Vary = "Accept-Language";
+        headers.ContentSecurityPolicy = WatchRoomPageRenderer.ContentSecurityPolicy(nonce, catalogShareOptions.Value);
+        headers["Referrer-Policy"] = "no-referrer";
+        headers.XContentTypeOptions = "nosniff";
+        headers["X-Robots-Tag"] = "noindex, nofollow";
+
+        return Results.Content(
+            WatchRoomPageRenderer.Render(token, language, catalogShareOptions.Value, nonce),
+            "text/html; charset=utf-8");
+    }
+
     private static IResult HandleAppleAppSiteAssociation([FromServices] IOptions<CatalogShareOptions> options)
     {
         var teamId = options.Value.IosTeamId?.Trim();
@@ -176,7 +206,9 @@ public static class CatalogShareEndpointRouteBuilderExtensions
                         new Dictionary<string, object>
                         {
                             ["appID"] = $"{teamId}.com.movieapp.mobile",
-                            ["paths"] = new[] { "/movie/*", "/tv/*", "/watchlist/*" },
+                            ["paths"] = options.Value.WatchRoomAppLinksEnabled
+                                ? new[] { "/movie/*", "/tv/*", "/watchlist/*", "/watch/*" }
+                                : new[] { "/movie/*", "/tv/*", "/watchlist/*" },
                         },
                     },
             },

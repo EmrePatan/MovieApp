@@ -22,6 +22,14 @@ pattern = "moviecaveapp.com/watchlist/*"
 zone_name = "moviecaveapp.com"
 
 [[routes]]
+pattern = "moviecaveapp.com/watch/*"
+zone_name = "moviecaveapp.com"
+
+[[routes]]
+pattern = "moviecaveapp.com/watch-api/*"
+zone_name = "moviecaveapp.com"
+
+[[routes]]
 pattern = "moviecaveapp.com/.well-known/*"
 zone_name = "moviecaveapp.com"
 
@@ -35,6 +43,10 @@ zone_name = "moviecaveapp.com"
 
 [[routes]]
 pattern = "open.moviecaveapp.com/watchlist/*"
+zone_name = "moviecaveapp.com"
+
+[[routes]]
+pattern = "open.moviecaveapp.com/watch/*"
 zone_name = "moviecaveapp.com"
 
 [[routes]]

@@ -175,6 +175,7 @@ public static class DependencyInjection
         services.AddScoped<IGetWatchlistItemsService, GetWatchlistItemsService>();
         services.AddScoped<IGetWatchlistMembershipService, GetWatchlistMembershipService>();
         services.AddScoped<IWatchlistShareService, WatchlistShareService>();
+        services.AddScoped<MovieApp.Application.Services.WatchRooms.IWatchRoomDeckBuilder, MovieApp.Application.Services.WatchRooms.WatchRoomDeckBuilder>();
 
         services.AddScoped<IRatingService, RatingService>();
         services.AddScoped<IReviewService, ReviewService>();
