@@ -21,8 +21,25 @@ public sealed record CreateSocialReportRequest(string TargetType, Guid TargetId,
 public sealed class SocialInteractionsController(
     ISocialInteractionService interactionService,
     ISocialFeedService feedService,
-    ISocialCommentTranslationService commentTranslationService) : ControllerBase
+    ISocialCommentTranslationService commentTranslationService,
+    ISocialWatchTogetherService watchTogetherService) : ControllerBase
 {
+    [HttpDelete("watch-together-posts/{activityId:guid}")]
+    public async Task<IActionResult> DeleteWatchTogetherPost(Guid activityId, CancellationToken cancellationToken)
+    {
+        try { await watchTogetherService.DeletePostAsync(activityId, cancellationToken); return NoContent(); }
+        catch (AuthenticationException exception) { return Unauthorized(Problem(exception.Message)); }
+        catch (NotFoundException exception) { return NotFound(Problem(exception.Message)); }
+    }
+
+    [HttpDelete("watch-together-posts/{activityId:guid}/my-name")]
+    public async Task<IActionResult> RemoveMyNameFromWatchTogetherPost(
+        Guid activityId, CancellationToken cancellationToken)
+    {
+        try { await watchTogetherService.RemoveMyNameAsync(activityId, cancellationToken); return NoContent(); }
+        catch (AuthenticationException exception) { return Unauthorized(Problem(exception.Message)); }
+    }
+
     [HttpGet("activities/{activityId:guid}")]
     public async Task<ActionResult<SocialFeedItemResult>> GetActivity(Guid activityId, CancellationToken cancellationToken)
     {

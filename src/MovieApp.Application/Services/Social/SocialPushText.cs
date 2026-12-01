@@ -12,6 +12,7 @@ public static class SocialPushText
     public const string NewFollower = "NewFollower";
     public const string FollowRequest = "FollowRequest";
     public const string FollowAccepted = "FollowAccepted";
+    public const string PickedTogetherNamed = "PickedTogetherNamed";
 
     public static string? Compose(string notificationType, string? deviceLocale)
     {
@@ -43,6 +44,12 @@ public static class SocialPushText
                 "aceptó tu solicitud de seguimiento", "hat deine Folgeanfrage angenommen",
                 "a accepté votre demande d'abonnement", "ha accettato la tua richiesta di follow",
                 "aceitou seu pedido para seguir"),
+            PickedTogetherNamed => Pick(locale, "shared your pick together and named you",
+                "birlikte seçiminizi adınla paylaştı", "compartió vuestra elección y te nombró",
+                "hat eure gemeinsame Wahl geteilt und dich genannt",
+                "a partagé votre choix commun en vous citant",
+                "ha condiviso la vostra scelta con il tuo nome",
+                "compartilhou a escolha de vocês com seu nome"),
             _ => null,
         };
     }

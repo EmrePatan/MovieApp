@@ -197,6 +197,13 @@ public sealed class HangfireRecurringBackgroundJobRegistrar(
                 "TvUpcomingEpisodeSyncEnabled=false or TvUpcomingEpisodeSync:Enabled=false");
         }
 
+        // Always on: deleting expired rooms is part of what the feature promises about their data.
+        recurringJobManager.AddOrUpdate<WatchRoomCleanupJob>(
+            RecurringJobIds.WatchRoomCleanup,
+            job => job.ExecuteAsync(),
+            Cron.Hourly(),
+            UtcOptions);
+
         if (backgroundJobs.NotificationInboxCleanupEnabled)
         {
             recurringJobManager.AddOrUpdate<NotificationInboxCleanupJob>(

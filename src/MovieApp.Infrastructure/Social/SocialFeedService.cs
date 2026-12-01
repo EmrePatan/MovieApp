@@ -38,6 +38,18 @@ public sealed class SocialFeedService(
         return await GetFeedCoreAsync(userId, cursor, pageSize, cancellationToken, contentLocale: contentLocale);
     }
 
+    public async Task<SocialFeedPageResult> GetUserWatchTogetherPostsAsync(
+        Guid userId,
+        string? cursor,
+        int pageSize,
+        string? contentLocale = null,
+        CancellationToken cancellationToken = default)
+    {
+        await EnsureProfileActivitiesVisibleAsync(userId, cancellationToken);
+        return await GetFeedCoreAsync(userId, cursor, pageSize, cancellationToken,
+            contentLocale: contentLocale, onlyType: SocialActivityType.PickedTogether);
+    }
+
     public async Task<SocialFeedItemResult> GetActivityAsync(
         Guid activityId,
         string? contentLocale = null,
@@ -60,7 +72,8 @@ public sealed class SocialFeedService(
         CancellationToken cancellationToken,
         Guid? activityId = null,
         SocialFeedMode feedMode = SocialFeedMode.Mixed,
-        string? contentLocale = null)
+        string? contentLocale = null,
+        SocialActivityType? onlyType = null)
     {
         if (!currentUser.IsAuthenticated || currentUser.UserId is not Guid viewerId || viewerId == Guid.Empty)
             throw new AuthenticationException("Authentication is required.");
@@ -81,7 +94,9 @@ public sealed class SocialFeedService(
             where !activity.IsDeleted && actor.IsActive
                 && (!activityId.HasValue || activity.Id == activityId.Value)
                 && (!actorId.HasValue || actor.Id == actorId.Value)
-                // Home feed (Keşfet / Takip) is written-review-only; profile & single-activity keep full history.
+                && (onlyType == null || activity.ActivityType == onlyType)
+                // Home feed is written reviews, plus shared room results from people you follow (never
+                // in Discover). Profile & single-activity keep full history.
                 && (!isHomeFeed
                     || ((activity.ActivityType == SocialActivityType.ReviewedMovie
                             || activity.ActivityType == SocialActivityType.ReviewedTvShow
@@ -89,16 +104,27 @@ public sealed class SocialFeedService(
                         && dbContext.Reviews.Any(review =>
                             review.Id == activity.SourceEntityId
                             && review.Content != null
-                            && review.Content != "")))
+                            && review.Content != ""))
+                    || (activity.ActivityType == SocialActivityType.PickedTogether
+                        && feedMode != SocialFeedMode.Discover
+                        && (actor.Id == viewerId
+                            || dbContext.UserFollows.Any(follow => follow.FollowerId == viewerId
+                                && follow.FollowedUserId == actor.Id
+                                && follow.Status == UserFollowStatus.Accepted))))
                 && (actor.Id == viewerId
                     || !dbContext.UserPrivacySettings.Any(settings => settings.UserId == actor.Id && settings.IsPrivate)
                     || dbContext.UserFollows.Any(follow => follow.FollowerId == viewerId
-                        && follow.FollowedUserId == actor.Id && follow.Status == UserFollowStatus.Accepted))
+                        && follow.FollowedUserId == actor.Id && follow.Status == UserFollowStatus.Accepted)
+                    // Someone named in a room result can open that one post.
+                    || (activityId.HasValue && activity.ActivityType == SocialActivityType.PickedTogether
+                        && dbContext.WatchTogetherPostMembers.Any(member =>
+                            member.ActivityId == activity.Id && member.UserId == viewerId)))
                 && !dbContext.UserBlocks.Any(block =>
                     (block.BlockerId == viewerId && block.BlockedUserId == actor.Id)
                     || (block.BlockerId == actor.Id && block.BlockedUserId == viewerId))
                 && (actor.Id == viewerId
                     || !dbContext.UserPrivacySettings.Any(settings => settings.UserId == actor.Id)
+                    || activity.ActivityType == SocialActivityType.PickedTogether
                     || ((activity.ActivityType == SocialActivityType.WatchedMovie || activity.ActivityType == SocialActivityType.WatchedEpisode)
                         && dbContext.UserPrivacySettings.Where(settings => settings.UserId == actor.Id).Select(settings => settings.ShowWatched).FirstOrDefault())
                     || ((activity.ActivityType == SocialActivityType.RatedMovie || activity.ActivityType == SocialActivityType.RatedTvShow || activity.ActivityType == SocialActivityType.RatedEpisode)
@@ -159,8 +185,14 @@ public sealed class SocialFeedService(
         if (spreadActors)
             rows = SpreadActors(rows, maxPerActor: 3, row => row.ActorId);
 
+        var sharedRooms = await LoadSharedRoomsAsync(
+            rows.Where(row => row.Activity.ActivityType == SocialActivityType.PickedTogether)
+                .ToDictionary(row => row.Activity.Id, row => row.ActorId),
+            viewerId, cancellationToken);
         var movieIds = rows.Where(row => row.Activity.TargetContentType == "Movie")
-            .Select(row => row.Activity.TargetContentId).Distinct().ToArray();
+            .Select(row => row.Activity.TargetContentId)
+            .Concat(sharedRooms.Values.SelectMany(room => room.MovieIds))
+            .Distinct().ToArray();
         var showIds = rows.Where(row => row.Activity.TargetContentType == "TvShow")
             .Select(row => row.Activity.TargetContentId).Distinct().ToArray();
         var episodeIds = rows.Where(row => row.Activity.TargetContentType == "Episode")
@@ -385,10 +417,83 @@ public sealed class SocialFeedService(
                 reviewRow?.Id, reviewRow?.AuthoringLocale, reviewRow?.UpdatedAt,
                 // Only top-level comments are highlighted, so there is never a parent to show.
                 highlight, null, null,
-                highlightAuthorRating));
+                highlightAuthorRating,
+                sharedRooms.TryGetValue(activity.Id, out var sharedRoom)
+                    ? new SocialWatchTogetherResult(
+                        sharedRoom.ParticipantCount,
+                        sharedRoom.Members,
+                        sharedRoom.MovieIds
+                            .Where(movies.ContainsKey)
+                            .Select(movieId =>
+                            {
+                                var film = movies[movieId];
+                                localizedMovieTitles.TryGetValue(new CatalogContentKey(film.Id, "movie"), out var localized);
+                                var (filmTitle, _) = LocalizedDisplayTitleSelector.ChooseDisplayTitles(
+                                    film.Title, film.OriginalTitle, film.OriginalLanguage, localized,
+                                    resolvedLocale, film.PrimaryOriginCountryCode);
+                                return new SocialWatchTogetherFilm(film.Id, filmTitle, film.PosterPath);
+                            })
+                            .ToList(),
+                        sharedRoom.IsViewerNamed)
+                    : null));
         }
 
         return new SocialFeedPageResult(items, nextCursor);
+    }
+
+    private sealed record SharedRoom(
+        int ParticipantCount,
+        IReadOnlyList<Guid> MovieIds,
+        IReadOnlyList<SocialWatchTogetherMember> Members,
+        bool IsViewerNamed);
+
+    private async Task<Dictionary<Guid, SharedRoom>> LoadSharedRoomsAsync(
+        Dictionary<Guid, Guid> actorsByActivityId, Guid viewerId, CancellationToken cancellationToken)
+    {
+        if (actorsByActivityId.Count == 0) return [];
+
+        var ids = actorsByActivityId.Keys.ToArray();
+        var posts = await dbContext.WatchTogetherPosts.AsNoTracking()
+            .Where(post => ids.Contains(post.ActivityId))
+            .Include(post => post.Films)
+            .Include(post => post.Members)
+            .AsSplitQuery()
+            .ToListAsync(cancellationToken);
+
+        var memberIds = posts.SelectMany(post => post.Members).Select(member => member.UserId).Distinct().ToArray();
+        var users = await dbContext.Users.AsNoTracking()
+            .Where(user => memberIds.Contains(user.Id) && user.IsActive)
+            .Select(user => new { user.Id, user.UserName, user.DisplayName })
+            .ToDictionaryAsync(user => user.Id, cancellationToken);
+        var actorIds = actorsByActivityId.Values.Distinct().ToArray();
+        // A name is hidden when it is blocked with the viewer, or with the person who shared it.
+        var parties = actorIds.Append(viewerId).Distinct().ToArray();
+        var blocks = (await dbContext.UserBlocks.AsNoTracking()
+                .Where(block => (memberIds.Contains(block.BlockerId) && parties.Contains(block.BlockedUserId))
+                    || (memberIds.Contains(block.BlockedUserId) && parties.Contains(block.BlockerId)))
+                .Select(block => new { block.BlockerId, block.BlockedUserId })
+                .ToListAsync(cancellationToken))
+            .SelectMany(block => new[] { (block.BlockerId, block.BlockedUserId), (block.BlockedUserId, block.BlockerId) })
+            .ToHashSet();
+        var avatars = await avatarPresentationService.GetForUsersAsync(memberIds, cancellationToken);
+
+        return posts.ToDictionary(
+            post => post.ActivityId,
+            post => new SharedRoom(
+                post.ParticipantCount,
+                post.Films.OrderBy(film => film.Position).Select(film => film.MovieId).ToList(),
+                post.Members
+                    .OrderBy(member => member.Slot)
+                    .Where(member => users.ContainsKey(member.UserId)
+                        && !blocks.Contains((member.UserId, viewerId))
+                        && !blocks.Contains((member.UserId, actorsByActivityId[post.ActivityId])))
+                    .Select(member => new SocialWatchTogetherMember(
+                        member.UserId,
+                        users[member.UserId].UserName,
+                        users[member.UserId].DisplayName,
+                        avatars.TryGetValue(member.UserId, out var avatar) ? avatar.EffectiveAvatarUrl : null))
+                    .ToList(),
+                post.Members.Any(member => member.UserId == viewerId)));
     }
 
     private static (DateTime CreatedAt, string Id)? DecodeCursor(string? cursor)

@@ -69,6 +69,26 @@ public sealed class SocialProfilesController(
         catch (ValidationException exception) { return BadRequest(new ProblemDetails { Detail = exception.Message }); }
     }
 
+    [Authorize]
+    [HttpGet("{userId:guid}/watch-together-posts")]
+    public async Task<ActionResult<SocialFeedPageResult>> WatchTogetherPosts(
+        Guid userId, [FromQuery] string? cursor, [FromQuery] int pageSize = 10,
+        CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            return Ok(await socialFeedService.GetUserWatchTogetherPostsAsync(
+                userId,
+                cursor,
+                pageSize,
+                Request.ResolveContentLocale(),
+                cancellationToken));
+        }
+        catch (AuthenticationException exception) { return Unauthorized(new ProblemDetails { Detail = exception.Message }); }
+        catch (NotFoundException) { return NotFound(new ProblemDetails { Title = "User not found." }); }
+        catch (ValidationException exception) { return BadRequest(new ProblemDetails { Detail = exception.Message }); }
+    }
+
     [AllowAnonymous]
     [HttpGet("{userId:guid}/statistics")]
     [ProducesResponseType(typeof(SocialProfileStatisticsResponse), StatusCodes.Status200OK)]
