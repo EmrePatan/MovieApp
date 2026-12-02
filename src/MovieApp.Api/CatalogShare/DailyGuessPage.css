@@ -1,0 +1,52 @@
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: #050508; color: #f4f4f6; font: 16px/1.5 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+.wrap { max-width: 28rem; margin: 0 auto; padding: 1rem 1.25rem 3rem; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 1rem; }
+header img { display: block; height: 32px; width: auto; }
+header a { color: #f4f4f6; border: 1px solid #3a3a46; border-radius: 999px; padding: 0.35rem 0.8rem; text-decoration: none; font-size: 0.85rem; }
+h1 { font-size: 1.4rem; line-height: 1.25; margin: 0; }
+h2 { font-size: 1.1rem; margin: 0.75rem 0 0.25rem; }
+p { margin: 0.25rem 0; }
+.muted { color: #a3a3b2; }
+.small { font-size: 0.85rem; }
+#notice { min-height: 1.4rem; color: #ffc978; margin: 0.5rem 0; }
+.slots { display: flex; gap: 0.4rem; list-style: none; padding: 0; margin: 0.9rem 0; }
+.slots li { flex: 1; height: 0.7rem; border-radius: 0.35rem; background: #1f1f28; }
+.slots li.current { background: #3a3a46; outline: 1px solid #f5c518; }
+.slots li.wrong { background: #e5484d; }
+.slots li.skipped { background: #8b8b99; }
+.slots li.correct { background: #30a46c; }
+.clue { background: #121218; border-radius: 1rem; padding: 0.8rem 0.9rem; margin: 0.6rem 0; }
+.clue .label { font-size: 0.75rem; letter-spacing: 0.04em; text-transform: uppercase; color: #a3a3b2; margin: 0 0 0.3rem; }
+.clue.newest { outline: 1px solid #f5c518; }
+.clue img { display: block; width: 100%; height: auto; border-radius: 0.6rem; background: #1f1f28; }
+.clue .missing { padding: 2rem 0.5rem; text-align: center; background: #1f1f28; border-radius: 0.6rem; color: #a3a3b2; }
+.clue .value { margin: 0; overflow-wrap: anywhere; }
+form { position: relative; margin-top: 1rem; }
+label { display: block; font-weight: 600; }
+input[type="text"] { display: block; width: 100%; margin-top: 0.35rem; padding: 0.75rem; border-radius: 0.6rem; border: 1px solid #3a3a46; background: #121218; color: inherit; font: inherit; }
+input[type="text"]:focus-visible { outline: 2px solid #f5c518; outline-offset: 1px; }
+#suggestions { position: absolute; z-index: 5; left: 0; right: 0; margin: 0.25rem 0 0; padding: 0.25rem; list-style: none; background: #17171f; border: 1px solid #3a3a46; border-radius: 0.7rem; max-height: 17rem; overflow-y: auto; }
+#suggestions li { padding: 0.6rem 0.7rem; border-radius: 0.5rem; cursor: pointer; display: flex; justify-content: space-between; gap: 0.75rem; }
+#suggestions li[aria-selected="true"], #suggestions li:hover { background: #2a2a36; }
+#suggestions .year { color: #a3a3b2; flex: none; }
+button, .button { display: flex; width: 100%; justify-content: center; align-items: center; padding: 0.8rem 1rem; border-radius: 0.8rem; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
+button:focus-visible, .button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.primary { background: #f5c518; border: 1px solid #f5c518; color: #111; }
+.secondary { background: transparent; border: 1px solid #3a3a46; color: #f4f4f6; }
+button:disabled { opacity: 0.5; cursor: default; }
+.actions { display: flex; gap: 0.6rem; margin-top: 0.7rem; }
+.past { list-style: none; padding: 0; margin: 0.8rem 0 0; }
+.past li { display: flex; gap: 0.6rem; padding: 0.4rem 0; border-bottom: 1px solid #1f1f28; overflow-wrap: anywhere; }
+.past .mark { flex: none; width: 1.2rem; text-align: center; }
+.result { background: #121218; border-radius: 1rem; padding: 1rem; margin-top: 1rem; }
+.answer { display: flex; gap: 0.8rem; align-items: center; margin: 0.6rem 0; }
+.answer img { width: 72px; height: 108px; object-fit: cover; border-radius: 0.5rem; flex: none; background: #1f1f28; }
+.answer a { color: #f5c518; }
+.share-preview { white-space: pre-wrap; background: #050508; border: 1px solid #3a3a46; border-radius: 0.7rem; padding: 0.7rem; margin: 0.7rem 0; font-size: 1.05rem; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; text-align: center; margin: 0.8rem 0 0; }
+.stats strong { display: block; font-size: 1.3rem; }
+@media (prefers-reduced-motion: no-preference) { .clue.newest { animation: fadein 0.3s ease-out; } }
+@keyframes fadein { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }

@@ -289,6 +289,62 @@ namespace MovieApp.Infrastructure.Persistence.Migrations
                     b.ToTable("content_search_titles", (string)null);
                 });
 
+            modelBuilder.Entity("MovieApp.Domain.Entities.DailyPuzzle", b =>
+                {
+                    b.Property<DateOnly>("PuzzleDate")
+                        .HasColumnType("date");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("MovieId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("PuzzleDate");
+
+                    b.HasIndex("MovieId");
+
+                    b.ToTable("daily_puzzles", (string)null);
+                });
+
+            modelBuilder.Entity("MovieApp.Domain.Entities.DailyPuzzleAttempt", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.PrimitiveCollection<List<Guid>>("Guesses")
+                        .IsRequired()
+                        .HasColumnType("uuid[]");
+
+                    b.Property<string>("PlayerKeyHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateOnly>("PuzzleDate")
+                        .HasColumnType("date");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PuzzleDate", "PlayerKeyHash")
+                        .IsUnique();
+
+                    b.ToTable("daily_puzzle_attempts", (string)null);
+                });
+
             modelBuilder.Entity("MovieApp.Domain.Entities.DirectConversation", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2964,6 +3020,17 @@ namespace MovieApp.Infrastructure.Persistence.Migrations
                     b.Navigation("Movie");
 
                     b.Navigation("TvShow");
+                });
+
+            modelBuilder.Entity("MovieApp.Domain.Entities.DailyPuzzle", b =>
+                {
+                    b.HasOne("MovieApp.Domain.Entities.Movie", "Movie")
+                        .WithMany()
+                        .HasForeignKey("MovieId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Movie");
                 });
 
             modelBuilder.Entity("MovieApp.Domain.Entities.DirectConversationParticipant", b =>

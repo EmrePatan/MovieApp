@@ -23,6 +23,34 @@ internal static class ProductionRateLimitPolicyRegistration
             .GetSection(ReviewTranslationRateLimitOptions.SectionName)
             .Get<ReviewTranslationRateLimitOptions>() ?? new ReviewTranslationRateLimitOptions();
 
+        var dailyGuessOptions = configuration
+            .GetSection(DailyGuessRateLimitOptions.SectionName)
+            .Get<DailyGuessRateLimitOptions>() ?? new DailyGuessRateLimitOptions();
+
+        rateLimiterOptions.AddPolicy(DailyGuessRateLimitPolicies.Read, httpContext =>
+            DistributedRateLimitPolicyFactory.CreatePolicy(
+                httpContext,
+                DailyGuessRateLimitPolicies.Read,
+                dailyGuessOptions.ReadPermitLimit,
+                dailyGuessOptions.ReadWindowMinutes,
+                DailyGuessPartitionKeyFactory.Create));
+
+        rateLimiterOptions.AddPolicy(DailyGuessRateLimitPolicies.Guess, httpContext =>
+            DistributedRateLimitPolicyFactory.CreatePolicy(
+                httpContext,
+                DailyGuessRateLimitPolicies.Guess,
+                dailyGuessOptions.GuessPermitLimit,
+                dailyGuessOptions.GuessWindowMinutes,
+                DailyGuessPartitionKeyFactory.Create));
+
+        rateLimiterOptions.AddPolicy(DailyGuessRateLimitPolicies.Search, httpContext =>
+            DistributedRateLimitPolicyFactory.CreatePolicy(
+                httpContext,
+                DailyGuessRateLimitPolicies.Search,
+                dailyGuessOptions.SearchPermitLimit,
+                dailyGuessOptions.SearchWindowMinutes,
+                DailyGuessPartitionKeyFactory.Create));
+
         rateLimiterOptions.AddPolicy(SearchRateLimitPolicies.UnifiedSearch, httpContext =>
             DistributedRateLimitPolicyFactory.CreatePolicy(
                 httpContext,

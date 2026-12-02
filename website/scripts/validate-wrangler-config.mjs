@@ -19,6 +19,8 @@ const requiredPatterns = [
   "moviecaveapp.com/movie/*",
   "moviecaveapp.com/tv/*",
   "moviecaveapp.com/watchlist/*",
+  "moviecaveapp.com/daily",
+  "moviecaveapp.com/api/public/daily-guess*",
   "moviecaveapp.com/.well-known/*",
   "open.moviecaveapp.com/movie/*",
   "open.moviecaveapp.com/tv/*",

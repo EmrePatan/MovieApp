@@ -150,6 +150,10 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
 
     public DbSet<CatalogGenreRepairAttempt> CatalogGenreRepairAttempts => Set<CatalogGenreRepairAttempt>();
 
+    public DbSet<DailyPuzzle> DailyPuzzles => Set<DailyPuzzle>();
+
+    public DbSet<DailyPuzzleAttempt> DailyPuzzleAttempts => Set<DailyPuzzleAttempt>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);

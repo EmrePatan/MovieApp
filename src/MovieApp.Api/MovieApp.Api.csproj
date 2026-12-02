@@ -29,4 +29,9 @@
   <ItemGroup>
     <InternalsVisibleTo Include="MovieApp.UnitTests" />
   </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="CatalogShare\DailyGuessPage.js" />
+    <EmbeddedResource Include="CatalogShare\DailyGuessPage.css" />
+  </ItemGroup>
 </Project>

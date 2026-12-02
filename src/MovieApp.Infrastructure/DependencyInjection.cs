@@ -321,6 +321,14 @@ public static class DependencyInjection
 
         services.AddScoped<IUserAvatarReadRepository, UserAvatarReadRepository>();
         services.AddScoped<IUserAvatarImageProcessor, UserAvatarImageProcessor>();
+
+        services.AddScoped<IDailyPuzzleRepository, DailyPuzzleRepository>();
+        services.AddHttpClient<
+            MovieApp.Application.Services.DailyGuess.IDailyPuzzleImageService,
+            MovieApp.Infrastructure.DailyGuess.DailyPuzzleImageService>(client =>
+        {
+            client.Timeout = TimeSpan.FromSeconds(8);
+        });
         services.AddUserAvatarStorage(configuration);
 
         services.AddMemoryCache();

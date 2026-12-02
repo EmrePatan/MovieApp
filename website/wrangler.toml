@@ -22,6 +22,14 @@ pattern = "moviecaveapp.com/watchlist/*"
 zone_name = "moviecaveapp.com"
 
 [[routes]]
+pattern = "moviecaveapp.com/daily"
+zone_name = "moviecaveapp.com"
+
+[[routes]]
+pattern = "moviecaveapp.com/api/public/daily-guess*"
+zone_name = "moviecaveapp.com"
+
+[[routes]]
 pattern = "moviecaveapp.com/.well-known/*"
 zone_name = "moviecaveapp.com"
 
