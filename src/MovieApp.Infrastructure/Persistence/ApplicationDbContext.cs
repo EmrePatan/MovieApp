@@ -128,6 +128,20 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
 
     public DbSet<WatchAvailabilitySnapshot> WatchAvailabilitySnapshots => Set<WatchAvailabilitySnapshot>();
 
+    public DbSet<WatchRoom> WatchRooms => Set<WatchRoom>();
+
+    public DbSet<WatchRoomParticipant> WatchRoomParticipants => Set<WatchRoomParticipant>();
+
+    public DbSet<WatchRoomCandidate> WatchRoomCandidates => Set<WatchRoomCandidate>();
+
+    public DbSet<WatchRoomVote> WatchRoomVotes => Set<WatchRoomVote>();
+
+    public DbSet<WatchTogetherPost> WatchTogetherPosts => Set<WatchTogetherPost>();
+
+    public DbSet<WatchTogetherPostFilm> WatchTogetherPostFilms => Set<WatchTogetherPostFilm>();
+
+    public DbSet<WatchTogetherPostMember> WatchTogetherPostMembers => Set<WatchTogetherPostMember>();
+
     public DbSet<LibraryImportJob> LibraryImportJobs => Set<LibraryImportJob>();
 
     public DbSet<LibraryImportRow> LibraryImportRows => Set<LibraryImportRow>();

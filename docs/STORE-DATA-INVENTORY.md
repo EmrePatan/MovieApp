@@ -19,6 +19,9 @@ Legend:
 | Favorites / watchlists | Yes | Yes | User feature | Yes (DB) | No | — | Deleted on account deletion |
 | Watch history | Yes | Yes | User feature | Yes (DB) | No | — | Deleted on account deletion |
 | Search history | Yes | Yes | User feature | Yes (DB) | No | — | Deleted on account deletion |
+| Watch room, account member (display name, platform ids, swipes) | Yes | Yes | "Pick together" rooms | Yes (DB, at most 24 h + hourly cleanup) | No | Room members see name, progress and matches, never individual votes | Deleted with the room or on account deletion |
+| Watch room, guest without account (typed name, platform ids, swipes) | Yes | No | "Pick together" rooms, including the web voting page | Yes (DB, at most 24 h + hourly cleanup) | No | Web page keeps a random key in the browser's local storage; no cookies | Deleted with the room (expiry or host) |
+| "Pick together" feed post (matched film ids, head count, accounts that agreed to be named) | Yes | Yes | Social feed and profile, shared by hand | Yes (DB, until deleted) | No | Sharer's followers (or anyone who can view a public profile) see the films and the sharer; others are named only with their own consent, otherwise counted. Guests are never named | Deleted with the sharer's account; a named account's name goes with that account or when they remove it. Deleting the post removes the names and keeps only the room id, film ids and head count so the room cannot be shared again |
 | Follow / notification preferences | Yes | Yes | TV follow alerts | Yes (DB) | No | — | Deleted on account deletion |
 | In-app notifications | Yes | Yes | Release alerts inbox | Yes (DB) | No | — | Deleted on account deletion; read items may auto-delete after retention window |
 | Push token | Yes | Yes | Push delivery | Yes (DB) | Yes | Expo push infrastructure | Deleted on account deletion / logout unregister |

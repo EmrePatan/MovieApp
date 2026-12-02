@@ -141,6 +141,7 @@ public sealed partial class SocialCommentTranslationService(
             (block.BlockerId == viewerId && block.BlockedUserId == activity.ActorId)
             || (block.BlockerId == activity.ActorId && block.BlockedUserId == viewerId), cancellationToken);
         if (blocked) throw new NotFoundException("Comment not found.");
+        if (await dbContext.IsNamedInAsync(activityId, activity.ActivityType, viewerId, cancellationToken)) return;
 
         var privacy = await dbContext.UserPrivacySettings.AsNoTracking()
             .Where(settings => settings.UserId == activity.ActorId)
@@ -156,6 +157,7 @@ public sealed partial class SocialCommentTranslationService(
             SocialActivityType.WatchedMovie or SocialActivityType.WatchedEpisode => privacy.ShowWatched,
             SocialActivityType.RatedMovie or SocialActivityType.RatedTvShow or SocialActivityType.RatedEpisode => privacy.ShowRatings,
             SocialActivityType.FavoritedMovie or SocialActivityType.FavoritedTvShow => privacy.ShowFavorites,
+            SocialActivityType.PickedTogether => true,
             _ => privacy.ShowReviews
         });
         if (!visible) throw new NotFoundException("Comment not found.");

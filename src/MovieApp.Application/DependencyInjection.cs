@@ -175,6 +175,7 @@ public static class DependencyInjection
         services.AddScoped<IGetWatchlistItemsService, GetWatchlistItemsService>();
         services.AddScoped<IGetWatchlistMembershipService, GetWatchlistMembershipService>();
         services.AddScoped<IWatchlistShareService, WatchlistShareService>();
+        services.AddScoped<MovieApp.Application.Services.WatchRooms.IWatchRoomDeckBuilder, MovieApp.Application.Services.WatchRooms.WatchRoomDeckBuilder>();
 
         services.AddScoped<IRatingService, RatingService>();
         services.AddScoped<IReviewService, ReviewService>();
@@ -242,6 +243,7 @@ public static class DependencyInjection
         services.AddScoped<ICatalogPublicSharePageService, CatalogPublicSharePageService>();
         services.AddScoped<IPublicWebLandingService, PublicWebLandingService>();
         services.AddScoped<IPublicWatchlistSharePageService, PublicWatchlistSharePageService>();
+        services.AddScoped<IPublicProfilePageService, PublicProfilePageService>();
         services.AddSingleton<PublicWebSiteRenderer>();
         services.AddSingleton<CatalogPublicSharePageRenderer>();
         services.AddScoped<Services.DailyGuess.IDailyGuessService, Services.DailyGuess.DailyGuessService>();

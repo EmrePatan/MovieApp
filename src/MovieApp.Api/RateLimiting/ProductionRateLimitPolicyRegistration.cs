@@ -51,6 +51,49 @@ internal static class ProductionRateLimitPolicyRegistration
                 dailyGuessOptions.SearchWindowMinutes,
                 DailyGuessPartitionKeyFactory.Create));
 
+        var watchRoomOptions = configuration
+            .GetSection(WatchRoomRateLimitOptions.SectionName)
+            .Get<WatchRoomRateLimitOptions>() ?? new WatchRoomRateLimitOptions();
+
+        void AddWatchRoomPolicy(
+            string policyName,
+            int permitLimit,
+            int windowMinutes,
+            Func<HttpContext, string> partitionKeyFactory) =>
+            rateLimiterOptions.AddPolicy(policyName, httpContext =>
+                DistributedRateLimitPolicyFactory.CreatePolicy(
+                    httpContext,
+                    policyName,
+                    permitLimit,
+                    windowMinutes,
+                    partitionKeyFactory));
+
+        AddWatchRoomPolicy(
+            WatchRoomRateLimitPolicies.Create,
+            watchRoomOptions.CreatePermitLimit,
+            watchRoomOptions.CreateWindowMinutes,
+            AccountPartitionKeyFactory.Create);
+        AddWatchRoomPolicy(
+            WatchRoomRateLimitPolicies.Start,
+            watchRoomOptions.StartPermitLimit,
+            watchRoomOptions.StartWindowMinutes,
+            AccountPartitionKeyFactory.Create);
+        AddWatchRoomPolicy(
+            WatchRoomRateLimitPolicies.Read,
+            watchRoomOptions.ReadPermitLimit,
+            watchRoomOptions.ReadWindowMinutes,
+            WatchRoomPartitionKeyFactory.Create);
+        AddWatchRoomPolicy(
+            WatchRoomRateLimitPolicies.Join,
+            watchRoomOptions.JoinPermitLimit,
+            watchRoomOptions.JoinWindowMinutes,
+            WatchRoomPartitionKeyFactory.Create);
+        AddWatchRoomPolicy(
+            WatchRoomRateLimitPolicies.Vote,
+            watchRoomOptions.VotePermitLimit,
+            watchRoomOptions.VoteWindowMinutes,
+            WatchRoomPartitionKeyFactory.Create);
+
         rateLimiterOptions.AddPolicy(SearchRateLimitPolicies.UnifiedSearch, httpContext =>
             DistributedRateLimitPolicyFactory.CreatePolicy(
                 httpContext,

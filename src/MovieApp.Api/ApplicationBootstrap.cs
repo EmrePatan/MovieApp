@@ -28,7 +28,8 @@ public static class ApplicationBootstrap
             configuration
                 .ReadFrom.Configuration(context.Configuration)
                 .ReadFrom.Services(services)
-                .Enrich.FromLogContext());
+                .Enrich.FromLogContext()
+                .Enrich.With(new RequestPathRedactionEnricher()));
 
         builder.Services
             .AddApplication()
@@ -68,6 +69,9 @@ public static class ApplicationBootstrap
         app.UseConfiguredForwardedHeaders();
         app.UseSerilogRequestLogging(options =>
         {
+            var defaultProperties = options.GetMessageTemplateProperties;
+            options.GetMessageTemplateProperties = (httpContext, requestPath, elapsed, statusCode) =>
+                defaultProperties(httpContext, RequestPathRedaction.Redact(requestPath), elapsed, statusCode);
             options.EnrichDiagnosticContext = static (diagnosticContext, httpContext) =>
             {
                 var correlationId = CorrelationIdAccessor.Get(httpContext);

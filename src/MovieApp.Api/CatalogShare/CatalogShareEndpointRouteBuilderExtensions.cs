@@ -22,6 +22,9 @@ public static class CatalogShareEndpointRouteBuilderExtensions
         endpoints.MapGet("/tv/{id:guid}", HandleTvPageAsync);
         endpoints.MapGet("/watchlist/{token}", HandleWatchlistSharePageAsync);
         endpoints.MapGet("/daily", HandleDailyGuessPage);
+        endpoints.MapGet("/watch/{token}", HandleWatchRoomPage);
+        endpoints.MapGet("/u/{handle}", HandlePublicProfilePageAsync);
+        endpoints.MapGet("/u/{handle}/og.png", HandlePublicProfileOgImageAsync);
         endpoints.MapGet(AppleAppSiteAssociationPath, HandleAppleAppSiteAssociation);
         endpoints.MapGet(AssetLinksPath, HandleAssetLinks);
 
@@ -150,6 +153,52 @@ public static class CatalogShareEndpointRouteBuilderExtensions
             statusCode);
     }
 
+    /// <summary>
+    /// Public member profile. 404 (and noindex) for everything that is not an opted-in public profile;
+    /// "no such handle" and "profile switched off" are deliberately indistinguishable.
+    /// </summary>
+    private static async Task<IResult> HandlePublicProfilePageAsync(
+        string handle,
+        HttpContext httpContext,
+        [FromServices] IPublicProfilePageService pageService,
+        [FromServices] PublicWebSiteRenderer renderer,
+        [FromServices] IOptions<CatalogShareOptions> catalogShareOptions,
+        CancellationToken cancellationToken)
+    {
+        var locale = ResolveContentLocale(httpContext);
+        if (CatalogShareWebUrls.IsAppOpenRequestHost(httpContext.Request.Host.Host, catalogShareOptions.Value))
+        {
+            return Results.Redirect(
+                CatalogShareWebUrls.BuildProfileCanonicalUrl(catalogShareOptions.Value, handle.ToLowerInvariant()),
+                permanent: false);
+        }
+
+        var model = await pageService.TryBuildPageAsync(handle, locale, cancellationToken);
+        return model is null
+            ? new ProfileHtmlResult(renderer.RenderNotFoundPage(locale), StatusCodes.Status404NotFound)
+            : new ProfileHtmlResult(renderer.RenderPublicProfilePage(model, locale), StatusCodes.Status200OK);
+    }
+
+    private static async Task<IResult> HandlePublicProfileOgImageAsync(
+        string handle,
+        HttpContext httpContext,
+        [FromServices] IPublicProfilePageService pageService,
+        [FromServices] IPublicProfileOgImageRenderer ogRenderer,
+        CancellationToken cancellationToken)
+    {
+        httpContext.Response.Headers["X-Robots-Tag"] = "noindex, nofollow";
+        var model = await pageService.TryBuildPageAsync(handle, acceptLanguageHeader: null, cancellationToken);
+        if (model is null)
+        {
+            httpContext.Response.Headers.CacheControl = "no-store";
+            return Results.NotFound();
+        }
+
+        var png = await ogRenderer.RenderPngAsync(model, cancellationToken);
+        httpContext.Response.Headers.CacheControl = "public, max-age=300";
+        return Results.File(png, "image/png");
+    }
+
     private static async Task<IResult> WatchlistShareUnavailableAsync(
         IPublicWatchlistSharePageService pageService,
         PublicWebSiteRenderer renderer,
@@ -176,6 +225,35 @@ public static class CatalogShareEndpointRouteBuilderExtensions
         return new DailyGuessHtmlResult(html);
     }
 
+    /// <summary>The page is the same for every valid-looking token; the API decides whether a room exists.</summary>
+    private static IResult HandleWatchRoomPage(
+        string token,
+        HttpContext httpContext,
+        [FromServices] IOptions<CatalogShareOptions> catalogShareOptions,
+        [FromServices] CatalogPublicSharePageRenderer notFoundRenderer)
+    {
+        if (!WatchlistShareTokenParser.IsValidPublicToken(token))
+        {
+            return NotFoundHtml(httpContext, notFoundRenderer);
+        }
+
+        var nonce = WatchRoomPageRenderer.CreateNonce();
+        var language = ResolveContentLocale(httpContext).StartsWith("tr", StringComparison.OrdinalIgnoreCase)
+            ? "tr"
+            : "en";
+        var headers = httpContext.Response.Headers;
+        headers.CacheControl = "no-store";
+        headers.Vary = "Accept-Language";
+        headers.ContentSecurityPolicy = WatchRoomPageRenderer.ContentSecurityPolicy(nonce, catalogShareOptions.Value);
+        headers["Referrer-Policy"] = "no-referrer";
+        headers.XContentTypeOptions = "nosniff";
+        headers["X-Robots-Tag"] = "noindex, nofollow";
+
+        return Results.Content(
+            WatchRoomPageRenderer.Render(token, language, catalogShareOptions.Value, nonce),
+            "text/html; charset=utf-8");
+    }
+
     private static IResult HandleAppleAppSiteAssociation([FromServices] IOptions<CatalogShareOptions> options)
     {
         var teamId = options.Value.IosTeamId?.Trim();
@@ -191,7 +269,9 @@ public static class CatalogShareEndpointRouteBuilderExtensions
                         new Dictionary<string, object>
                         {
                             ["appID"] = $"{teamId}.com.movieapp.mobile",
-                            ["paths"] = new[] { "/movie/*", "/tv/*", "/watchlist/*" },
+                            ["paths"] = options.Value.WatchRoomAppLinksEnabled
+                                ? new[] { "/movie/*", "/tv/*", "/watchlist/*", "/watch/*", "/u/*" }
+                                : new[] { "/movie/*", "/tv/*", "/watchlist/*", "/u/*" },
                         },
                     },
             },
@@ -291,6 +371,21 @@ public static class CatalogShareEndpointRouteBuilderExtensions
             httpContext.Response.ContentType = "text/html; charset=utf-8";
             // The nonce in the CSP changes per response, so a shared cache must not replay the page.
             httpContext.Response.Headers.CacheControl = "no-store";
+            httpContext.Response.Headers.Vary = "Accept-Language";
+            await httpContext.Response.WriteAsync(html);
+        }
+    }
+
+    private sealed class ProfileHtmlResult(string html, int statusCode) : IResult
+    {
+        public async Task ExecuteAsync(HttpContext httpContext)
+        {
+            httpContext.Response.StatusCode = statusCode;
+            httpContext.Response.ContentType = "text/html; charset=utf-8";
+            // Switching the profile off has to take effect immediately, so nothing may cache it.
+            httpContext.Response.Headers.CacheControl = "no-store";
+            httpContext.Response.Headers.Pragma = "no-cache";
+            httpContext.Response.Headers["X-Robots-Tag"] = "noindex, nofollow";
             httpContext.Response.Headers.Vary = "Accept-Language";
             await httpContext.Response.WriteAsync(html);
         }

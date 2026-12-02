@@ -8,6 +8,7 @@ import {
   isCatalogPath,
   isDailyApiBodyTooLarge,
   isDailyApiPath,
+  isProfilePath,
   isWatchlistPath,
   normalizePublicPath,
   shouldProxyToApi,
@@ -15,7 +16,7 @@ import {
 
 function shouldRedirectOpenHostToCanonical(hostname, pathname) {
   const normalized = normalizePublicPath(pathname);
-  return hostname === "open.moviecaveapp.com" && (isCatalogPath(normalized) || isWatchlistPath(normalized));
+  return hostname === "open.moviecaveapp.com" && (isCatalogPath(normalized) || isWatchlistPath(normalized) || isProfilePath(normalized));
 }
 
 function buildCanonicalRedirect(pathname, search = "") {
@@ -159,4 +160,20 @@ test("static legal pages still use ASSETS (no API proxy)", () => {
     assert.equal(invokesWorkerBeforeAssets(pathname), false);
     assert.equal(resolveCanonicalHostRouting(pathname, apiOrigin).action, "assets");
   }
+});
+
+test("public profile paths proxy to the API and redirect from the open host", () => {
+  assert.equal(isProfilePath("/u/ayse_d"), true);
+  assert.equal(isProfilePath("/u/ayse_d/og.png"), true);
+  assert.equal(shouldProxyToApi("/u/ayse_d"), true);
+  assert.equal(shouldProxyToApi(normalizePublicPath("/u/ayse_d/")), true);
+  assert.equal(shouldProxyToApi("/u/ayse_d/og.png"), true);
+  // Anything that is not a plain handle never reaches the API.
+  assert.equal(shouldProxyToApi("/u/"), false);
+  assert.equal(shouldProxyToApi("/u/has.dot"), false);
+  assert.equal(shouldProxyToApi("/u/a/b"), false);
+  assert.equal(shouldProxyToApi("/u/ayse_d/other.png"), false);
+  assert.equal(shouldProxyToApi("/u/" + "a".repeat(65)), false);
+  assert.equal(shouldRedirectOpenHostToCanonical("open.moviecaveapp.com", "/u/ayse_d"), true);
+  assert.equal(shouldRedirectOpenHostToCanonical("moviecaveapp.com", "/u/ayse_d"), false);
 });
