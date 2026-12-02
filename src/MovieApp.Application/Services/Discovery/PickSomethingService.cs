@@ -41,6 +41,9 @@ public sealed class PickSomethingService(
             throw new ValidationException(validation.ErrorMessage!);
         }
 
+        var excludedMovieIds = criteria.SessionExcludedIds.ToHashSet();
+        var excludedTvShowIds = criteria.SessionExcludedIds.ToHashSet();
+
         if (currentUser.IsAuthenticated && currentUser.UserId is Guid userId)
         {
             var context = await recommendationRepository.GetUserRecommendationContextAsync(
@@ -49,17 +52,34 @@ public sealed class PickSomethingService(
                 _options.MildRatingMinScore,
                 cancellationToken);
 
+            // Every path, including cold-start fallbacks, must skip what the user already watched.
+            excludedMovieIds.UnionWith(context.ExcludedMovieIds.Except(context.PendingWatchlistMovieIds));
+            excludedTvShowIds.UnionWith(context.ExcludedTvShowIds.Except(context.PendingWatchlistTvShowIds));
+
             if (RecommendationSignalScoring.HasEnoughPositiveTaste(context, _options, DateTime.UtcNow))
             {
-                return await BuildPersonalizedPickAsync(context, criteria, contentLocale, cancellationToken);
+                return await BuildPersonalizedPickAsync(
+                    context,
+                    criteria,
+                    excludedMovieIds,
+                    excludedTvShowIds,
+                    contentLocale,
+                    cancellationToken);
             }
         }
 
-        return await BuildColdStartPickAsync(criteria, contentLocale, cancellationToken);
+        return await BuildColdStartPickAsync(
+            criteria,
+            excludedMovieIds,
+            excludedTvShowIds,
+            contentLocale,
+            cancellationToken);
     }
 
     private async Task<RecommendationItem?> BuildColdStartPickAsync(
         PickSomethingCriteria criteria,
+        IReadOnlySet<Guid> excludedMovieIds,
+        IReadOnlySet<Guid> excludedTvShowIds,
         string contentLocale,
         CancellationToken cancellationToken)
     {
@@ -69,7 +89,11 @@ public sealed class PickSomethingService(
             contentLocale,
             cancellationToken);
 
-        var trendingItems = FilterColdStartItems(trending.Items, criteria);
+        var trendingItems = FilterColdStartItems(
+            trending.Items,
+            criteria.MediaType,
+            excludedMovieIds,
+            excludedTvShowIds);
         if (trendingItems.Count > 0)
         {
             var trendingPick = PickSomethingSelector.SelectFromBand(
@@ -83,7 +107,11 @@ public sealed class PickSomethingService(
             new DiscoveryCriteria(discoveryType, 1, PickSomethingSelector.CandidatePoolSize),
             contentLocale,
             cancellationToken);
-        var popularItems = FilterColdStartItems(popular.Items, criteria);
+        var popularItems = FilterColdStartItems(
+            popular.Items,
+            criteria.MediaType,
+            excludedMovieIds,
+            excludedTvShowIds);
         if (popularItems.Count == 0)
         {
             return null;
@@ -123,13 +151,13 @@ public sealed class PickSomethingService(
     private async Task<RecommendationItem?> BuildPersonalizedPickAsync(
         UserRecommendationContext context,
         PickSomethingCriteria criteria,
+        IReadOnlySet<Guid> excludedMovieIds,
+        IReadOnlySet<Guid> excludedTvShowIds,
         string contentLocale,
         CancellationToken cancellationToken)
     {
         var watchlistMovieIds = GetWatchlistIds(context, "movie");
         var watchlistTvShowIds = GetWatchlistIds(context, "tv");
-        var excludedMovieIds = BuildMovieExclusions(context, watchlistMovieIds, criteria.SessionExcludedIds);
-        var excludedTvShowIds = BuildTvShowExclusions(context, watchlistTvShowIds, criteria.SessionExcludedIds);
 
         var utcNow = DateTime.UtcNow;
         var genrePreferences = PersonalizedRecommendationEngine.BuildGenrePreferences(
@@ -152,7 +180,12 @@ public sealed class PickSomethingService(
 
         if (candidates.Count == 0)
         {
-            return await BuildColdStartPickAsync(criteria, contentLocale, cancellationToken);
+            return await BuildColdStartPickAsync(
+                criteria,
+                excludedMovieIds,
+                excludedTvShowIds,
+                contentLocale,
+                cancellationToken);
         }
 
         var scored = PersonalizedRecommendationEngine.ScoreCandidates(
@@ -166,7 +199,12 @@ public sealed class PickSomethingService(
         var diversified = PersonalizedRecommendationEngine.ApplyDiversity(scored, _options);
         if (!HasConfidentPersonalization(diversified))
         {
-            return await BuildColdStartPickAsync(criteria, contentLocale, cancellationToken);
+            return await BuildColdStartPickAsync(
+                criteria,
+                excludedMovieIds,
+                excludedTvShowIds,
+                contentLocale,
+                cancellationToken);
         }
 
         var ranked = ApplyWatchlistPreference(diversified, watchlistMovieIds, watchlistTvShowIds)
@@ -238,30 +276,6 @@ public sealed class PickSomethingService(
             .Select(signal => signal.ContentId)
             .ToHashSet();
 
-    private static HashSet<Guid> BuildMovieExclusions(
-        UserRecommendationContext context,
-        HashSet<Guid> watchlistMovieIds,
-        IReadOnlySet<Guid> sessionExcludedIds)
-    {
-        var exclusions = context.ExcludedMovieIds
-            .Where(id => !watchlistMovieIds.Contains(id))
-            .ToHashSet();
-        exclusions.UnionWith(sessionExcludedIds);
-        return exclusions;
-    }
-
-    private static HashSet<Guid> BuildTvShowExclusions(
-        UserRecommendationContext context,
-        HashSet<Guid> watchlistTvShowIds,
-        IReadOnlySet<Guid> sessionExcludedIds)
-    {
-        var exclusions = context.ExcludedTvShowIds
-            .Where(id => !watchlistTvShowIds.Contains(id))
-            .ToHashSet();
-        exclusions.UnionWith(sessionExcludedIds);
-        return exclusions;
-    }
-
     private static List<RecommendationItem> RankColdStartItems(
         IReadOnlyList<SearchItem> items,
         string reason) =>
@@ -275,10 +289,12 @@ public sealed class PickSomethingService(
 
     private static List<SearchItem> FilterColdStartItems(
         IReadOnlyList<SearchItem> items,
-        PickSomethingCriteria criteria) =>
+        RecommendationContentType mediaType,
+        IReadOnlySet<Guid> excludedMovieIds,
+        IReadOnlySet<Guid> excludedTvShowIds) =>
         items
-            .Where(item => !criteria.SessionExcludedIds.Contains(item.Id))
-            .Where(item => MatchesMediaType(item.Type, criteria.MediaType))
+            .Where(item => MatchesMediaType(item.Type, mediaType))
+            .Where(item => !(item.Type == "movie" ? excludedMovieIds : excludedTvShowIds).Contains(item.Id))
             .ToList();
 
     private static bool MatchesMediaType(string itemType, RecommendationContentType mediaType) =>
