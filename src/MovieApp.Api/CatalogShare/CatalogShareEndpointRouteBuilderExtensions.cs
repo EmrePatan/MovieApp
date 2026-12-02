@@ -21,6 +21,7 @@ public static class CatalogShareEndpointRouteBuilderExtensions
         endpoints.MapGet("/movie/{id:guid}", HandleMoviePageAsync);
         endpoints.MapGet("/tv/{id:guid}", HandleTvPageAsync);
         endpoints.MapGet("/watchlist/{token}", HandleWatchlistSharePageAsync);
+        endpoints.MapGet("/daily", HandleDailyGuessPage);
         endpoints.MapGet("/watch/{token}", HandleWatchRoomPage);
         endpoints.MapGet("/u/{handle}", HandlePublicProfilePageAsync);
         endpoints.MapGet("/u/{handle}/og.png", HandlePublicProfileOgImageAsync);
@@ -210,6 +211,20 @@ public static class CatalogShareEndpointRouteBuilderExtensions
             StatusCodes.Status404NotFound);
     }
 
+    private static DailyGuessHtmlResult HandleDailyGuessPage(
+        HttpContext httpContext,
+        [FromServices] IOptions<CatalogShareOptions> catalogShareOptions)
+    {
+        var options = catalogShareOptions.Value;
+        var nonce = DailyGuessPageRenderer.CreateNonce();
+        var html = DailyGuessPageRenderer.Render(ResolveContentLocale(httpContext), options, nonce);
+
+        // The page is a fixed shell, so it may be cached; the puzzle itself never rides in it.
+        httpContext.Response.Headers.ContentSecurityPolicy = DailyGuessPageRenderer.ContentSecurityPolicy(nonce, options);
+        httpContext.Response.Headers.XContentTypeOptions = "nosniff";
+        return new DailyGuessHtmlResult(html);
+    }
+
     /// <summary>The page is the same for every valid-looking token; the API decides whether a room exists.</summary>
     private static IResult HandleWatchRoomPage(
         string token,
@@ -343,6 +358,19 @@ public static class CatalogShareEndpointRouteBuilderExtensions
             httpContext.Response.StatusCode = statusCode;
             httpContext.Response.ContentType = "text/html; charset=utf-8";
             httpContext.Response.Headers.CacheControl = $"public, max-age={cacheSeconds}";
+            httpContext.Response.Headers.Vary = "Accept-Language";
+            await httpContext.Response.WriteAsync(html);
+        }
+    }
+
+    private sealed class DailyGuessHtmlResult(string html) : IResult
+    {
+        public async Task ExecuteAsync(HttpContext httpContext)
+        {
+            httpContext.Response.StatusCode = StatusCodes.Status200OK;
+            httpContext.Response.ContentType = "text/html; charset=utf-8";
+            // The nonce in the CSP changes per response, so a shared cache must not replay the page.
+            httpContext.Response.Headers.CacheControl = "no-store";
             httpContext.Response.Headers.Vary = "Accept-Language";
             await httpContext.Response.WriteAsync(html);
         }

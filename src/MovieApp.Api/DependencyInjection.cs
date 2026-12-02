@@ -54,6 +54,9 @@ public static class DependencyInjection
 
         services.AddSingleton<IValidateOptions<MobileAppConfigOptions>, MobileAppConfigOptionsValidator>();
 
+        services.Configure<DailyGuessOptions>(configuration.GetSection(DailyGuessOptions.SectionName));
+        services.Configure<DailyGuessRateLimitOptions>(configuration.GetSection(DailyGuessRateLimitOptions.SectionName));
+
         return services;
     }
 }

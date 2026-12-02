@@ -108,13 +108,23 @@ export function isProfilePath(pathname) {
   return PROFILE_PATH_PATTERN.test(pathname);
 }
 
-const PUBLIC_WEB_PATHS = new Set(["/", "/movies", "/tv"]);
+const PUBLIC_WEB_PATHS = new Set(["/", "/movies", "/tv", "/daily"]);
+
+// The web "movie of the day" game talks to its API on the same origin, so the page and its API share one
+// proxy. Only these exact routes are forwarded, and only with the headers listed below.
+const DAILY_API_PATH_PATTERN = /^\/api\/public\/daily-guess(\/(guess|skip|search))?$/;
+const DAILY_API_MAX_BODY_BYTES = 1024;
+
+export function isDailyApiPath(pathname) {
+  return DAILY_API_PATH_PATTERN.test(pathname);
+}
 
 export function shouldProxyToApi(pathname) {
   return (
     PUBLIC_WEB_PATHS.has(pathname) ||
     isCatalogPath(pathname) ||
     isWatchlistPath(pathname) ||
+    isDailyApiPath(pathname) ||
     isWatchRoomPath(pathname) ||
     isProfilePath(pathname) ||
     WELL_KNOWN_PATHS.has(pathname)
@@ -123,6 +133,30 @@ export function shouldProxyToApi(pathname) {
 
 export function canProxyPublicMethod(method) {
   return method === "GET" || method === "HEAD";
+}
+
+export function canProxyDailyApiMethod(method) {
+  return method === "GET" || method === "HEAD" || method === "POST";
+}
+
+export function buildDailyApiProxyHeaders(requestHeaders) {
+  const headers = buildProxyHeaders(requestHeaders);
+  const player = requestHeaders.get("X-Daily-Player");
+  if (player) {
+    headers.set("X-Daily-Player", player);
+  }
+
+  const contentType = requestHeaders.get("Content-Type");
+  if (contentType) {
+    headers.set("Content-Type", contentType);
+  }
+
+  return headers;
+}
+
+export function isDailyApiBodyTooLarge(requestHeaders) {
+  const length = Number(requestHeaders.get("Content-Length") ?? "0");
+  return !Number.isFinite(length) || length > DAILY_API_MAX_BODY_BYTES;
 }
 
 export function buildProxyHeaders(requestHeaders) {
@@ -157,6 +191,25 @@ export default {
     }
 
     const apiOrigin = env.CATALOG_SHARE_API_ORIGIN?.trim();
+    if (isDailyApiPath(pathname) && apiOrigin) {
+      if (!canProxyDailyApiMethod(request.method)) {
+        return new Response("Method Not Allowed", { status: 405, headers: { Allow: "GET, HEAD, POST" } });
+      }
+
+      const hasBody = request.method === "POST";
+      if (hasBody && isDailyApiBodyTooLarge(request.headers)) {
+        return new Response("Payload Too Large", { status: 413 });
+      }
+
+      const target = new URL(`${pathname}${url.search}`, apiOrigin.replace(/\/$/, ""));
+      return fetch(new Request(target.toString(), {
+        method: request.method,
+        headers: buildDailyApiProxyHeaders(request.headers),
+        body: hasBody ? request.body : undefined,
+        redirect: "manual",
+      }));
+    }
+
     const watchApi = resolveWatchApiRequest(pathname);
     if (watchApi && apiOrigin) {
       return proxyWatchApi(request, watchApi, apiOrigin);

@@ -119,6 +119,14 @@ internal static class ApiExceptionMappings
                     ApiErrorCodes.AiRecommendationUnavailable,
                     LogAsError: false);
                 return true;
+            case MovieApp.Application.Exceptions.DailyPuzzleUnavailableException puzzleUnavailable:
+                mapping = new ApiExceptionMapping(
+                    StatusCodes.Status503ServiceUnavailable,
+                    "Daily puzzle unavailable.",
+                    puzzleUnavailable.Message,
+                    ApiErrorCodes.DailyPuzzleUnavailable,
+                    LogAsError: false);
+                return true;
             case MovieApp.Application.Exceptions.ReviewTranslationUnavailableException translationUnavailable:
                 mapping = new ApiExceptionMapping(
                     StatusCodes.Status503ServiceUnavailable,
