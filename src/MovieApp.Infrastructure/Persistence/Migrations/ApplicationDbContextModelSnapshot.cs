@@ -2551,6 +2551,20 @@ namespace MovieApp.Infrastructure.Persistence.Migrations
                         .HasColumnType("boolean")
                         .HasDefaultValue(false);
 
+                    b.Property<string>("PublicHandle")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<bool>("PublicProfileEnabled")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
+                    b.Property<int>("PublicShelfMask")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
+
                     b.Property<bool>("ShowFavorites")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")
@@ -2575,6 +2589,11 @@ namespace MovieApp.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("UserId");
+
+                    b.HasIndex("PublicHandle")
+                        .IsUnique()
+                        .HasDatabaseName("ux_user_privacy_settings_public_handle")
+                        .HasFilter("\"PublicHandle\" IS NOT NULL");
 
                     b.ToTable("user_privacy_settings", (string)null);
                 });

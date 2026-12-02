@@ -243,6 +243,7 @@ public static class DependencyInjection
         services.AddScoped<ICatalogPublicSharePageService, CatalogPublicSharePageService>();
         services.AddScoped<IPublicWebLandingService, PublicWebLandingService>();
         services.AddScoped<IPublicWatchlistSharePageService, PublicWatchlistSharePageService>();
+        services.AddScoped<IPublicProfilePageService, PublicProfilePageService>();
         services.AddSingleton<PublicWebSiteRenderer>();
         services.AddSingleton<CatalogPublicSharePageRenderer>();
         services.AddScoped<ILibraryService, LibraryService>();
