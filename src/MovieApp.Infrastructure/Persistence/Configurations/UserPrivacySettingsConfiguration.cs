@@ -17,7 +17,16 @@ internal sealed class UserPrivacySettingsConfiguration : IEntityTypeConfiguratio
         builder.Property(settings => settings.ShowRatings).IsRequired().HasDefaultValue(true);
         builder.Property(settings => settings.ShowFavorites).IsRequired().HasDefaultValue(true);
         builder.Property(settings => settings.ShowReviews).IsRequired().HasDefaultValue(true);
+        builder.Property(settings => settings.PublicProfileEnabled).IsRequired().HasDefaultValue(false);
+        builder.Property(settings => settings.PublicHandle).HasMaxLength(PublicProfileHandle.MaxLength);
+        builder.Property(settings => settings.PublicShelfMask).IsRequired().HasDefaultValue(0);
         builder.Property(settings => settings.UpdatedAt).IsRequired();
+
+        // One handle, one member. Rows without a handle are not part of the index.
+        builder.HasIndex(settings => settings.PublicHandle)
+            .IsUnique()
+            .HasFilter("\"PublicHandle\" IS NOT NULL")
+            .HasDatabaseName("ux_user_privacy_settings_public_handle");
 
         builder.HasOne<User>()
             .WithOne()

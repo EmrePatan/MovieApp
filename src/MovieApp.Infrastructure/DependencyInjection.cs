@@ -52,6 +52,10 @@ public static class DependencyInjection
         services.AddScoped<ISocialFollowService, SocialFollowService>();
         services.AddScoped<ISocialProfileService, SocialProfileService>();
         services.AddScoped<ISocialPrivacyService, SocialPrivacyService>();
+        services.AddScoped<IPublicProfileSettingsService, PublicProfileSettingsService>();
+        services.AddScoped<IPublicProfileReader, PublicProfileReader>();
+        services.AddHttpClient(nameof(PublicProfileOgImageRenderer));
+        services.AddSingleton<MovieApp.Application.Services.CatalogShare.IPublicProfileOgImageRenderer, PublicProfileOgImageRenderer>();
         services.AddScoped<ISocialActivityRecorder, SocialActivityRecorder>();
         services.AddScoped<ISocialFeedService, SocialFeedService>();
         services.AddScoped<ISocialInteractionService, SocialInteractionService>();

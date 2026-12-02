@@ -53,6 +53,15 @@ public static class CatalogShareWebUrls
         return $"{baseUrl}/watchlist/{token}";
     }
 
+    public static string BuildProfileCanonicalUrl(CatalogShareOptions options, string handle) =>
+        $"{options.PublicWebBaseUrl.TrimEnd('/')}/u/{handle}";
+
+    public static string BuildProfileOgImageUrl(CatalogShareOptions options, string handle) =>
+        $"{BuildProfileCanonicalUrl(options, handle)}/og.png";
+
+    public static string BuildProfileAppOpenUrl(CatalogShareOptions options, string handle) =>
+        $"{ResolveAppOpenWebBaseUrl(options)}/u/{handle}";
+
     public static bool IsAppOpenRequestHost(string? requestHost, CatalogShareOptions options)
     {
         if (string.IsNullOrWhiteSpace(requestHost))

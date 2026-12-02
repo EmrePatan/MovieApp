@@ -21,11 +21,13 @@ const requiredPatterns = [
   "moviecaveapp.com/watchlist/*",
   "moviecaveapp.com/watch/*",
   "moviecaveapp.com/watch-api/*",
+  "moviecaveapp.com/u/*",
   "moviecaveapp.com/.well-known/*",
   "open.moviecaveapp.com/movie/*",
   "open.moviecaveapp.com/tv/*",
   "open.moviecaveapp.com/watchlist/*",
   "open.moviecaveapp.com/watch/*",
+  "open.moviecaveapp.com/u/*",
   "open.moviecaveapp.com/.well-known/*",
 ];
 

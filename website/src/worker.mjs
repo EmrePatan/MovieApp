@@ -2,6 +2,8 @@
  * Proxies public catalog share pages and app-link association files to the MovieApp API.
  * Static marketing/legal pages continue to be served from the ASSETS binding.
  *
+ * Public member profiles (/u/<handle>) are proxied too; the API decides if one exists.
+ *
  * open.moviecaveapp.com catalog paths redirect to canonical moviecaveapp.com (no duplicate HTML).
  */
 const CATALOG_PATH_PATTERN = /^\/(movie|tv)\/([^/?#]+)$/;
@@ -12,6 +14,9 @@ const WATCH_API_PATH_PATTERN = /^\/watch-api\/([A-Za-z0-9_-]{32,128})(?:\/(join|
 const WATCH_API_POST_ACTIONS = new Set(["join", "leave", "votes"]);
 const WATCH_API_MAX_BODY_BYTES = 4096;
 const WATCH_API_REQUEST_HEADERS = ["Accept", "Accept-Language", "Content-Type", "X-Watch-Participant"];
+// Public member profile (opt-in): /u/<handle> and its link-preview image /u/<handle>/og.png.
+// Handles are letters, digits and underscore only, so anything else never reaches the API.
+const PROFILE_PATH_PATTERN = /^\/u\/[A-Za-z0-9_]{1,64}(?:\/og\.png)?$/;
 const WELL_KNOWN_PATHS = new Set([
   "/.well-known/apple-app-site-association",
   "/.well-known/assetlinks.json",
@@ -99,6 +104,10 @@ async function proxyWatchApi(request, watchApi, apiOrigin) {
   return fetch(new Request(target.toString(), { method: watchApi.method, headers, body, redirect: "manual" }));
 }
 
+export function isProfilePath(pathname) {
+  return PROFILE_PATH_PATTERN.test(pathname);
+}
+
 const PUBLIC_WEB_PATHS = new Set(["/", "/movies", "/tv"]);
 
 export function shouldProxyToApi(pathname) {
@@ -107,6 +116,7 @@ export function shouldProxyToApi(pathname) {
     isCatalogPath(pathname) ||
     isWatchlistPath(pathname) ||
     isWatchRoomPath(pathname) ||
+    isProfilePath(pathname) ||
     WELL_KNOWN_PATHS.has(pathname)
   );
 }
@@ -140,7 +150,7 @@ export default {
 
     if (
       host === appOpenHost &&
-      (isCatalogPath(pathname) || isWatchlistPath(pathname) || isWatchRoomPath(pathname))
+      (isCatalogPath(pathname) || isWatchlistPath(pathname) || isWatchRoomPath(pathname) || isProfilePath(pathname))
     ) {
       const canonicalUrl = `${canonicalOrigin}${pathname}${url.search}`;
       return Response.redirect(canonicalUrl, 302);
@@ -163,7 +173,16 @@ export default {
         headers: buildProxyHeaders(request.headers),
         redirect: "manual",
       });
-      return fetch(proxied);
+      const upstream = await fetch(proxied);
+      if (isProfilePath(pathname)) {
+        // Whatever the API answers (404 when the member never opted in or switched it off, 5xx
+        // when it is down), a profile URL must never be indexed.
+        const guarded = new Response(upstream.body, upstream);
+        guarded.headers.set("X-Robots-Tag", "noindex, nofollow");
+        return guarded;
+      }
+
+      return upstream;
     }
 
     return env.ASSETS.fetch(request);
