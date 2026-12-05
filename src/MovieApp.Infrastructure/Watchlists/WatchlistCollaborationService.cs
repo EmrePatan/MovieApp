@@ -470,7 +470,7 @@ public sealed partial class WatchlistCollaborationService(
     }
 
     /// <summary>An invite that no longer exists must not sit in the inbox with an accept button.</summary>
-    private Task DeleteInviteNotificationsAsync(Guid watchlistId, Guid userId, CancellationToken cancellationToken) =>
+    private Task<int> DeleteInviteNotificationsAsync(Guid watchlistId, Guid userId, CancellationToken cancellationToken) =>
         dbContext.SocialNotifications
             .Where(notification => notification.RecipientId == userId
                 && notification.WatchlistId == watchlistId
@@ -496,7 +496,7 @@ public sealed partial class WatchlistCollaborationService(
     }
 
     /// <summary>Serializes invites and accepts on one list so the people cap holds under concurrent requests.</summary>
-    private Task AcquireWatchlistLockAsync(Guid watchlistId, CancellationToken cancellationToken)
+    private Task<int> AcquireWatchlistLockAsync(Guid watchlistId, CancellationToken cancellationToken)
     {
         var lockKey = $"watchlist-members:{watchlistId:N}";
         return dbContext.Database.ExecuteSqlInterpolatedAsync(

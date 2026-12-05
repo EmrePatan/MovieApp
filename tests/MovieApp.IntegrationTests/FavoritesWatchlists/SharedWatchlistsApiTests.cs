@@ -440,7 +440,7 @@ public sealed class SharedWatchlistsApiTests(FavoritesWatchlistsApiFixture fixtu
     private Task<HttpResponseMessage> InviteAsync(TestUser owner, Guid watchlistId, Guid userId) =>
         PostAsync($"/api/watchlists/{watchlistId}/members", owner, new InviteWatchlistMemberRequest(userId));
 
-    private async Task<int> CountNotificationsAsync(Guid recipientId, string type, Guid? fromUserId = null)
+    private static async Task<int> CountNotificationsAsync(Guid recipientId, string type, Guid? fromUserId = null)
     {
         await using var context = CreateContext();
         return await context.SocialNotifications.CountAsync(row => row.RecipientId == recipientId
