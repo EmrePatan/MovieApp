@@ -71,7 +71,7 @@ public sealed class WatchRoomRulesTests
     [InlineData("/api/public/watch-rooms/SECRET_token-1/join", "/api/public/watch-rooms/***/join")]
     [InlineData("/API/Public/Watch-Rooms/SECRET_token-1", "/API/Public/Watch-Rooms/***")]
     [InlineData("/api/watch-rooms/4f1c/start", "/api/watch-rooms/4f1c/start")]
-    [InlineData("/watchlist/abc", "/watchlist/abc")]
+    [InlineData("/watchlist/abc", "/watchlist/***")]
     public void InviteTokensAreRemovedFromLoggedPaths(string path, string expected) =>
         Assert.Equal(expected, RequestPathRedaction.Redact(path));
 
