@@ -11,5 +11,8 @@ public enum SocialActivityType
     FavoritedMovie = 7,
     FavoritedTvShow = 8,
     RatedEpisode = 9,
-    ReviewedEpisode = 10
+    ReviewedEpisode = 10,
+
+    /// <summary>A room's matches, shared by hand. See <see cref="Entities.WatchTogetherPost"/>.</summary>
+    PickedTogether = 11
 }

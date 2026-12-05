@@ -1,4 +1,5 @@
 using MovieApp.Application.Models.Insights;
+using MovieApp.Application.Services.DailyGuess;
 using MovieApp.Application.Services.Insights;
 
 namespace MovieApp.UnitTests.Insights;
@@ -143,6 +144,68 @@ public sealed class InsightsV3BuilderTests
         Assert.Equal(3, records.BestMovieWeek?.Count);
         Assert.Equal(1, records.BestEpisodeWeek?.Count);
         Assert.Equal(5.0m, records.HighestRatingStars);
+    }
+
+    [Fact]
+    public void DailyPuzzleStatsUnlockTheirAchievementFamiliesAndFeedTheStreaksSection()
+    {
+        var raw = CreateRawData(records: new InsightsV3RecordsRawData(9, null, null, 2));
+
+        var result = InsightsV3Builder.Build(
+            raw,
+            TimeZoneInfo.Utc,
+            2026,
+            DateTime.UtcNow,
+            new DailyGuessPlayerStats(Wins: 12, LongestStreak: 8, CurrentStreak: 2));
+
+        var solved = result.Achievements.Where(item => item.Category == "daily").ToList();
+        Assert.Equal([1, 10, 30, 100], solved.Select(item => item.TargetValue));
+        Assert.Equal([true, true, false, false], solved.Select(item => item.Achieved));
+
+        var streak = result.Achievements.Where(item => item.Category == "dailyStreak").ToList();
+        Assert.Equal([3, 7, 14, 30], streak.Select(item => item.TargetValue));
+        Assert.Equal([true, true, false, false], streak.Select(item => item.Achieved));
+
+        Assert.Equal(new InsightsV3StreaksResult(2, 9, 2, 8, 12), result.Streaks);
+    }
+
+    [Fact]
+    public void WithoutDailyPuzzleStatsNoDailyTierIsUnlocked()
+    {
+        var result = InsightsV3Builder.Build(CreateRawData(), TimeZoneInfo.Utc, 2026, DateTime.UtcNow);
+
+        Assert.DoesNotContain(
+            result.Achievements,
+            item => item.Category is "daily" or "dailyStreak" && item.Achieved);
+        Assert.Equal(new InsightsV3StreaksResult(0, 0, 0, 0, 0), result.Streaks);
+    }
+
+    [Fact]
+    public void ActivityDatesFeedTheActivityStreaksAndTheActiveWeeksFamily()
+    {
+        // Wednesday 2026-12-02 in Istanbul (UTC+3): this week has 3 active days, last week 3, the one before 1.
+        DateOnly[] dates =
+        [
+            new(2026, 12, 2), new(2026, 12, 1), new(2026, 11, 30),
+            new(2026, 11, 26), new(2026, 11, 25), new(2026, 11, 24),
+            new(2026, 11, 17),
+        ];
+        var raw = CreateRawData(records: new InsightsV3RecordsRawData(null, null, null, null, dates));
+
+        var result = InsightsV3Builder.Build(
+            raw,
+            TimeZoneInfo.FindSystemTimeZoneById("Europe/Istanbul"),
+            2026,
+            new DateTime(2026, 12, 2, 10, 0, 0, DateTimeKind.Utc));
+
+        Assert.Equal(3, result.Streaks!.CurrentActivityStreakDays);
+        Assert.Equal(2, result.Streaks.CurrentActivityWeeks);
+        Assert.Equal(2, result.Streaks.LongestActivityWeeks);
+        Assert.Equal(3, result.Streaks.ActiveDaysThisWeek);
+
+        var weeks = result.Achievements.Where(item => item.Category == "activityWeeks").ToList();
+        Assert.Equal([2, 4, 8, 12], weeks.Select(item => item.TargetValue));
+        Assert.Equal([true, false, false, false], weeks.Select(item => item.Achieved));
     }
 
     [Fact]

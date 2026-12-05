@@ -368,6 +368,7 @@ public sealed class SocialInteractionService(
             (block.BlockerId == viewerId && block.BlockedUserId == activity.ActorId)
             || (block.BlockerId == activity.ActorId && block.BlockedUserId == viewerId), cancellationToken);
         if (blocked) throw new NotFoundException("Activity not found.");
+        if (await dbContext.IsNamedInAsync(activityId, activity.ActivityType, viewerId, cancellationToken)) return;
 
         var privacy = await dbContext.UserPrivacySettings.AsNoTracking()
             .Where(settings => settings.UserId == activity.ActorId)
@@ -383,6 +384,8 @@ public sealed class SocialInteractionService(
             SocialActivityType.WatchedMovie or SocialActivityType.WatchedEpisode => privacy.ShowWatched,
             SocialActivityType.RatedMovie or SocialActivityType.RatedTvShow or SocialActivityType.RatedEpisode => privacy.ShowRatings,
             SocialActivityType.FavoritedMovie or SocialActivityType.FavoritedTvShow => privacy.ShowFavorites,
+            // Shared by hand every time, so only the private account and blocking rules apply.
+            SocialActivityType.PickedTogether => true,
             _ => privacy.ShowReviews
         });
         if (!visible) throw new NotFoundException("Activity not found.");

@@ -16,6 +16,7 @@ const requiredPaths = [
   "assets/css/site.css",
   "assets/images/movie-cave-logo.png",
   "assets/images/movie-cave-app-icon.png",
+  "assets/images/watch-room-invite.jpg",
   "wrangler.toml",
 ];
 

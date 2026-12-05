@@ -256,6 +256,122 @@ public sealed class PublicWebSiteRenderer(IOptions<CatalogShareOptions> catalogS
         return builder.ToString();
     }
 
+    private const string ProfileStyles =
+        "<style>"
+        + ".profile{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:28px}"
+        + ".profile-avatar{width:96px;height:96px;border-radius:50%;object-fit:cover;flex:none;"
+        + "background:var(--surface-elevated);border:2px solid var(--accent)}"
+        + ".profile-avatar-fallback{display:flex;align-items:center;justify-content:center;font-size:2.4rem;font-weight:700;color:var(--accent)}"
+        + ".profile h1{margin:0;font-size:clamp(1.5rem,4vw,2.1rem);line-height:1.15;word-break:break-word}"
+        + ".profile-handle{margin:2px 0 0;color:var(--text-secondary)}"
+        + ".profile-counts{display:flex;gap:22px;margin:10px 0 0;padding:0;list-style:none}"
+        + ".profile-counts strong{display:block;font-size:1.25rem}"
+        + ".profile-counts span{font-size:.8rem;color:var(--muted)}"
+        + ".dna{padding:18px 20px;border-radius:16px;background:var(--glass);border:1px solid var(--glass-border);margin-bottom:28px}"
+        + ".dna h2{margin:0 0 12px;font-size:1.125rem}"
+        + ".dna-genres{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;padding:0;list-style:none}"
+        + ".dna-genres li{padding:6px 12px;border-radius:999px;background:var(--accent-tint);color:var(--accent-strong);font-weight:600;font-size:.9rem}"
+        + ".dna-mix{display:flex;height:8px;border-radius:999px;overflow:hidden;background:var(--surface-elevated)}"
+        + ".dna-mix-movies{background:var(--accent-strong)}.dna-mix-series{background:var(--text-secondary)}"
+        + ".dna-legend{display:flex;justify-content:space-between;margin:6px 0 0;font-size:.8rem;color:var(--muted)}"
+        + "</style>";
+
+    public string RenderPublicProfilePage(PublicProfilePageModel model, string? acceptLanguageHeader)
+    {
+        var site = PublicWebSiteCopy.Resolve(acceptLanguageHeader);
+        var copy = PublicProfileWebCopy.Resolve(acceptLanguageHeader);
+        var language = CatalogShareWebCopy.HtmlLang(CatalogShareWebCopy.ResolveLanguageCode(acceptLanguageHeader));
+        var shareOptions = catalogShareOptions.Value;
+        var getAppUrl = BuildGetAppUrl();
+
+        var builder = new StringBuilder();
+        AppendHead(
+            builder,
+            model.PageTitle,
+            model.PageDescription,
+            model.CanonicalPageUrl,
+            model.OgImageUrl,
+            language,
+            ogType: "profile",
+            ogImageWidth: 1200,
+            ogImageHeight: 630,
+            robots: "noindex, nofollow",
+            extraHead: ProfileStyles);
+        builder.Append("<body><a class=\"skip\" href=\"#main\">Skip to content</a><div class=\"site\">");
+        AppendHeader(builder, site, getAppUrl);
+        builder.Append("<main id=\"main\"><section class=\"profile\">");
+        if (!string.IsNullOrWhiteSpace(model.AvatarUrl)
+            && model.AvatarUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+        {
+            builder.Append("<img class=\"profile-avatar\" src=\"").Append(Encode(model.AvatarUrl))
+                .Append("\" alt=\"\" width=\"96\" height=\"96\" referrerpolicy=\"no-referrer\" />");
+        }
+        else
+        {
+            builder.Append("<div class=\"profile-avatar profile-avatar-fallback\" aria-hidden=\"true\">")
+                .Append(Encode(InitialOf(model.DisplayName))).Append("</div>");
+        }
+
+        builder.Append("<div><h1>").Append(Encode(model.DisplayName)).Append("</h1><p class=\"profile-handle\">@")
+            .Append(Encode(model.Handle)).Append("</p><ul class=\"profile-counts\"><li><strong>")
+            .Append(model.FollowersCount.ToString(CultureInfo.InvariantCulture)).Append("</strong><span>")
+            .Append(Encode(copy.Followers)).Append("</span></li><li><strong>")
+            .Append(model.FollowingCount.ToString(CultureInfo.InvariantCulture)).Append("</strong><span>")
+            .Append(Encode(copy.Following)).Append("</span></li></ul></div></section>");
+
+        if (model.Dna is { } dna)
+        {
+            builder.Append("<section class=\"dna\"><h2>").Append(Encode(copy.FilmDna)).Append("</h2><ul class=\"dna-genres\">");
+            foreach (var genre in dna.TopGenres)
+            {
+                builder.Append("<li>").Append(Encode(genre.Name)).Append("</li>");
+            }
+
+            builder.Append("</ul>");
+            if (dna.MovieSharePercent + dna.SeriesSharePercent > 0)
+            {
+                builder.Append("<div class=\"dna-mix\" role=\"img\" aria-label=\"")
+                    .Append(Encode($"{copy.Movies} {FormatPercent(dna.MovieSharePercent)} / {copy.Series} {FormatPercent(dna.SeriesSharePercent)}"))
+                    .Append("\"><div class=\"dna-mix-movies\" style=\"width:")
+                    .Append(dna.MovieSharePercent.ToString("0.#", CultureInfo.InvariantCulture))
+                    .Append("%\"></div><div class=\"dna-mix-series\" style=\"width:")
+                    .Append(dna.SeriesSharePercent.ToString("0.#", CultureInfo.InvariantCulture))
+                    .Append("%\"></div></div><p class=\"dna-legend\"><span>")
+                    .Append(Encode($"{copy.Movies} {FormatPercent(dna.MovieSharePercent)}")).Append("</span><span>")
+                    .Append(Encode($"{copy.Series} {FormatPercent(dna.SeriesSharePercent)}")).Append("</span></p>");
+            }
+
+            builder.Append("</section>");
+        }
+
+        foreach (var shelf in model.Shelves)
+        {
+            builder.Append("<section class=\"section\"><div class=\"section-head\"><h2>")
+                .Append(Encode(PublicProfileWebCopy.ShelfTitle(shelf.Key, copy))).Append("</h2></div><div class=\"grid\">");
+            foreach (var card in shelf.Items)
+            {
+                AppendGridCard(builder, card, site, shareOptions);
+            }
+
+            builder.Append("</div></section>");
+        }
+
+        builder.Append("<div class=\"actions\"><a class=\"button-primary\" href=\"")
+            .Append(Encode(model.OpenInAppUrl)).Append("\">").Append(Encode(site.OpenMovieCave)).Append("</a></div></main>");
+        AppendFooter(builder, site);
+        builder.Append("</div></body></html>");
+        return builder.ToString();
+    }
+
+    private static string InitialOf(string displayName)
+    {
+        var trimmed = displayName.Trim();
+        return trimmed.Length == 0 ? "?" : char.ToUpperInvariant(trimmed[0]).ToString();
+    }
+
+    private static string FormatPercent(decimal value) =>
+        $"{value.ToString("0.#", CultureInfo.InvariantCulture)}%";
+
     public string RenderNotFoundPage(string? acceptLanguageHeader)
     {
         var copy = CatalogShareWebCopy.Resolve(acceptLanguageHeader);
@@ -294,7 +410,9 @@ public sealed class PublicWebSiteRenderer(IOptions<CatalogShareOptions> catalogS
         string ogType = "website",
         int? ogImageWidth = null,
         int? ogImageHeight = null,
-        string twitterCard = "summary_large_image")
+        string twitterCard = "summary_large_image",
+        string? robots = null,
+        string? extraHead = null)
     {
         builder.Append("<!DOCTYPE html><html lang=\"").Append(language).Append("\"><head><meta charset=\"utf-8\" />")
             .Append("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />")
@@ -326,7 +444,12 @@ public sealed class PublicWebSiteRenderer(IOptions<CatalogShareOptions> catalogS
                 .Append("<meta name=\"twitter:image\" content=\"").Append(Encode(ogImage)).Append("\" />");
         }
 
-        builder.Append(SharedStyles).Append("</head>");
+        if (!string.IsNullOrEmpty(robots))
+        {
+            builder.Append("<meta name=\"robots\" content=\"").Append(Encode(robots)).Append("\" />");
+        }
+
+        builder.Append(SharedStyles).Append(extraHead).Append("</head>");
     }
 
     private static void AppendHeader(StringBuilder builder, PublicWebSiteCopy.SiteCopy site, string getAppUrl)

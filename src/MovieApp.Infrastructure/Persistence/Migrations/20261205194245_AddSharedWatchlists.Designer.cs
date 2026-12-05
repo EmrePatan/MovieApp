@@ -13,7 +13,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace MovieApp.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20261205182828_AddSharedWatchlists")]
+    [Migration("20261205194245_AddSharedWatchlists")]
     partial class AddSharedWatchlists
     {
         /// <inheritdoc />
@@ -290,6 +290,70 @@ namespace MovieApp.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("UX_content_search_titles_ContentType_ContentId_NormalizedTitle");
 
                     b.ToTable("content_search_titles", (string)null);
+                });
+
+            modelBuilder.Entity("MovieApp.Domain.Entities.DailyPuzzle", b =>
+                {
+                    b.Property<DateOnly>("PuzzleDate")
+                        .HasColumnType("date");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("MovieId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("PuzzleDate");
+
+                    b.HasIndex("MovieId");
+
+                    b.ToTable("daily_puzzles", (string)null);
+                });
+
+            modelBuilder.Entity("MovieApp.Domain.Entities.DailyPuzzleAttempt", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.PrimitiveCollection<List<Guid>>("Guesses")
+                        .IsRequired()
+                        .HasColumnType("uuid[]");
+
+                    b.Property<string>("PlayerKeyHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateOnly>("PuzzleDate")
+                        .HasColumnType("date");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PlayerKeyHash");
+
+                    b.HasIndex("PuzzleDate", "PlayerKeyHash")
+                        .IsUnique();
+
+                    b.HasIndex("UserId", "PuzzleDate")
+                        .HasFilter("\"UserId\" IS NOT NULL");
+
+                    b.ToTable("daily_puzzle_attempts", (string)null);
                 });
 
             modelBuilder.Entity("MovieApp.Domain.Entities.DirectConversation", b =>
@@ -2559,6 +2623,20 @@ namespace MovieApp.Infrastructure.Persistence.Migrations
                         .HasColumnType("boolean")
                         .HasDefaultValue(false);
 
+                    b.Property<string>("PublicHandle")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<bool>("PublicProfileEnabled")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
+                    b.Property<int>("PublicShelfMask")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
+
                     b.Property<bool>("ShowFavorites")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")
@@ -2583,6 +2661,11 @@ namespace MovieApp.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("UserId");
+
+                    b.HasIndex("PublicHandle")
+                        .IsUnique()
+                        .HasDatabaseName("ux_user_privacy_settings_public_handle")
+                        .HasFilter("\"PublicHandle\" IS NOT NULL");
 
                     b.ToTable("user_privacy_settings", (string)null);
                 });
@@ -2788,6 +2871,210 @@ namespace MovieApp.Infrastructure.Persistence.Migrations
                         {
                             t.HasCheckConstraint("CK_watch_availability_snapshots_content_ref", "(\"TvShowId\" IS NOT NULL AND \"MovieId\" IS NULL) OR (\"TvShowId\" IS NULL AND \"MovieId\" IS NOT NULL)");
                         });
+                });
+
+            modelBuilder.Entity("MovieApp.Domain.Entities.WatchRoom", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("ExpiresAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("HostUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("InviteTokenHash")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("Region")
+                        .IsRequired()
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)");
+
+                    b.Property<DateTime?>("StartedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExpiresAtUtc");
+
+                    b.HasIndex("HostUserId");
+
+                    b.HasIndex("InviteTokenHash")
+                        .IsUnique();
+
+                    b.ToTable("watch_rooms", (string)null);
+                });
+
+            modelBuilder.Entity("MovieApp.Domain.Entities.WatchRoomCandidate", b =>
+                {
+                    b.Property<Guid>("RoomId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("MovieId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Overview")
+                        .HasMaxLength(600)
+                        .HasColumnType("character varying(600)");
+
+                    b.Property<string>("PosterUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<decimal>("VoteAverage")
+                        .HasPrecision(4, 2)
+                        .HasColumnType("numeric(4,2)");
+
+                    b.Property<int?>("Year")
+                        .HasColumnType("integer");
+
+                    b.HasKey("RoomId", "Position");
+
+                    b.ToTable("watch_room_candidates", (string)null);
+                });
+
+            modelBuilder.Entity("MovieApp.Domain.Entities.WatchRoomParticipant", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<DateTime>("JoinedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("KeyHash")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.PrimitiveCollection<List<int>>("ProviderIds")
+                        .IsRequired()
+                        .HasColumnType("integer[]");
+
+                    b.Property<Guid>("RoomId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("ShowNameInPost")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("Slot")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("RoomId", "KeyHash")
+                        .IsUnique();
+
+                    b.HasIndex("RoomId", "Slot")
+                        .IsUnique();
+
+                    b.HasIndex("RoomId", "UserId")
+                        .IsUnique()
+                        .HasFilter("\"UserId\" IS NOT NULL");
+
+                    b.ToTable("watch_room_participants", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_watch_room_participants_slot", "\"Slot\" BETWEEN 0 AND 3");
+                        });
+                });
+
+            modelBuilder.Entity("MovieApp.Domain.Entities.WatchRoomVote", b =>
+                {
+                    b.Property<Guid>("ParticipantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("Liked")
+                        .HasColumnType("boolean");
+
+                    b.HasKey("ParticipantId", "Position");
+
+                    b.ToTable("watch_room_votes", (string)null);
+                });
+
+            modelBuilder.Entity("MovieApp.Domain.Entities.WatchTogetherPost", b =>
+                {
+                    b.Property<Guid>("ActivityId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("ParticipantCount")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("RoomId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("ActivityId");
+
+                    b.HasIndex("RoomId")
+                        .IsUnique();
+
+                    b.ToTable("watch_together_posts", (string)null);
+                });
+
+            modelBuilder.Entity("MovieApp.Domain.Entities.WatchTogetherPostFilm", b =>
+                {
+                    b.Property<Guid>("ActivityId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("MovieId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("ActivityId", "Position");
+
+                    b.ToTable("watch_together_post_films", (string)null);
+                });
+
+            modelBuilder.Entity("MovieApp.Domain.Entities.WatchTogetherPostMember", b =>
+                {
+                    b.Property<Guid>("ActivityId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Slot")
+                        .HasColumnType("integer");
+
+                    b.HasKey("ActivityId", "UserId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("watch_together_post_members", (string)null);
                 });
 
             modelBuilder.Entity("MovieApp.Domain.Entities.WatchedEpisode", b =>
@@ -3012,6 +3299,25 @@ namespace MovieApp.Infrastructure.Persistence.Migrations
                     b.Navigation("Movie");
 
                     b.Navigation("TvShow");
+                });
+
+            modelBuilder.Entity("MovieApp.Domain.Entities.DailyPuzzle", b =>
+                {
+                    b.HasOne("MovieApp.Domain.Entities.Movie", "Movie")
+                        .WithMany()
+                        .HasForeignKey("MovieId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Movie");
+                });
+
+            modelBuilder.Entity("MovieApp.Domain.Entities.DailyPuzzleAttempt", b =>
+                {
+                    b.HasOne("MovieApp.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.SetNull);
                 });
 
             modelBuilder.Entity("MovieApp.Domain.Entities.DirectConversationParticipant", b =>
@@ -3738,6 +4044,90 @@ namespace MovieApp.Infrastructure.Persistence.Migrations
                     b.Navigation("TvShow");
                 });
 
+            modelBuilder.Entity("MovieApp.Domain.Entities.WatchRoom", b =>
+                {
+                    b.HasOne("MovieApp.Domain.Entities.User", "HostUser")
+                        .WithMany()
+                        .HasForeignKey("HostUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("HostUser");
+                });
+
+            modelBuilder.Entity("MovieApp.Domain.Entities.WatchRoomCandidate", b =>
+                {
+                    b.HasOne("MovieApp.Domain.Entities.WatchRoom", "Room")
+                        .WithMany("Candidates")
+                        .HasForeignKey("RoomId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Room");
+                });
+
+            modelBuilder.Entity("MovieApp.Domain.Entities.WatchRoomParticipant", b =>
+                {
+                    b.HasOne("MovieApp.Domain.Entities.WatchRoom", "Room")
+                        .WithMany("Participants")
+                        .HasForeignKey("RoomId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("MovieApp.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.Navigation("Room");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("MovieApp.Domain.Entities.WatchRoomVote", b =>
+                {
+                    b.HasOne("MovieApp.Domain.Entities.WatchRoomParticipant", "Participant")
+                        .WithMany("Votes")
+                        .HasForeignKey("ParticipantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Participant");
+                });
+
+            modelBuilder.Entity("MovieApp.Domain.Entities.WatchTogetherPost", b =>
+                {
+                    b.HasOne("MovieApp.Domain.Entities.SocialActivity", null)
+                        .WithOne()
+                        .HasForeignKey("MovieApp.Domain.Entities.WatchTogetherPost", "ActivityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("MovieApp.Domain.Entities.WatchTogetherPostFilm", b =>
+                {
+                    b.HasOne("MovieApp.Domain.Entities.WatchTogetherPost", null)
+                        .WithMany("Films")
+                        .HasForeignKey("ActivityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("MovieApp.Domain.Entities.WatchTogetherPostMember", b =>
+                {
+                    b.HasOne("MovieApp.Domain.Entities.WatchTogetherPost", null)
+                        .WithMany("Members")
+                        .HasForeignKey("ActivityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("MovieApp.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("MovieApp.Domain.Entities.WatchedEpisode", b =>
                 {
                     b.HasOne("MovieApp.Domain.Entities.Episode", "Episode")
@@ -3972,6 +4362,25 @@ namespace MovieApp.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("MovieApp.Domain.Entities.UserReleaseNotification", b =>
                 {
                     b.Navigation("NotificationEvents");
+                });
+
+            modelBuilder.Entity("MovieApp.Domain.Entities.WatchRoom", b =>
+                {
+                    b.Navigation("Candidates");
+
+                    b.Navigation("Participants");
+                });
+
+            modelBuilder.Entity("MovieApp.Domain.Entities.WatchRoomParticipant", b =>
+                {
+                    b.Navigation("Votes");
+                });
+
+            modelBuilder.Entity("MovieApp.Domain.Entities.WatchTogetherPost", b =>
+                {
+                    b.Navigation("Films");
+
+                    b.Navigation("Members");
                 });
 
             modelBuilder.Entity("MovieApp.Domain.Entities.Watchlist", b =>

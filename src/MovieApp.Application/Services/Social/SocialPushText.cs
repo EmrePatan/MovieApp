@@ -15,6 +15,7 @@ public static class SocialPushText
     public const string WatchlistInvite = "WatchlistInvite";
     public const string WatchlistInviteAccepted = "WatchlistInviteAccepted";
     public const string WatchlistItemAdded = "WatchlistItemAdded";
+    public const string PickedTogetherNamed = "PickedTogetherNamed";
 
     public static string? Compose(string notificationType, string? deviceLocale)
     {
@@ -58,6 +59,12 @@ public static class SocialPushText
                 "añadió títulos a vuestra lista compartida", "hat Titel zu eurer gemeinsamen Liste hinzugefügt",
                 "a ajouté des titres à votre liste partagée", "ha aggiunto titoli alla vostra lista condivisa",
                 "adicionou títulos à lista compartilhada de vocês"),
+            PickedTogetherNamed => Pick(locale, "shared your pick together and named you",
+                "birlikte seçiminizi adınla paylaştı", "compartió vuestra elección y te nombró",
+                "hat eure gemeinsame Wahl geteilt und dich genannt",
+                "a partagé votre choix commun en vous citant",
+                "ha condiviso la vostra scelta con il tuo nome",
+                "compartilhou a escolha de vocês com seu nome"),
             _ => null,
         };
     }

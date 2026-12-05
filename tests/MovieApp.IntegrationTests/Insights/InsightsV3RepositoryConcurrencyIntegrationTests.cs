@@ -45,8 +45,8 @@ public sealed class InsightsV3RepositoryConcurrencyIntegrationTests
         var timeZone = InsightsTimeZoneGuard.RequireValidTimeZone("Europe/Istanbul");
         var (raw, metrics) = await repository.GetV3RawDataAsync(userId, timeZone, 2026);
 
-        Assert.Equal(11, metrics.DbRoundTrips);
-        Assert.Equal(11, metrics.PgCommandRoundTrips);
+        Assert.Equal(12, metrics.DbRoundTrips);
+        Assert.Equal(12, metrics.PgCommandRoundTrips);
         Assert.NotNull(raw);
     }
 

@@ -1,9 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  buildDailyApiProxyHeaders,
   buildProxyHeaders,
+  canProxyDailyApiMethod,
   canProxyPublicMethod,
   isCatalogPath,
+  isDailyApiBodyTooLarge,
+  isDailyApiPath,
+  isProfilePath,
   isWatchlistPath,
   normalizePublicPath,
   shouldProxyToApi,
@@ -11,7 +16,7 @@ import {
 
 function shouldRedirectOpenHostToCanonical(hostname, pathname) {
   const normalized = normalizePublicPath(pathname);
-  return hostname === "open.moviecaveapp.com" && (isCatalogPath(normalized) || isWatchlistPath(normalized));
+  return hostname === "open.moviecaveapp.com" && (isCatalogPath(normalized) || isWatchlistPath(normalized) || isProfilePath(normalized));
 }
 
 function buildCanonicalRedirect(pathname, search = "") {
@@ -67,6 +72,63 @@ test("catalog proxy ignores extra path segments and forwards only safe headers",
   assert.equal(headers.get("Authorization"), null);
 });
 
+test("daily game page and its API proxy to the API, nothing else under /api does", () => {
+  assert.equal(shouldProxyToApi("/daily"), true);
+  assert.equal(shouldProxyToApi(normalizePublicPath("/daily/")), true);
+  for (const path of [
+    "/api/public/daily-guess",
+    "/api/public/daily-guess/guess",
+    "/api/public/daily-guess/skip",
+    "/api/public/daily-guess/search",
+  ]) {
+    assert.equal(isDailyApiPath(path), true, path);
+    assert.equal(shouldProxyToApi(path), true, path);
+  }
+
+  for (const path of [
+    "/api/public/daily-guess/other",
+    "/api/public/daily-guess/guess/extra",
+    "/api/public/daily-guessing",
+    "/api/auth/login",
+    "/api/movies/search",
+  ]) {
+    assert.equal(isDailyApiPath(path), false, path);
+    assert.equal(shouldProxyToApi(path), false, path);
+  }
+});
+
+test("daily API allows POST, the page itself stays read-only", () => {
+  assert.equal(canProxyDailyApiMethod("GET"), true);
+  assert.equal(canProxyDailyApiMethod("POST"), true);
+  assert.equal(canProxyDailyApiMethod("PUT"), false);
+  assert.equal(canProxyDailyApiMethod("DELETE"), false);
+  assert.equal(canProxyPublicMethod("POST"), false);
+});
+
+test("daily API proxy forwards only the player key and content type", () => {
+  const headers = buildDailyApiProxyHeaders(new Headers({
+    "X-Daily-Player": "player-key-0123456789",
+    "Content-Type": "application/json",
+    "Accept-Language": "tr",
+    Cookie: "session=secret",
+    Authorization: "Bearer secret",
+    "X-Forwarded-For": "6.6.6.6",
+  }));
+  assert.equal(headers.get("X-Daily-Player"), "player-key-0123456789");
+  assert.equal(headers.get("Content-Type"), "application/json");
+  assert.equal(headers.get("Accept-Language"), "tr");
+  assert.equal(headers.get("Cookie"), null);
+  assert.equal(headers.get("Authorization"), null);
+  assert.equal(headers.get("X-Forwarded-For"), null);
+});
+
+test("daily API proxy refuses oversized bodies", () => {
+  assert.equal(isDailyApiBodyTooLarge(new Headers({ "Content-Length": "80" })), false);
+  assert.equal(isDailyApiBodyTooLarge(new Headers()), false);
+  assert.equal(isDailyApiBodyTooLarge(new Headers({ "Content-Length": "5000" })), true);
+  assert.equal(isDailyApiBodyTooLarge(new Headers({ "Content-Length": "abc" })), true);
+});
+
 /** Mirrors wrangler.toml assets.run_worker_first = ["/"] */
 const RUN_WORKER_FIRST_PATHS = ["/"];
 
@@ -98,4 +160,20 @@ test("static legal pages still use ASSETS (no API proxy)", () => {
     assert.equal(invokesWorkerBeforeAssets(pathname), false);
     assert.equal(resolveCanonicalHostRouting(pathname, apiOrigin).action, "assets");
   }
+});
+
+test("public profile paths proxy to the API and redirect from the open host", () => {
+  assert.equal(isProfilePath("/u/ayse_d"), true);
+  assert.equal(isProfilePath("/u/ayse_d/og.png"), true);
+  assert.equal(shouldProxyToApi("/u/ayse_d"), true);
+  assert.equal(shouldProxyToApi(normalizePublicPath("/u/ayse_d/")), true);
+  assert.equal(shouldProxyToApi("/u/ayse_d/og.png"), true);
+  // Anything that is not a plain handle never reaches the API.
+  assert.equal(shouldProxyToApi("/u/"), false);
+  assert.equal(shouldProxyToApi("/u/has.dot"), false);
+  assert.equal(shouldProxyToApi("/u/a/b"), false);
+  assert.equal(shouldProxyToApi("/u/ayse_d/other.png"), false);
+  assert.equal(shouldProxyToApi("/u/" + "a".repeat(65)), false);
+  assert.equal(shouldRedirectOpenHostToCanonical("open.moviecaveapp.com", "/u/ayse_d"), true);
+  assert.equal(shouldRedirectOpenHostToCanonical("moviecaveapp.com", "/u/ayse_d"), false);
 });

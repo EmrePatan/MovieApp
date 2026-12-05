@@ -340,7 +340,12 @@ public sealed class PickSomethingServiceTests
             signals,
             excludedMovieIds,
             new HashSet<Guid>(),
-            1);
+            1)
+        {
+            PendingWatchlistMovieIds = includeWatchlist
+                ? new HashSet<Guid> { WatchlistMovieId }
+                : new HashSet<Guid>()
+        };
     }
 
     private static UserBehaviorSignal CreateSignal(

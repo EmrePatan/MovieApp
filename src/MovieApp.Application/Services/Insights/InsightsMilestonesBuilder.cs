@@ -1,4 +1,5 @@
 using MovieApp.Application.Models.Insights;
+using MovieApp.Application.Services.DailyGuess;
 using MovieApp.Application.Services.WatchHistory;
 
 namespace MovieApp.Application.Services.Insights;
@@ -20,7 +21,9 @@ public static class InsightsMilestonesBuilder
         int Classics,
         int LongestStreakDays,
         int Hours,
-        int TenureDays);
+        int TenureDays,
+        DailyGuessPlayerStats Daily,
+        ActivityStreakStats Activity);
 
     private sealed record Family(
         string Category,
@@ -101,6 +104,21 @@ public static class InsightsMilestonesBuilder
             target => $"streak-{target}",
             target => $"{target}-day streak",
             NoDate),
+        new("daily", [1, 10, 30, 100],
+            inputs => inputs.Daily.Wins,
+            target => $"daily-solved-{target}",
+            target => target == 1 ? "First daily puzzle solved" : $"{target} daily puzzles solved",
+            NoDate),
+        new("dailyStreak", [3, 7, 14, 30],
+            inputs => inputs.Daily.LongestStreak,
+            target => $"daily-streak-{target}",
+            target => $"{target}-day puzzle streak",
+            NoDate),
+        new("activityWeeks", [2, 4, 8, 12],
+            inputs => inputs.Activity.LongestWeeks,
+            target => $"activity-weeks-{target}",
+            target => $"{target} active weeks in a row",
+            NoDate),
         new("hours", [24, 100, 500, 1000],
             inputs => inputs.Hours,
             target => $"hours-{target}",
@@ -113,14 +131,20 @@ public static class InsightsMilestonesBuilder
             NoDate),
     ];
 
-    public static IReadOnlyList<InsightsMilestoneResult> Build(InsightsV3RawData raw, DateTime utcNow) =>
+    public static IReadOnlyList<InsightsMilestoneResult> Build(
+        InsightsV3RawData raw,
+        DateTime utcNow,
+        DailyGuessPlayerStats? daily = null,
+        ActivityStreakStats? activity = null) =>
         Build(new Inputs(
             raw.MilestoneRaw with { DistinctGenreCount = raw.DistinctGenreCount },
             CountDistinctDecades(raw),
             CountClassics(raw),
             raw.Records.LongestStreakDays ?? 0,
             (raw.MovieEstimatedMinutes + raw.EpisodeEstimatedMinutes) / 60,
-            Math.Max(0, (int)(utcNow - raw.MemberSinceUtc).TotalDays)));
+            Math.Max(0, (int)(utcNow - raw.MemberSinceUtc).TotalDays),
+            daily ?? DailyGuessPlayerStats.Empty,
+            activity ?? ActivityStreakStats.Empty));
 
     /// <summary>Count-based families only (no release-year, streak or runtime aggregates).</summary>
     public static IReadOnlyList<InsightsMilestoneResult> Build(InsightsAnalyticsRawData raw) =>
@@ -130,7 +154,9 @@ public static class InsightsMilestonesBuilder
             0,
             0,
             (raw.MovieEstimatedMinutes + raw.EpisodeEstimatedMinutes) / 60,
-            Math.Max(0, (int)(DateTime.UtcNow - raw.MemberSinceUtc).TotalDays)));
+            Math.Max(0, (int)(DateTime.UtcNow - raw.MemberSinceUtc).TotalDays),
+            DailyGuessPlayerStats.Empty,
+            ActivityStreakStats.Empty));
 
     private static List<InsightsMilestoneResult> Build(Inputs inputs)
     {
