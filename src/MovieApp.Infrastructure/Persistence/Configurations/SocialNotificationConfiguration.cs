@@ -18,6 +18,8 @@ internal sealed class SocialNotificationConfiguration : IEntityTypeConfiguration
         builder.HasOne<SocialActivity>().WithMany().HasForeignKey(notification => notification.ActivityId).OnDelete(DeleteBehavior.SetNull);
         builder.HasOne<SocialComment>().WithMany().HasForeignKey(notification => notification.CommentId).OnDelete(DeleteBehavior.SetNull);
         builder.HasOne<UserFollow>().WithMany().HasForeignKey(notification => notification.FollowId).OnDelete(DeleteBehavior.SetNull);
+        builder.HasOne<Watchlist>().WithMany().HasForeignKey(notification => notification.WatchlistId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasIndex(notification => notification.WatchlistId);
         builder.HasIndex(notification => new { notification.RecipientId, notification.CreatedAt, notification.Id });
         builder.HasIndex(notification => notification.RecipientId).HasFilter("\"ReadAt\" IS NULL");
     }

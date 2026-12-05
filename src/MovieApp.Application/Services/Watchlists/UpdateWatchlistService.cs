@@ -40,7 +40,11 @@ public sealed class UpdateWatchlistService(
 
         if (watchlist is null)
         {
-            throw new NotFoundException("The requested watchlist was not found.");
+            throw await WatchlistAccessGuard.NotOwnerErrorAsync(
+                watchlistRepository,
+                userId,
+                watchlistId,
+                cancellationToken);
         }
 
         var normalizedName = WatchlistNameNormalizer.Normalize(request.Name);
@@ -68,9 +72,12 @@ public sealed class UpdateWatchlistService(
             WatchlistCoverPosters.MaxPosters,
             cancellationToken);
 
+        var memberCounts = await watchlistRepository.GetActiveMemberCountsAsync([watchlistId], cancellationToken);
+
         return WatchlistMapper.ToSummaryResult(
             watchlist,
             itemCounts.GetValueOrDefault(watchlistId),
-            coverPosters.GetValueOrDefault(watchlistId));
+            coverPosters.GetValueOrDefault(watchlistId),
+            memberCount: memberCounts.GetValueOrDefault(watchlistId));
     }
 }

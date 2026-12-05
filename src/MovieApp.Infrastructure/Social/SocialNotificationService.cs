@@ -36,7 +36,11 @@ public sealed class SocialNotificationService(
             {
                 notification.Id, notification.NotificationType, ActorId = actor.Id, actor.UserName,
                 actor.DisplayName, notification.ActivityId, notification.CommentId, notification.FollowId,
-                notification.CreatedAt, notification.ReadAt
+                notification.CreatedAt, notification.ReadAt, notification.WatchlistId,
+                WatchlistName = dbContext.Watchlists
+                    .Where(watchlist => watchlist.Id == notification.WatchlistId)
+                    .Select(watchlist => watchlist.Name)
+                    .FirstOrDefault()
             })
             .Skip((safePage - 1) * safeSize).Take(safeSize).ToListAsync(cancellationToken);
         var commentIds = rows
@@ -59,7 +63,8 @@ public sealed class SocialNotificationService(
             row.ActivityId, row.CommentId, row.FollowId, row.CreatedAt, row.ReadAt.HasValue,
             row.CommentId is Guid commentId && parentByCommentId.TryGetValue(commentId, out var parentId)
                 ? parentId
-                : null)).ToList();
+                : null,
+            row.WatchlistId, row.WatchlistName)).ToList();
         return new SocialNotificationPage(items, safePage, safeSize, unreadCount);
     }
 

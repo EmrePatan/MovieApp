@@ -55,6 +55,14 @@ internal static class ApiExceptionMappings
                     ApiErrorCodes.NotFound,
                     LogAsError: false);
                 return true;
+            case MovieApp.Application.Exceptions.ForbiddenException forbidden:
+                mapping = new ApiExceptionMapping(
+                    StatusCodes.Status403Forbidden,
+                    "Forbidden.",
+                    forbidden.Message,
+                    ApiErrorCodes.Forbidden,
+                    LogAsError: false);
+                return true;
             case MovieApp.Application.Exceptions.ConflictException conflict:
                 mapping = new ApiExceptionMapping(
                     StatusCodes.Status409Conflict,

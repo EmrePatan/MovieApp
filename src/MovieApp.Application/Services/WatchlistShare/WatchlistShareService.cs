@@ -194,7 +194,12 @@ public sealed class WatchlistShareService(
     {
         if (await watchlistRepository.GetByIdForUserAsync(userId, watchlistId, cancellationToken) is null)
         {
-            throw new NotFoundException("The requested watchlist was not found.");
+            // Members of a shared list get 403: the public link is the owner's to manage.
+            throw await Watchlists.WatchlistAccessGuard.NotOwnerErrorAsync(
+                watchlistRepository,
+                userId,
+                watchlistId,
+                cancellationToken);
         }
     }
 }

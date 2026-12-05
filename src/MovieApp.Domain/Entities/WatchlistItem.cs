@@ -12,6 +12,11 @@ public sealed class WatchlistItem
 
     public DateTime CreatedAt { get; set; }
 
+    /// <summary>
+    /// Who added the item. Null means the list owner: items added before shared lists existed and library imports.
+    /// </summary>
+    public Guid? AddedByUserId { get; set; }
+
     public Watchlist Watchlist { get; set; } = null!;
 
     public Movie? Movie { get; set; }

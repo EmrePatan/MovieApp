@@ -50,6 +50,11 @@ public static class DependencyInjection
     {
 
         services.AddScoped<ISocialFollowService, SocialFollowService>();
+        services.AddScoped<MovieApp.Infrastructure.Watchlists.WatchlistCollaborationService>();
+        services.AddScoped<MovieApp.Application.Abstractions.Watchlists.IWatchlistCollaborationService>(provider =>
+            provider.GetRequiredService<MovieApp.Infrastructure.Watchlists.WatchlistCollaborationService>());
+        services.AddScoped<MovieApp.Application.Abstractions.Watchlists.IWatchlistCollaborationSupport>(provider =>
+            provider.GetRequiredService<MovieApp.Infrastructure.Watchlists.WatchlistCollaborationService>());
         services.AddScoped<ISocialProfileService, SocialProfileService>();
         services.AddScoped<ISocialPrivacyService, SocialPrivacyService>();
         services.AddScoped<IPublicProfileSettingsService, PublicProfileSettingsService>();

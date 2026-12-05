@@ -1854,6 +1854,9 @@ namespace MovieApp.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("RecipientId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("WatchlistId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
                     b.HasIndex("ActivityId");
@@ -1866,6 +1869,8 @@ namespace MovieApp.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("RecipientId")
                         .HasFilter("\"ReadAt\" IS NULL");
+
+                    b.HasIndex("WatchlistId");
 
                     b.HasIndex("RecipientId", "CreatedAt", "Id");
 
@@ -3194,6 +3199,9 @@ namespace MovieApp.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("AddedByUserId")
+                        .HasColumnType("uuid");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -3207,6 +3215,8 @@ namespace MovieApp.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("AddedByUserId");
 
                     b.HasIndex("MovieId");
 
@@ -3223,6 +3233,41 @@ namespace MovieApp.Infrastructure.Persistence.Migrations
                         .HasFilter("\"TvShowId\" IS NOT NULL");
 
                     b.ToTable("watchlist_items", (string)null);
+                });
+
+            modelBuilder.Entity("MovieApp.Domain.Entities.WatchlistMember", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("InvitedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("InvitedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("JoinedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("WatchlistId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InvitedByUserId");
+
+                    b.HasIndex("UserId", "Status");
+
+                    b.HasIndex("WatchlistId", "UserId")
+                        .IsUnique();
+
+                    b.ToTable("watchlist_members", (string)null);
                 });
 
             modelBuilder.Entity("MovieApp.Domain.Entities.CatalogFollow", b =>
@@ -3733,6 +3778,11 @@ namespace MovieApp.Infrastructure.Persistence.Migrations
                         .HasForeignKey("RecipientId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.HasOne("MovieApp.Domain.Entities.Watchlist", null)
+                        .WithMany()
+                        .HasForeignKey("WatchlistId")
+                        .OnDelete(DeleteBehavior.Cascade);
                 });
 
             modelBuilder.Entity("MovieApp.Domain.Entities.SocialReport", b =>
@@ -4149,6 +4199,31 @@ namespace MovieApp.Infrastructure.Persistence.Migrations
                     b.Navigation("Watchlist");
                 });
 
+            modelBuilder.Entity("MovieApp.Domain.Entities.WatchlistMember", b =>
+                {
+                    b.HasOne("MovieApp.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("InvitedByUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("MovieApp.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("MovieApp.Domain.Entities.Watchlist", "Watchlist")
+                        .WithMany("Members")
+                        .HasForeignKey("WatchlistId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+
+                    b.Navigation("Watchlist");
+                });
+
             modelBuilder.Entity("MovieApp.Domain.Entities.CatalogReleaseEvent", b =>
                 {
                     b.Navigation("NotificationEvents");
@@ -4308,6 +4383,8 @@ namespace MovieApp.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("MovieApp.Domain.Entities.Watchlist", b =>
                 {
                     b.Navigation("Items");
+
+                    b.Navigation("Members");
                 });
 #pragma warning restore 612, 618
         }

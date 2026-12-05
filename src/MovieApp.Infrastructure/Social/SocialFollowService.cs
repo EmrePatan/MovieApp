@@ -193,6 +193,13 @@ public sealed class SocialFollowService(
                 || (follow.FollowerId == targetUserId && follow.FollowedUserId == blockerId))
                 .ToListAsync(ct);
             dbContext.UserFollows.RemoveRange(follows);
+
+            // A block ends any shared list between the two: members and pending invites either way.
+            var memberships = await dbContext.WatchlistMembers.Where(member =>
+                (member.UserId == targetUserId && member.Watchlist.UserId == blockerId)
+                || (member.UserId == blockerId && member.Watchlist.UserId == targetUserId))
+                .ToListAsync(ct);
+            dbContext.WatchlistMembers.RemoveRange(memberships);
             await dbContext.SaveChangesAsync(ct);
         }, cancellationToken);
     }
