@@ -27,7 +27,7 @@ public sealed class RequestPathRedactionApiTests
     [InlineData("GET", "/watchlist/{0}", "/watchlist/***")]
     [InlineData("GET", "/api/public/watchlists/{0}", "/api/public/watchlists/***")]
     [InlineData("POST", "/api/webhooks/plex/{0}", "/api/webhooks/plex/***")]
-    public async Task TokenInPath_NeverReachesJsonLogs(string method, string route, string expectedPath)
+    public async Task TokenInPathNeverReachesJsonLogs(string method, string route, string expectedPath)
     {
         var token = Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(32));
         var sink = new CompactJsonSink();
