@@ -39,7 +39,25 @@ public sealed record InsightsV3YourYearResponse(
     InsightsV3MonthHighlightResponse? PeakMonth,
     DayOfWeek? FavoriteWeekday,
     IReadOnlyList<InsightsV3DayActivityResponse>? Days = null,
-    int YearOnlyCount = 0);
+    int YearOnlyCount = 0,
+    InsightsV3YearStoryResponse? Story = null);
+
+/// <summary>Year story figures; time-based numbers exclude year-only and unknown watch dates.</summary>
+public sealed record InsightsV3YearStoryResponse(
+    int DatedMovies,
+    int DatedEpisodes,
+    int DatedMinutes,
+    int UnknownDateCount,
+    InsightsV3RatingOutlierResponse? RatingOutlier);
+
+public sealed record InsightsV3RatingOutlierResponse(
+    string ContentType,
+    Guid ContentId,
+    string Title,
+    int? Year,
+    string? PosterPath,
+    int Score,
+    decimal CommunityAverage);
 
 /// <summary>Watches logged on one day of the selected year (1-based day of year).</summary>
 public sealed record InsightsV3DayActivityResponse(int DayOfYear, int Total);

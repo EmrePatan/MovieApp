@@ -156,6 +156,32 @@ internal static class InsightsV3AggregateQueries
                     COUNT(DISTINCT local_date) FILTER (WHERE NOT year_only)::integer AS "ActiveDays",
                     COALESCE(SUM(runtime_minutes), 0)::integer AS "YearMinutes"
                 FROM in_year_all
+                UNION ALL
+                SELECT
+                    'dated'::text AS "Section",
+                    0 AS "Key",
+                    COUNT(*) FILTER (WHERE kind = 'movie')::integer AS "Movies",
+                    COUNT(*) FILTER (WHERE kind = 'episode')::integer AS "Episodes",
+                    COUNT(*)::integer AS "Total",
+                    0 AS "ActiveDays",
+                    COALESCE(SUM(runtime_minutes), 0)::integer AS "YearMinutes"
+                FROM in_year
+                UNION ALL
+                -- Unknown dates belong to no year, so this one is the account-wide count.
+                SELECT
+                    'unknown'::text AS "Section",
+                    0 AS "Key",
+                    0 AS "Movies",
+                    0 AS "Episodes",
+                    (
+                        (SELECT COUNT(*) FROM watched_movies AS wm
+                         WHERE wm."UserId" = {userId} AND wm."WatchedAtPrecision" = 3)
+                        +
+                        (SELECT COUNT(*) FROM watched_episodes AS we
+                         WHERE we."UserId" = {userId} AND we."WatchedAtPrecision" = 3)
+                    )::integer AS "Total",
+                    0 AS "ActiveDays",
+                    0 AS "YearMinutes"
                 """)
             .ToListAsync(cancellationToken);
 
@@ -179,13 +205,19 @@ internal static class InsightsV3AggregateQueries
             .ToList();
 
         var totals = rows.FirstOrDefault(row => row.Section == "totals");
+        var dated = rows.FirstOrDefault(row => row.Section == "dated");
+        var unknown = rows.FirstOrDefault(row => row.Section == "unknown");
         return new InsightsV3YearActivityAggregate(
             months,
             weekdayTotals,
             totals?.ActiveDays ?? 0,
             totals?.YearMinutes ?? 0,
             dayCounts,
-            totals?.Total ?? 0);
+            totals?.Total ?? 0,
+            dated?.Movies ?? 0,
+            dated?.Episodes ?? 0,
+            dated?.YearMinutes ?? 0,
+            unknown?.Total ?? 0);
     }
 
     internal static async Task<GenreContributionSets> GetGenreContributionsAsync(

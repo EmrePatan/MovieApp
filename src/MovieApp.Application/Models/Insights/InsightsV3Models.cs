@@ -20,7 +20,29 @@ public sealed record InsightsV3YourYearResult(
     InsightsV3MonthHighlightResult? PeakMonth,
     DayOfWeek? FavoriteWeekday,
     IReadOnlyList<InsightsV3DayCount>? Days = null,
-    int YearOnlyCount = 0);
+    int YearOnlyCount = 0,
+    InsightsV3YearStoryResult? Story = null);
+
+/// <summary>
+/// Figures for the shareable year story. Every time-based number counts only watches dated to
+/// the day (exact or day precision); year-only and unknown dates are left out.
+/// </summary>
+public sealed record InsightsV3YearStoryResult(
+    int DatedMovies,
+    int DatedEpisodes,
+    int DatedMinutes,
+    int UnknownDateCount,
+    InsightsV3RatingOutlierResult? RatingOutlier);
+
+/// <summary>The rating furthest from the TMDB average, among titles dated in the selected year.</summary>
+public sealed record InsightsV3RatingOutlierResult(
+    string ContentType,
+    Guid ContentId,
+    string Title,
+    int? Year,
+    string? PosterPath,
+    int Score,
+    decimal CommunityAverage);
 
 /// <summary>Watches logged on one day of the year (1-based day of year).</summary>
 public sealed record InsightsV3DayCount(int DayOfYear, int Total);
@@ -169,7 +191,11 @@ public sealed record InsightsV3YearActivityAggregate(
     int ActiveDays,
     int YearMinutes,
     IReadOnlyList<InsightsV3DayCount>? DayCounts = null,
-    int YearOnlyCount = 0);
+    int YearOnlyCount = 0,
+    int DatedMovies = 0,
+    int DatedEpisodes = 0,
+    int DatedMinutes = 0,
+    int UnknownDateCount = 0);
 
 public sealed record InsightsV3RawData(
     DateTime MemberSinceUtc,
@@ -196,7 +222,8 @@ public sealed record InsightsV3RawData(
     IReadOnlyList<(int Score, int Count)> RatingScoreCounts,
     IReadOnlyList<InsightsV3GenreRatingRow> GenreRatings,
     InsightsV3OldestTitleRow? OldestTitle,
-    InsightsAnalyticsRawData MilestoneRaw);
+    InsightsAnalyticsRawData MilestoneRaw,
+    InsightsV3RatingOutlierResult? RatingOutlier = null);
 
 public sealed class InsightsV3QueryMetrics
 {

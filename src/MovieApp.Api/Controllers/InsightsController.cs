@@ -7,6 +7,7 @@ using MovieApp.Application.Abstractions.Persistence;
 using MovieApp.Application.Abstractions.Social;
 using MovieApp.Application.Exceptions;
 using MovieApp.Application.Services.Insights;
+using MovieApp.Application.Services.Localization;
 using MovieApp.Contracts.Insights;
 
 namespace MovieApp.Api.Controllers;
@@ -18,7 +19,8 @@ public sealed class InsightsController(
     IInsightsV3Service insightsV3Service,
     ICurrentUser currentUser,
     ISocialProfileService socialProfileService,
-    IUserKeywordAffinityRepository keywordAffinity) : ControllerBase
+    IUserKeywordAffinityRepository keywordAffinity,
+    ISummaryLocalizationOverlayService summaryLocalizationOverlayService) : ControllerBase
 {
     private const int KeywordVectorSize = 300;
 
@@ -34,9 +36,13 @@ public sealed class InsightsController(
         try
         {
             var insights = await insightsV3Service.GetInsightsV3Async(timeZone, year, cancellationToken);
-            return Ok(InsightsContractMapper.ToInsightsV3Response(
+            var contentLocale = Request.ResolveContentLocale();
+            insights = await YearStoryLocalization.ApplyAsync(
                 insights,
-                Request.ResolveContentLocale()));
+                summaryLocalizationOverlayService,
+                contentLocale,
+                cancellationToken);
+            return Ok(InsightsContractMapper.ToInsightsV3Response(insights, contentLocale));
         }
         catch (AuthenticationException exception)
         {

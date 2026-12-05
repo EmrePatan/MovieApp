@@ -479,6 +479,112 @@ internal static class InsightsV3SqlQueries
             .ToList();
     }
 
+    /// <summary>Below this many TMDB votes the average is too noisy to call a rating an outlier.</summary>
+    internal const int MinimumOutlierVoteCount = 50;
+
+    internal static async Task<InsightsV3RatingOutlierResult?> GetRatingOutlierAsync(
+        ApplicationDbContext dbContext,
+        Guid userId,
+        DateTime yearStartUtc,
+        DateTime yearEndUtc,
+        CancellationToken cancellationToken)
+    {
+        var row = await dbContext.Database
+            .SqlQuery<V3RatingOutlierSqlRow>($"""
+                SELECT
+                    candidate."ContentType",
+                    candidate."ContentId",
+                    candidate."Title",
+                    candidate."Year",
+                    candidate."PosterPath",
+                    candidate."Score",
+                    candidate."CommunityAverage"
+                FROM (
+                    SELECT
+                        'movie' AS "ContentType",
+                        m."Id" AS "ContentId",
+                        m."Title" AS "Title",
+                        EXTRACT(YEAR FROM m."ReleaseDate")::integer AS "Year",
+                        m."PosterPath" AS "PosterPath",
+                        r."Score" AS "Score",
+                        m."VoteAverage" AS "CommunityAverage",
+                        m."VoteCount" AS vote_count
+                    FROM ratings AS r
+                    INNER JOIN movies AS m ON m."Id" = r."MovieId"
+                    WHERE r."UserId" = {userId}
+                      AND m."VoteCount" >= {MinimumOutlierVoteCount}
+                      AND m."VoteAverage" > 0
+                      AND EXISTS (
+                          SELECT 1
+                          FROM watched_movies AS wm
+                          WHERE wm."UserId" = {userId}
+                            AND wm."MovieId" = m."Id"
+                            AND wm."WatchedAtPrecision" IN (0, 1)
+                            AND wm."WatchedAt" >= {yearStartUtc}
+                            AND wm."WatchedAt" < {yearEndUtc})
+                    UNION ALL
+                    SELECT
+                        'tv' AS "ContentType",
+                        t."Id" AS "ContentId",
+                        t."Title" AS "Title",
+                        EXTRACT(YEAR FROM t."FirstAirDate")::integer AS "Year",
+                        t."PosterPath" AS "PosterPath",
+                        r."Score" AS "Score",
+                        t."VoteAverage" AS "CommunityAverage",
+                        t."VoteCount" AS vote_count
+                    FROM ratings AS r
+                    INNER JOIN tv_shows AS t ON t."Id" = r."TvShowId"
+                    WHERE r."UserId" = {userId}
+                      AND t."VoteCount" >= {MinimumOutlierVoteCount}
+                      AND t."VoteAverage" > 0
+                      AND EXISTS (
+                          SELECT 1
+                          FROM watched_episodes AS we
+                          INNER JOIN episodes AS e ON e."Id" = we."EpisodeId"
+                          INNER JOIN seasons AS s ON s."Id" = e."SeasonId"
+                          WHERE we."UserId" = {userId}
+                            AND s."TvShowId" = t."Id"
+                            AND we."WatchedAtPrecision" IN (0, 1)
+                            AND we."WatchedAt" >= {yearStartUtc}
+                            AND we."WatchedAt" < {yearEndUtc})
+                ) AS candidate
+                ORDER BY
+                    ABS(candidate."Score" - candidate."CommunityAverage") DESC,
+                    candidate.vote_count DESC,
+                    candidate."ContentId"
+                LIMIT 1
+                """)
+            .SingleOrDefaultAsync(cancellationToken);
+
+        return row is null
+            ? null
+            : new InsightsV3RatingOutlierResult(
+                row.ContentType,
+                row.ContentId,
+                row.Title,
+                row.Year,
+                row.PosterPath,
+                row.Score,
+                row.CommunityAverage);
+    }
+
+    private sealed class V3RatingOutlierSqlRow
+    {
+        public string ContentType { get; init; } = string.Empty;
+
+        public Guid ContentId { get; init; }
+
+        public string Title { get; init; } = string.Empty;
+
+        public int? Year { get; init; }
+
+        public string? PosterPath { get; init; }
+
+        public int Score { get; init; }
+
+        public decimal CommunityAverage { get; init; }
+    }
+
     internal static async Task<InsightsV3OldestTitleRow?> GetOldestTitleAsync(
         ApplicationDbContext dbContext,
         Guid userId,
