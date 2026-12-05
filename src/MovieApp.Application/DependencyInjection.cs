@@ -247,6 +247,7 @@ public static class DependencyInjection
         services.AddSingleton<PublicWebSiteRenderer>();
         services.AddSingleton<CatalogPublicSharePageRenderer>();
         services.AddScoped<Services.DailyGuess.IDailyGuessService, Services.DailyGuess.DailyGuessService>();
+        services.AddScoped<Services.DailyGuess.IDailyGuessAccountService, Services.DailyGuess.DailyGuessAccountService>();
         services.AddScoped<ILibraryService, LibraryService>();
         services.AddScoped<ILibraryActionStatusService, LibraryActionStatusService>();
 

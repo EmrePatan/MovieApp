@@ -99,6 +99,18 @@ public sealed record InsightsV3RecordsSectionResponse(
     InsightsV3WeeklyPeakResponse? BestEpisodeWeek,
     decimal? HighestRatingStars);
 
+public sealed record InsightsV3StreaksResponse(
+    int CurrentWatchStreakDays,
+    int LongestWatchStreakDays,
+    int CurrentDailyStreakDays,
+    int LongestDailyStreakDays,
+    int DailyPuzzlesSolved,
+    int CurrentActivityStreakDays = 0,
+    int LongestActivityStreakDays = 0,
+    int CurrentActivityWeeks = 0,
+    int LongestActivityWeeks = 0,
+    int ActiveDaysThisWeek = 0);
+
 public sealed record InsightsV3Response(
     InsightsV3MetaResponse Meta,
     InsightsV3MovieDnaResponse MovieDna,
@@ -108,4 +120,5 @@ public sealed record InsightsV3Response(
     InsightsV3RatingsSectionResponse YourRatings,
     InsightsV3EraSectionResponse YourEra,
     InsightsV3RecordsSectionResponse YourRecords,
-    IReadOnlyList<InsightsMilestoneResponse> Achievements);
+    IReadOnlyList<InsightsMilestoneResponse> Achievements,
+    InsightsV3StreaksResponse? Streaks = null);

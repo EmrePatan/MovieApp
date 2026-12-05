@@ -43,3 +43,6 @@ public sealed record DailyGuessSkipRequest(string? Date);
 public sealed record DailyGuessSearchItemResponse(Guid MovieId, string Title, int? Year);
 
 public sealed record DailyGuessSearchResponse(IReadOnlyList<DailyGuessSearchItemResponse> Items);
+
+/// <summary>How many earlier results the account newly claimed. Zero when everything was already linked.</summary>
+public sealed record DailyGuessLinkResponse(int Linked);
