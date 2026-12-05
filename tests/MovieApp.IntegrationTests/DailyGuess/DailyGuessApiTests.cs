@@ -447,14 +447,14 @@ public sealed class DailyGuessApiTests(DailyGuessApiFixture fixture)
         return await LoadPuzzleMovieAsync();
     }
 
-    private async Task<MovieApp.Domain.Entities.Movie> LoadPuzzleMovieAsync()
+    private static async Task<MovieApp.Domain.Entities.Movie> LoadPuzzleMovieAsync()
     {
         await using var context = DailyGuessApiFixture.CreateContext();
         var puzzle = await context.DailyPuzzles.Include(item => item.Movie).SingleAsync();
         return puzzle.Movie;
     }
 
-    private async Task<List<Guid>> WrongMovieIdsAsync(Guid answerId, int count)
+    private static async Task<List<Guid>> WrongMovieIdsAsync(Guid answerId, int count)
     {
         await using var context = DailyGuessApiFixture.CreateContext();
         return await context.Movies
@@ -465,7 +465,7 @@ public sealed class DailyGuessApiTests(DailyGuessApiFixture fixture)
             .ToListAsync();
     }
 
-    private async Task<MovieApp.Domain.Entities.DailyPuzzleAttempt> StoredAttemptAsync(string key)
+    private static async Task<MovieApp.Domain.Entities.DailyPuzzleAttempt> StoredAttemptAsync(string key)
     {
         var hash = MovieApp.Application.Services.DailyGuess.DailyGuessRules.HashPlayerKey(key);
         await using var context = DailyGuessApiFixture.CreateContext();
