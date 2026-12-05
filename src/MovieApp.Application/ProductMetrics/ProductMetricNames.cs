@@ -24,6 +24,16 @@ public static class ProductMetricNames
     public const string DetailShareOpened = "detail_share_opened";
     public const string SharedContentLinkOpened = "shared_content_link_opened";
     public const string YearStoryShared = "year_story_shared";
+    public const string DnaCardShared = "dna_card_shared";
+
+    /// <summary>The app asked the OS for a store rating after the member's watch count reached a milestone.</summary>
+    public const string StoreReviewRequestedWatch = "store_review_requested_watch";
+
+    /// <summary>The app asked the OS for a store rating after a library import finished.</summary>
+    public const string StoreReviewRequestedImport = "store_review_requested_import";
+
+    /// <summary>The app asked the OS for a store rating after an achievement celebration.</summary>
+    public const string StoreReviewRequestedAchievement = "store_review_requested_achievement";
 
     /// <summary>Legacy mobile metric retained for backward-compatible increments.</summary>
     public const string PickSomethingUsed = "pick_something_used";
@@ -54,6 +64,10 @@ public static class ProductMetricNames
         DetailShareOpened,
         SharedContentLinkOpened,
         YearStoryShared,
+        DnaCardShared,
+        StoreReviewRequestedWatch,
+        StoreReviewRequestedImport,
+        StoreReviewRequestedAchievement,
         PickSomethingUsed,
         AiRecommendationsUsed,
     };
