@@ -21,7 +21,10 @@ public static class WatchlistContractMapper
             result.UpdatedAt,
             result.ItemCount,
             result.CoverPosterPaths,
-            result.Description);
+            result.Description,
+            result.Role,
+            result.MemberCount,
+            ToPersonResponse(result.Owner));
 
     public static WatchlistDetailResponse ToDetailResponse(WatchlistDetailResult result) =>
         new(
@@ -31,7 +34,10 @@ public static class WatchlistContractMapper
             result.UpdatedAt,
             result.Movies.Select(ToMovieItemResponse).ToList(),
             result.TvShows.Select(ToTvShowItemResponse).ToList(),
-            result.Description);
+            result.Description,
+            result.Role,
+            result.MemberCount,
+            ToPersonResponse(result.Owner));
 
     public static WatchlistItemsResponse ToItemsResponse(WatchlistItemsResult result) =>
         new(
@@ -54,7 +60,8 @@ public static class WatchlistContractMapper
             result.ReleaseDate,
             result.FirstAirDate,
             result.VoteAverage,
-            result.CreatedAt);
+            result.CreatedAt,
+            ToAdderResponse(result.AddedBy));
 
     private static WatchlistMovieItemResponse ToMovieItemResponse(WatchlistItemMovieResult result) =>
         new(
@@ -63,7 +70,8 @@ public static class WatchlistContractMapper
             result.PosterPath,
             result.ReleaseDate,
             result.VoteAverage,
-            result.CreatedAt);
+            result.CreatedAt,
+            ToAdderResponse(result.AddedBy));
 
     private static WatchlistTvShowItemResponse ToTvShowItemResponse(WatchlistItemTvShowResult result) =>
         new(
@@ -72,8 +80,48 @@ public static class WatchlistContractMapper
             result.PosterPath,
             result.FirstAirDate,
             result.VoteAverage,
-            result.CreatedAt);
+            result.CreatedAt,
+            ToAdderResponse(result.AddedBy));
 
     public static WatchlistMembershipResponse ToMembershipResponse(WatchlistMembershipResult result) =>
         new(result.WatchlistIds, result.IsInWatchlist);
+
+    public static WatchlistMembersResponse ToMembersResponse(WatchlistMembersResult result) =>
+        new(
+            result.WatchlistId,
+            result.ViewerRole,
+            ToPersonResponse(result.Owner)!,
+            result.Members.Select(member => new WatchlistMemberResponse(
+                member.UserId,
+                member.UserName,
+                member.DisplayName,
+                member.AvatarUrl,
+                member.Status,
+                member.InvitedAtUtc,
+                member.JoinedAtUtc,
+                member.IsHidden)).ToList(),
+            result.MaxPeople);
+
+    public static WatchlistInvitationResponse ToInvitationResponse(WatchlistInvitationResult result) =>
+        new(
+            result.WatchlistId,
+            result.WatchlistName,
+            ToPersonResponse(result.Owner)!,
+            result.ItemCount,
+            result.InvitedAtUtc);
+
+    private static WatchlistPersonResponse? ToPersonResponse(WatchlistPersonResult? person) =>
+        person is null
+            ? null
+            : new WatchlistPersonResponse(person.UserId, person.UserName, person.DisplayName, person.AvatarUrl);
+
+    private static WatchlistItemAdderResponse? ToAdderResponse(WatchlistItemAdderResult? adder) =>
+        adder is null
+            ? null
+            : new WatchlistItemAdderResponse(
+                adder.UserId,
+                adder.UserName,
+                adder.DisplayName,
+                adder.AvatarUrl,
+                adder.IsHidden);
 }

@@ -1,5 +1,6 @@
 using MovieApp.Application.Abstractions.Identity;
 using MovieApp.Application.Abstractions.Persistence;
+using MovieApp.Application.Abstractions.Watchlists;
 using MovieApp.Application.Exceptions;
 using MovieApp.Application.Identity;
 using MovieApp.Application.Mapping;
@@ -12,7 +13,8 @@ namespace MovieApp.Application.Services.Watchlists;
 public sealed class GetWatchlistItemsService(
     ICurrentUser currentUser,
     IWatchlistRepository watchlistRepository,
-    IWatchlistItemRepository watchlistItemRepository) : IGetWatchlistItemsService
+    IWatchlistItemRepository watchlistItemRepository,
+    IWatchlistCollaborationSupport? collaborationSupport = null) : IGetWatchlistItemsService
 {
     public async Task<WatchlistItemsResult> GetAsync(
         Guid watchlistId,
@@ -30,10 +32,11 @@ public sealed class GetWatchlistItemsService(
             throw new ValidationException(validationResult.ErrorMessage!);
         }
 
-        if (await watchlistRepository.GetByIdForUserAsync(userId, watchlistId, cancellationToken) is null)
-        {
-            throw new NotFoundException("The requested watchlist was not found.");
-        }
+        var access = await WatchlistAccessGuard.RequireAccessAsync(
+            watchlistRepository,
+            userId,
+            watchlistId,
+            cancellationToken);
 
         var (items, totalCount) = await watchlistItemRepository.GetItemsAsync(
             watchlistId,
@@ -43,6 +46,18 @@ public sealed class GetWatchlistItemsService(
             pageSize,
             cancellationToken);
 
-        return WatchlistMapper.ToItemsResult(items, page, pageSize, totalCount);
+        // Lists nobody else is on keep their old shape: no adders.
+        if (!access.IsShared || collaborationSupport is null)
+        {
+            return WatchlistMapper.ToItemsResult(items, page, pageSize, totalCount);
+        }
+
+        var ownerUserId = access.Watchlist.UserId;
+        var adders = await collaborationSupport.GetItemAddersAsync(
+            userId,
+            items.Select(item => WatchlistMapper.AdderIdOf(item, ownerUserId)).Distinct().ToArray(),
+            cancellationToken);
+
+        return WatchlistMapper.ToItemsResult(items, page, pageSize, totalCount, ownerUserId, adders);
     }
 }

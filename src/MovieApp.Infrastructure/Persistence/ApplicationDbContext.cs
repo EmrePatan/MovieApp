@@ -90,6 +90,8 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
 
     public DbSet<UserWatchlistShare> UserWatchlistShares => Set<UserWatchlistShare>();
 
+    public DbSet<WatchlistMember> WatchlistMembers => Set<WatchlistMember>();
+
     public DbSet<Rating> Ratings => Set<Rating>();
 
     public DbSet<Review> Reviews => Set<Review>();

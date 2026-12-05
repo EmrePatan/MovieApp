@@ -79,14 +79,15 @@ public sealed class WatchlistsController(
     public async Task<ActionResult<WatchlistMembershipResponse>> GetMembership(
         [FromQuery] string mediaType,
         [FromQuery] Guid contentId,
+        [FromQuery] bool includeShared,
         CancellationToken cancellationToken)
     {
         try
         {
             var result = string.Equals(mediaType, "movie", StringComparison.OrdinalIgnoreCase)
-                ? await getWatchlistMembershipService.GetMovieMembershipAsync(contentId, cancellationToken)
+                ? await getWatchlistMembershipService.GetMovieMembershipAsync(contentId, includeShared, cancellationToken)
                 : string.Equals(mediaType, "tv", StringComparison.OrdinalIgnoreCase)
-                    ? await getWatchlistMembershipService.GetTvShowMembershipAsync(contentId, cancellationToken)
+                    ? await getWatchlistMembershipService.GetTvShowMembershipAsync(contentId, includeShared, cancellationToken)
                     : throw new ValidationException("Media type must be 'movie' or 'tv'.");
 
             return Ok(WatchlistContractMapper.ToMembershipResponse(result));
@@ -131,11 +132,13 @@ public sealed class WatchlistsController(
     [ProducesResponseType(typeof(IReadOnlyList<WatchlistSummaryResponse>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
     public async Task<ActionResult<IReadOnlyList<WatchlistSummaryResponse>>> GetWatchlists(
+        [FromQuery] bool includeShared,
         CancellationToken cancellationToken)
     {
         try
         {
-            var results = await getWatchlistsService.GetAsync(cancellationToken);
+            // Without includeShared the answer is exactly the owned lists, as before shared lists existed.
+            var results = await getWatchlistsService.GetAsync(includeShared, cancellationToken);
             return Ok(results.Select(WatchlistContractMapper.ToSummaryResponse).ToList());
         }
         catch (AuthenticationException exception)

@@ -12,6 +12,9 @@ public static class SocialPushText
     public const string NewFollower = "NewFollower";
     public const string FollowRequest = "FollowRequest";
     public const string FollowAccepted = "FollowAccepted";
+    public const string WatchlistInvite = "WatchlistInvite";
+    public const string WatchlistInviteAccepted = "WatchlistInviteAccepted";
+    public const string WatchlistItemAdded = "WatchlistItemAdded";
 
     public static string? Compose(string notificationType, string? deviceLocale)
     {
@@ -43,6 +46,18 @@ public static class SocialPushText
                 "aceptó tu solicitud de seguimiento", "hat deine Folgeanfrage angenommen",
                 "a accepté votre demande d'abonnement", "ha accettato la tua richiesta di follow",
                 "aceitou seu pedido para seguir"),
+            WatchlistInvite => Pick(locale, "invited you to a shared list", "seni ortak bir listeye davet etti",
+                "te invitó a una lista compartida", "hat dich zu einer gemeinsamen Liste eingeladen",
+                "vous a invité à une liste partagée", "ti ha invitato a una lista condivisa",
+                "convidou você para uma lista compartilhada"),
+            WatchlistInviteAccepted => Pick(locale, "joined your shared list", "ortak listene katıldı",
+                "se unió a tu lista compartida", "ist deiner gemeinsamen Liste beigetreten",
+                "a rejoint votre liste partagée", "si è unito alla tua lista condivisa",
+                "entrou na sua lista compartilhada"),
+            WatchlistItemAdded => Pick(locale, "added titles to your shared list", "ortak listenize yapım ekledi",
+                "añadió títulos a vuestra lista compartida", "hat Titel zu eurer gemeinsamen Liste hinzugefügt",
+                "a ajouté des titres à votre liste partagée", "ha aggiunto titoli alla vostra lista condivisa",
+                "adicionou títulos à lista compartilhada de vocês"),
             _ => null,
         };
     }

@@ -7,4 +7,7 @@ public sealed record WatchlistSummaryResult(
     DateTime UpdatedAt,
     int ItemCount,
     IReadOnlyList<string> CoverPosterPaths,
-    string? Description = null);
+    string? Description = null,
+    string Role = WatchlistRoles.Owner,
+    int MemberCount = 0,
+    WatchlistPersonResult? Owner = null);

@@ -21,7 +21,11 @@ public sealed class DeleteWatchlistService(
         var deleted = await watchlistRepository.DeleteAsync(userId, watchlistId, cancellationToken);
         if (!deleted)
         {
-            throw new NotFoundException("The requested watchlist was not found.");
+            throw await WatchlistAccessGuard.NotOwnerErrorAsync(
+                watchlistRepository,
+                userId,
+                watchlistId,
+                cancellationToken);
         }
 
         // Deleting a list cascades its items, which are a recommendation input.

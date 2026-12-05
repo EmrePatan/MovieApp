@@ -36,7 +36,12 @@ internal sealed class WatchlistItemConfiguration : IEntityTypeConfiguration<Watc
             .HasForeignKey(item => item.TvShowId)
             .OnDelete(DeleteBehavior.Cascade);
 
+        // No foreign key on purpose: null means "the owner added it" (older items, library imports).
+        // A SetNull on account deletion would wrongly credit a deleted member's items to the owner.
+        // An id whose user no longer exists is shown without an adder.
         builder.HasIndex(item => item.WatchlistId);
+
+        builder.HasIndex(item => item.AddedByUserId);
 
         builder.HasIndex(item => item.MovieId);
 

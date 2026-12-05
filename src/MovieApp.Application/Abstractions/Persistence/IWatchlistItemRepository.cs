@@ -65,6 +65,22 @@ public interface IWatchlistItemRepository
         Guid tvShowId,
         CancellationToken cancellationToken = default);
 
+    /// <summary>Owned lists plus, when <paramref name="includeShared"/> is set, lists the user is an active member of.</summary>
+    Task<IReadOnlyList<Guid>> GetWatchlistIdsContainingMovieAsync(
+        Guid userId,
+        Guid movieId,
+        bool includeShared,
+        CancellationToken cancellationToken = default) =>
+        GetWatchlistIdsContainingMovieAsync(userId, movieId, cancellationToken);
+
+    /// <summary>Owned lists plus, when <paramref name="includeShared"/> is set, lists the user is an active member of.</summary>
+    Task<IReadOnlyList<Guid>> GetWatchlistIdsContainingTvShowAsync(
+        Guid userId,
+        Guid tvShowId,
+        bool includeShared,
+        CancellationToken cancellationToken = default) =>
+        GetWatchlistIdsContainingTvShowAsync(userId, tvShowId, cancellationToken);
+
     Task<IReadOnlyList<WatchlistItem>> GetDistinctItemsForUserAsync(
         Guid userId,
         int maxItems,

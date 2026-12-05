@@ -201,14 +201,19 @@ public sealed class WatchlistItemRepository(ApplicationDbContext dbContext) : IW
         return covers;
     }
 
+    public Task<IReadOnlyList<Guid>> GetWatchlistIdsContainingMovieAsync(
+        Guid userId,
+        Guid movieId,
+        CancellationToken cancellationToken = default) =>
+        GetWatchlistIdsContainingMovieAsync(userId, movieId, includeShared: false, cancellationToken);
+
     public async Task<IReadOnlyList<Guid>> GetWatchlistIdsContainingMovieAsync(
         Guid userId,
         Guid movieId,
+        bool includeShared,
         CancellationToken cancellationToken = default)
     {
-        return await dbContext.Watchlists
-            .AsNoTracking()
-            .Where(watchlist => watchlist.UserId == userId)
+        return await VisibleWatchlists(userId, includeShared)
             .SelectMany(watchlist => watchlist.Items)
             .Where(item => item.MovieId == movieId)
             .Select(item => item.WatchlistId)
@@ -216,20 +221,32 @@ public sealed class WatchlistItemRepository(ApplicationDbContext dbContext) : IW
             .ToListAsync(cancellationToken);
     }
 
+    public Task<IReadOnlyList<Guid>> GetWatchlistIdsContainingTvShowAsync(
+        Guid userId,
+        Guid tvShowId,
+        CancellationToken cancellationToken = default) =>
+        GetWatchlistIdsContainingTvShowAsync(userId, tvShowId, includeShared: false, cancellationToken);
+
     public async Task<IReadOnlyList<Guid>> GetWatchlistIdsContainingTvShowAsync(
         Guid userId,
         Guid tvShowId,
+        bool includeShared,
         CancellationToken cancellationToken = default)
     {
-        return await dbContext.Watchlists
-            .AsNoTracking()
-            .Where(watchlist => watchlist.UserId == userId)
+        return await VisibleWatchlists(userId, includeShared)
             .SelectMany(watchlist => watchlist.Items)
             .Where(item => item.TvShowId == tvShowId)
             .Select(item => item.WatchlistId)
             .Distinct()
             .ToListAsync(cancellationToken);
     }
+
+    private IQueryable<Watchlist> VisibleWatchlists(Guid userId, bool includeShared) =>
+        includeShared
+            ? dbContext.Watchlists.AsNoTracking().Where(watchlist => watchlist.UserId == userId
+                || watchlist.Members.Any(member => member.UserId == userId
+                    && member.Status == WatchlistMemberStatus.Active))
+            : dbContext.Watchlists.AsNoTracking().Where(watchlist => watchlist.UserId == userId);
 
     public async Task<IReadOnlyList<WatchlistItem>> GetDistinctItemsForUserAsync(
         Guid userId,

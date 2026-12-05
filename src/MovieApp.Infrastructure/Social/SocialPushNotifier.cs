@@ -92,6 +92,11 @@ public sealed partial class SocialPushNotifier(
             data["commentId"] = notification.CommentId.Value.ToString();
         }
 
+        if (notification.WatchlistId.HasValue)
+        {
+            data["watchlistId"] = notification.WatchlistId.Value.ToString();
+        }
+
         var sendable = new List<(PushDevice Device, PushNotificationMessage Message)>();
         foreach (var device in devices)
         {
