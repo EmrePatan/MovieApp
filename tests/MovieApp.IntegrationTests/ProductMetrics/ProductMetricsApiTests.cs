@@ -42,6 +42,10 @@ public sealed class ProductMetricsApiTests(ProductMetricsFixture fixture)
     [InlineData(ProductMetricNames.RatingCreated)]
     [InlineData(ProductMetricNames.InsightsOpened)]
     [InlineData(ProductMetricNames.YearStoryShared)]
+    [InlineData(ProductMetricNames.DnaCardShared)]
+    [InlineData(ProductMetricNames.StoreReviewRequestedWatch)]
+    [InlineData(ProductMetricNames.StoreReviewRequestedImport)]
+    [InlineData(ProductMetricNames.StoreReviewRequestedAchievement)]
     public async Task IncrementAcceptsMobileFeatureMetrics(string metricName)
     {
         await ProductMetricsFixture.ResetAsync();
