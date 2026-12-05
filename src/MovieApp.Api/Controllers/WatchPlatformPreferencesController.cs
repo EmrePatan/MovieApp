@@ -10,8 +10,18 @@ public sealed record UpdateWatchPlatformPreferencesRequest(IReadOnlyList<int>? P
 [Authorize]
 [ApiController]
 [Route("api/watch-platforms")]
-public sealed class WatchPlatformPreferencesController(IWatchPlatformPreferencesService preferences) : ControllerBase
+public sealed class WatchPlatformPreferencesController(
+    IWatchPlatformPreferencesService preferences,
+    IPlatformCoverageService coverage) : ControllerBase
 {
+    /// <summary>Watchlist titles per saved platform, from stored availability snapshots.</summary>
+    [HttpGet("coverage")]
+    public async Task<ActionResult<PlatformCoverageResult>> GetCoverage(CancellationToken cancellationToken)
+    {
+        try { return Ok(await coverage.GetAsync(cancellationToken)); }
+        catch (AuthenticationException exception) { return Unauthorized(new ProblemDetails { Title = exception.Message }); }
+    }
+
     [HttpGet]
     public async Task<ActionResult<WatchPlatformPreferencesResult>> Get(CancellationToken cancellationToken)
     {
