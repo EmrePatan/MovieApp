@@ -13,7 +13,22 @@ public sealed record SocialFeedItemResult(
     SocialCommentResult? HighlightComment = null,
     string? HighlightCommentParentContent = null,
     string? HighlightCommentParentDisplayName = null,
-    int? HighlightCommentAuthorRatingScore = null);
+    int? HighlightCommentAuthorRatingScore = null,
+    SocialWatchTogetherResult? WatchTogether = null);
+
+/// <summary>
+/// A shared room result. <paramref name="Members"/> holds only those the viewer may see by name, never
+/// the sharer; everyone else is just part of <paramref name="ParticipantCount"/>.
+/// </summary>
+public sealed record SocialWatchTogetherResult(
+    int ParticipantCount,
+    IReadOnlyList<SocialWatchTogetherMember> Members,
+    IReadOnlyList<SocialWatchTogetherFilm> Films,
+    bool IsViewerNamed);
+
+public sealed record SocialWatchTogetherMember(Guid UserId, string UserName, string DisplayName, string? AvatarUrl);
+
+public sealed record SocialWatchTogetherFilm(Guid MovieId, string Title, string? PosterPath);
 
 public sealed record SocialFeedPageResult(IReadOnlyList<SocialFeedItemResult> Items, string? NextCursor);
 
@@ -26,6 +41,12 @@ public interface ISocialFeedService
         string? contentLocale = null,
         CancellationToken cancellationToken = default);
     Task<SocialFeedPageResult> GetUserActivitiesAsync(
+        Guid userId,
+        string? cursor,
+        int pageSize,
+        string? contentLocale = null,
+        CancellationToken cancellationToken = default);
+    Task<SocialFeedPageResult> GetUserWatchTogetherPostsAsync(
         Guid userId,
         string? cursor,
         int pageSize,

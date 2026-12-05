@@ -27,6 +27,8 @@ public sealed class Watchlist
 
     public ICollection<WatchlistItem> Items { get; set; } = [];
 
+    public ICollection<WatchlistMember> Members { get; set; } = [];
+
     /// <summary>
     /// Trims the description and maps blank input to null. Throws when it exceeds <see cref="MaxDescriptionLength"/>.
     /// </summary>

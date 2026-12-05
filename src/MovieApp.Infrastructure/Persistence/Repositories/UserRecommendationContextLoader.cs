@@ -42,6 +42,16 @@ internal sealed class UserRecommendationContextLoader(
 
             if (prefetchedMeaningfulInteractionCount < minimumInteractionsForEnrichment)
             {
+                // The threshold only gates taste enrichment. Exclusions apply to every user.
+                var exclusionsStopwatch = Stopwatch.StartNew();
+                var exclusionRows = await UserRecommendationContextExclusionRowLoader.LoadAsync(
+                    dbContext,
+                    userId,
+                    metrics,
+                    cancellationToken);
+                var exclusionOnlyDismissalRows = await LoadDismissalRowsAsync(userId, cancellationToken);
+                exclusionsStopwatch.Stop();
+                dbWorkMs += exclusionsStopwatch.ElapsedMilliseconds;
                 totalStopwatch.Stop();
                 LogPreflightShortCircuit(
                     totalStopwatch.ElapsedMilliseconds,
@@ -50,11 +60,11 @@ internal sealed class UserRecommendationContextLoader(
                     prefetchedMeaningfulInteractionCount,
                     metrics.DbRoundTrips);
 
-                return new UserRecommendationContext(
+                return BuildContext(
                     [],
-                    new HashSet<Guid>(),
-                    new HashSet<Guid>(),
-                    prefetchedMeaningfulInteractionCount);
+                    prefetchedMeaningfulInteractionCount,
+                    exclusionRows,
+                    exclusionOnlyDismissalRows);
             }
         }
 
@@ -86,6 +96,14 @@ internal sealed class UserRecommendationContextLoader(
             interactions.CatalogFollowRows,
             mildRatingMinScore);
 
+        var exclusionSource = new UserRecommendationContextExclusionRowLoader.ExclusionRows(
+            interactions.RatingRows,
+            interactions.FavoriteRows,
+            interactions.WatchedMovieRows,
+            interactions.WatchlistRows,
+            interactions.WatchedEpisodeRows,
+            interactions.CatalogFollowRows);
+
         if (minimumInteractionsForEnrichment > 0 &&
             meaningfulInteractionCount < minimumInteractionsForEnrichment)
         {
@@ -107,34 +125,8 @@ internal sealed class UserRecommendationContextLoader(
                 meaningfulInteractionCount,
                 metrics.DbRoundTrips);
 
-            return new UserRecommendationContext(
-                [],
-                new HashSet<Guid>(),
-                new HashSet<Guid>(),
-                meaningfulInteractionCount);
+            return BuildContext([], meaningfulInteractionCount, exclusionSource, dismissalRows);
         }
-
-        var excludedMovieIds = BuildExcludedMovieIds(
-            interactions.RatingRows,
-            interactions.FavoriteRows,
-            interactions.WatchedMovieRows,
-            interactions.WatchlistRows,
-            interactions.CatalogFollowRows);
-        var excludedTvShowIds = BuildExcludedTvShowIds(
-            interactions.RatingRows,
-            interactions.FavoriteRows,
-            interactions.WatchlistRows,
-            interactions.CatalogFollowRows);
-
-        excludedMovieIds.UnionWith(dismissalRows
-            .Where(row => row.MovieId.HasValue)
-            .Select(row => row.MovieId!.Value));
-        excludedTvShowIds.UnionWith(dismissalRows
-            .Where(row => row.TvShowId.HasValue)
-            .Select(row => row.TvShowId!.Value));
-
-        // Started shows are surfaced by Continue Watching; recommending them again mirrors watched movies.
-        excludedTvShowIds.UnionWith(interactions.WatchedEpisodeRows.Select(row => row.TvShowId));
 
         var tvTitleLookupStopwatch = Stopwatch.StartNew();
         var tvShowTitleLookup = await LoadTvShowTitleLookupAsync(
@@ -229,11 +221,85 @@ internal sealed class UserRecommendationContextLoader(
             meaningfulInteractionCount,
             metrics.DbRoundTrips);
 
-        return new UserRecommendationContext(
+        return BuildContext(
             movieSignals.Concat(tvSignals).ToList(),
+            meaningfulInteractionCount,
+            exclusionSource,
+            dismissalRows);
+    }
+
+    private static UserRecommendationContext BuildContext(
+        IReadOnlyList<UserBehaviorSignal> signals,
+        int meaningfulInteractionCount,
+        UserRecommendationContextExclusionRowLoader.ExclusionRows rows,
+        IReadOnlyList<UserRecommendationContextModels.TimestampedContentRow> dismissalRows)
+    {
+        var excludedMovieIds = BuildExcludedMovieIds(
+            rows.RatingRows,
+            rows.FavoriteRows,
+            rows.WatchedMovieRows,
+            rows.WatchlistRows,
+            rows.CatalogFollowRows);
+        var excludedTvShowIds = BuildExcludedTvShowIds(
+            rows.RatingRows,
+            rows.FavoriteRows,
+            rows.WatchlistRows,
+            rows.CatalogFollowRows);
+
+        excludedMovieIds.UnionWith(dismissalRows
+            .Where(row => row.MovieId.HasValue)
+            .Select(row => row.MovieId!.Value));
+        excludedTvShowIds.UnionWith(dismissalRows
+            .Where(row => row.TvShowId.HasValue)
+            .Select(row => row.TvShowId!.Value));
+
+        // Started shows are surfaced by Continue Watching; recommending them again mirrors watched movies.
+        excludedTvShowIds.UnionWith(rows.WatchedEpisodeRows.Select(row => row.TvShowId));
+
+        var pendingMovieIds = rows.WatchlistRows
+            .Where(row => row.MovieId.HasValue)
+            .Select(row => row.MovieId!.Value)
+            .ToHashSet();
+        var pendingTvShowIds = rows.WatchlistRows
+            .Where(row => row.TvShowId.HasValue)
+            .Select(row => row.TvShowId!.Value)
+            .ToHashSet();
+
+        pendingMovieIds.ExceptWith(rows.WatchedMovieRows.Select(row => row.MovieId));
+        pendingTvShowIds.ExceptWith(rows.WatchedEpisodeRows.Select(row => row.TvShowId));
+
+        foreach (var row in rows.FavoriteRows.Concat(dismissalRows))
+        {
+            RemovePending(row.MovieId, row.TvShowId);
+        }
+
+        foreach (var rating in rows.RatingRows)
+        {
+            RemovePending(rating.MovieId, rating.TvShowId);
+        }
+
+        return new UserRecommendationContext(
+            signals,
             excludedMovieIds,
             excludedTvShowIds,
-            meaningfulInteractionCount);
+            meaningfulInteractionCount)
+        {
+            PendingWatchlistMovieIds = pendingMovieIds,
+            PendingWatchlistTvShowIds = pendingTvShowIds
+        };
+
+        void RemovePending(Guid? movieId, Guid? tvShowId)
+        {
+            if (movieId.HasValue)
+            {
+                pendingMovieIds.Remove(movieId.Value);
+            }
+
+            if (tvShowId.HasValue)
+            {
+                pendingTvShowIds.Remove(tvShowId.Value);
+            }
+        }
     }
 
     private void LogPreflightShortCircuit(

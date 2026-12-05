@@ -7,6 +7,7 @@ using MovieApp.Application.Caching;
 using MovieApp.Application.Configuration;
 using MovieApp.Application.Exceptions;
 using MovieApp.Application.Models.Insights;
+using MovieApp.Application.Services.DailyGuess;
 using MovieApp.Application.Services.Insights;
 
 namespace MovieApp.UnitTests.Insights;
@@ -158,7 +159,17 @@ public sealed class InsightsV3ServiceTests
             Options.Create(new InsightsOptions { AnalyticsCacheTtlMinutes = 5 }),
             Options.Create(new InsightsV3Options()),
             new InsightsV3LoadCoordinator(),
+            new NoDailyGuess(),
             NullLogger<InsightsV3Service>.Instance);
+
+    private sealed class NoDailyGuess : IDailyGuessAccountService
+    {
+        public Task<int> LinkAsync(string? playerKey, CancellationToken cancellationToken = default) =>
+            Task.FromResult(0);
+
+        public Task<DailyGuessPlayerStats> GetStatsAsync(Guid userId, CancellationToken cancellationToken = default) =>
+            Task.FromResult(DailyGuessPlayerStats.Empty);
+    }
 
     private static InsightsV3Result CreateV3Result()
     {

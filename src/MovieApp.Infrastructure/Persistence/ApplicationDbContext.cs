@@ -90,6 +90,8 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
 
     public DbSet<UserWatchlistShare> UserWatchlistShares => Set<UserWatchlistShare>();
 
+    public DbSet<WatchlistMember> WatchlistMembers => Set<WatchlistMember>();
+
     public DbSet<Rating> Ratings => Set<Rating>();
 
     public DbSet<Review> Reviews => Set<Review>();
@@ -128,6 +130,20 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
 
     public DbSet<WatchAvailabilitySnapshot> WatchAvailabilitySnapshots => Set<WatchAvailabilitySnapshot>();
 
+    public DbSet<WatchRoom> WatchRooms => Set<WatchRoom>();
+
+    public DbSet<WatchRoomParticipant> WatchRoomParticipants => Set<WatchRoomParticipant>();
+
+    public DbSet<WatchRoomCandidate> WatchRoomCandidates => Set<WatchRoomCandidate>();
+
+    public DbSet<WatchRoomVote> WatchRoomVotes => Set<WatchRoomVote>();
+
+    public DbSet<WatchTogetherPost> WatchTogetherPosts => Set<WatchTogetherPost>();
+
+    public DbSet<WatchTogetherPostFilm> WatchTogetherPostFilms => Set<WatchTogetherPostFilm>();
+
+    public DbSet<WatchTogetherPostMember> WatchTogetherPostMembers => Set<WatchTogetherPostMember>();
+
     public DbSet<LibraryImportJob> LibraryImportJobs => Set<LibraryImportJob>();
 
     public DbSet<LibraryImportRow> LibraryImportRows => Set<LibraryImportRow>();
@@ -149,6 +165,10 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
     public DbSet<ContentLocalizedPoster> ContentLocalizedPosters => Set<ContentLocalizedPoster>();
 
     public DbSet<CatalogGenreRepairAttempt> CatalogGenreRepairAttempts => Set<CatalogGenreRepairAttempt>();
+
+    public DbSet<DailyPuzzle> DailyPuzzles => Set<DailyPuzzle>();
+
+    public DbSet<DailyPuzzleAttempt> DailyPuzzleAttempts => Set<DailyPuzzleAttempt>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

@@ -2,7 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using MovieApp.Application.Abstractions.Caching;
 using MovieApp.Application.Abstractions.Identity;
 using MovieApp.Application.Abstractions.Persistence;
-using MovieApp.Application.Caching;
+using MovieApp.Application.Abstractions.Watchlists;
 using MovieApp.Application.Exceptions;
 using MovieApp.Application.Identity;
 using MovieApp.Application.Models.Watchlists;
@@ -16,7 +16,8 @@ public sealed class AddTvShowToWatchlistService(
     IWatchlistItemRepository watchlistItemRepository,
     ITvShowRepository tvShowRepository,
     IUserAnalyticsCacheInvalidator analyticsCacheInvalidator,
-    IServiceScopeFactory? analyticsScopeFactory = null) : IAddTvShowToWatchlistService
+    IServiceScopeFactory? analyticsScopeFactory = null,
+    IWatchlistCollaborationSupport? collaborationSupport = null) : IAddTvShowToWatchlistService
 {
     public async Task<WatchlistItemMutationResult> AddAsync(
         Guid watchlistId,
@@ -25,10 +26,11 @@ public sealed class AddTvShowToWatchlistService(
     {
         var userId = CurrentUserGuard.RequireUserId(currentUser);
 
-        if (await watchlistRepository.GetByIdForUserAsync(userId, watchlistId, cancellationToken) is null)
-        {
-            throw new NotFoundException("The requested watchlist was not found.");
-        }
+        var access = await WatchlistAccessGuard.RequireAccessAsync(
+            watchlistRepository,
+            userId,
+            watchlistId,
+            cancellationToken);
 
         if (await watchlistItemRepository.ExistsForTvShowAsync(watchlistId, tvShowId, cancellationToken))
         {
@@ -41,14 +43,18 @@ public sealed class AddTvShowToWatchlistService(
         }
 
         var item = WatchlistItem.CreateForTvShow(watchlistId, tvShowId, DateTime.UtcNow);
+        item.AddedByUserId = userId;
         var added = await watchlistItemRepository.TryAddAsync(item, cancellationToken);
         if (added)
         {
             await watchlistRepository.TouchAsync(watchlistId, DateTime.UtcNow, cancellationToken);
-            await BackgroundAnalyticsInvalidation.RunAsync(
+            await WatchlistItemSideEffects.AfterChangeAsync(
+                access,
+                userId,
+                itemAdded: true,
                 analyticsCacheInvalidator,
                 analyticsScopeFactory,
-                userId,
+                collaborationSupport,
                 cancellationToken);
             return WatchlistItemMutationResult.Created;
         }

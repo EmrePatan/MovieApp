@@ -82,7 +82,7 @@ public sealed class UserRecommendationContextLoaderEarlyExitTests
 
         Assert.Equal(2, recommendationContext.MeaningfulInteractionCount);
         Assert.Empty(recommendationContext.Signals);
-        Assert.Empty(recommendationContext.ExcludedMovieIds);
+        Assert.Equal(movieIds.ToHashSet(), recommendationContext.ExcludedMovieIds.ToHashSet());
         Assert.Empty(recommendationContext.ExcludedTvShowIds);
     }
 

@@ -28,6 +28,12 @@ public sealed class CatalogShareOptions
     public string CustomUrlScheme { get; set; } = "movieapp";
 
     /// <summary>
+    /// Lets installed apps open watch room links. Turn on only after an app version with the room
+    /// screen is in the stores: older versions would open the link and show nothing.
+    /// </summary>
+    public bool WatchRoomAppLinksEnabled { get; set; }
+
+    /// <summary>
     /// TMDB image CDN base (no trailing path segment); poster paths are appended.
     /// </summary>
     public string ImageCdnBaseUrl { get; set; } = "https://image.tmdb.org/t/p/w500";

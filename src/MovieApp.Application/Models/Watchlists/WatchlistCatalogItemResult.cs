@@ -8,4 +8,5 @@ public sealed record WatchlistCatalogItemResult(
     DateOnly? ReleaseDate,
     DateOnly? FirstAirDate,
     decimal VoteAverage,
-    DateTime CreatedAt);
+    DateTime CreatedAt,
+    WatchlistItemAdderResult? AddedBy = null);

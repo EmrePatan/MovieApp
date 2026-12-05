@@ -21,7 +21,11 @@ public static class DependencyInjection
         services.AddScoped<ICurrentUser, HttpContextCurrentUser>();
         services.AddApiExceptionHandling();
         services.AddScoped<WatchHistoryMutationPipelineFilter>();
-        services.AddControllers(options => options.Filters.Add<WatchHistoryMutationPipelineFilter>());
+        services.AddControllers(options =>
+        {
+            options.Filters.Add<WatchHistoryMutationPipelineFilter>();
+            options.Filters.Add<MapExpectedApiExceptionsFilter>();
+        });
         services.AddEndpointsApiExplorer();
         services.AddSwaggerWithBearerAuth();
         services.AddJwtAuthentication(configuration);
@@ -53,6 +57,9 @@ public static class DependencyInjection
             .ValidateOnStart();
 
         services.AddSingleton<IValidateOptions<MobileAppConfigOptions>, MobileAppConfigOptionsValidator>();
+
+        services.Configure<DailyGuessOptions>(configuration.GetSection(DailyGuessOptions.SectionName));
+        services.Configure<DailyGuessRateLimitOptions>(configuration.GetSection(DailyGuessRateLimitOptions.SectionName));
 
         return services;
     }

@@ -2,8 +2,6 @@ using Microsoft.Extensions.DependencyInjection;
 using MovieApp.Application.Abstractions.Caching;
 using MovieApp.Application.Abstractions.Identity;
 using MovieApp.Application.Abstractions.Persistence;
-using MovieApp.Application.Caching;
-using MovieApp.Application.Exceptions;
 using MovieApp.Application.Identity;
 
 namespace MovieApp.Application.Services.Watchlists;
@@ -22,17 +20,21 @@ public sealed class RemoveTvShowFromWatchlistService(
     {
         var userId = CurrentUserGuard.RequireUserId(currentUser);
 
-        if (await watchlistRepository.GetByIdForUserAsync(userId, watchlistId, cancellationToken) is null)
-        {
-            throw new NotFoundException("The requested watchlist was not found.");
-        }
+        var access = await WatchlistAccessGuard.RequireAccessAsync(
+            watchlistRepository,
+            userId,
+            watchlistId,
+            cancellationToken);
 
         await watchlistItemRepository.RemoveForTvShowAsync(watchlistId, tvShowId, cancellationToken);
         await watchlistRepository.TouchAsync(watchlistId, DateTime.UtcNow, cancellationToken);
-        await BackgroundAnalyticsInvalidation.RunAsync(
+        await WatchlistItemSideEffects.AfterChangeAsync(
+            access,
+            userId,
+            itemAdded: false,
             analyticsCacheInvalidator,
             analyticsScopeFactory,
-            userId,
+            collaborationSupport: null,
             cancellationToken);
     }
 }

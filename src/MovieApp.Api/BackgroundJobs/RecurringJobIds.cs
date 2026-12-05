@@ -20,6 +20,7 @@ public static class RecurringJobIds
     public const string CatalogGenreBackfill = "movieapp:catalog-genre-backfill";
     public const string TvUpcomingEpisodeSync = "movieapp:tv-upcoming-episode-sync";
     public const string NotificationInboxCleanup = "movieapp:notification-inbox-cleanup";
+    public const string WatchRoomCleanup = "movieapp:watch-room-cleanup";
 
     public const string HotThisWeekTrendingRefresh = "movieapp:hot-this-week-trending-refresh";
 
@@ -48,6 +49,7 @@ public static class RecurringJobIds
         CatalogGenreBackfill,
         TvUpcomingEpisodeSync,
         NotificationInboxCleanup,
+        WatchRoomCleanup,
         HotThisWeekTrendingRefresh,
         KeywordCatalogStatisticsRefresh,
         CatalogMetadataFreshnessSafetyNet,

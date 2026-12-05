@@ -6,4 +6,5 @@ public sealed record WatchlistMovieItemResponse(
     string? PosterPath,
     DateOnly? ReleaseDate,
     decimal VoteAverage,
-    DateTime CreatedAt);
+    DateTime CreatedAt,
+    WatchlistItemAdderResponse? AddedBy = null);

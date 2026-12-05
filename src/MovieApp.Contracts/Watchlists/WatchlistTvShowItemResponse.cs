@@ -6,4 +6,5 @@ public sealed record WatchlistTvShowItemResponse(
     string? PosterPath,
     DateOnly? FirstAirDate,
     decimal VoteAverage,
-    DateTime CreatedAt);
+    DateTime CreatedAt,
+    WatchlistItemAdderResponse? AddedBy = null);

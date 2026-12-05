@@ -9,12 +9,13 @@ public sealed class SocialNotification
     public Guid? ActivityId { get; set; }
     public Guid? CommentId { get; set; }
     public Guid? FollowId { get; set; }
+    public Guid? WatchlistId { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime? ReadAt { get; set; }
 
     public static SocialNotification Create(
         Guid recipientId, Guid actorId, string notificationType,
-        Guid? activityId, Guid? commentId, Guid? followId, DateTime utcNow)
+        Guid? activityId, Guid? commentId, Guid? followId, DateTime utcNow, Guid? watchlistId = null)
     {
         if (recipientId == Guid.Empty || actorId == Guid.Empty)
             throw new ArgumentException("Notification user identifiers are required.");
@@ -25,7 +26,7 @@ public sealed class SocialNotification
         {
             Id = Guid.NewGuid(), RecipientId = recipientId, ActorId = actorId,
             NotificationType = notificationType, ActivityId = activityId, CommentId = commentId,
-            FollowId = followId, CreatedAt = utcNow
+            FollowId = followId, WatchlistId = watchlistId, CreatedAt = utcNow
         };
     }
 

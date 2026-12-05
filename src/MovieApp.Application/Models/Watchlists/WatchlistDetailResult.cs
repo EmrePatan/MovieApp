@@ -7,4 +7,7 @@ public sealed record WatchlistDetailResult(
     DateTime UpdatedAt,
     IReadOnlyList<WatchlistItemMovieResult> Movies,
     IReadOnlyList<WatchlistItemTvShowResult> TvShows,
-    string? Description = null);
+    string? Description = null,
+    string Role = WatchlistRoles.Owner,
+    int MemberCount = 0,
+    WatchlistPersonResult? Owner = null);

@@ -59,6 +59,84 @@ public sealed class UserRecommendationContextPreflightIntegrationTests
     }
 
     [Fact]
+    public async Task PreflightKeepsExclusionsForUsersBelowThreshold()
+    {
+        await using var context = CatalogPersistenceFixture.CreateContext();
+        var userId = Guid.NewGuid();
+        var utcNow = DateTime.UtcNow;
+        var (tvShowId, episodeIds) = await SeedTvShowEpisodeIdsAsync(context, episodeCount: 1);
+        await SeedUserAsync(context, userId);
+        var watched = CreateMovie(tmdbId: NextTmdbId(), title: "Watched And Saved");
+        var saved = CreateMovie(tmdbId: NextTmdbId(), title: "Saved");
+        var lowRated = CreateMovie(tmdbId: NextTmdbId(), title: "Low Rated");
+        var dismissed = CreateMovie(tmdbId: NextTmdbId(), title: "Dismissed");
+        var followed = CreateMovie(tmdbId: NextTmdbId(), title: "Followed");
+        context.Movies.AddRange(watched, saved, lowRated, dismissed, followed);
+
+        var watchlist = new Watchlist
+        {
+            Id = Guid.NewGuid(),
+            UserId = userId,
+            Name = "Later",
+            CreatedAt = utcNow,
+            UpdatedAt = utcNow
+        };
+        context.Watchlists.Add(watchlist);
+        foreach (var movie in new[] { watched, saved })
+        {
+            context.WatchlistItems.Add(new WatchlistItem
+            {
+                Id = Guid.NewGuid(),
+                WatchlistId = watchlist.Id,
+                MovieId = movie.Id,
+                CreatedAt = utcNow
+            });
+        }
+
+        context.WatchedMovies.Add(new WatchedMovie
+        {
+            Id = Guid.NewGuid(),
+            UserId = userId,
+            MovieId = watched.Id,
+            WatchedAt = utcNow,
+            CreatedAt = utcNow,
+            UpdatedAt = utcNow
+        });
+        context.Ratings.Add(new Rating
+        {
+            Id = Guid.NewGuid(),
+            UserId = userId,
+            MovieId = lowRated.Id,
+            Score = 2,
+            CreatedAt = utcNow,
+            UpdatedAt = utcNow
+        });
+        context.RecommendationDismissals.Add(
+            RecommendationDismissal.CreateForMovie(userId, dismissed.Id, utcNow));
+        context.CatalogFollows.Add(CatalogFollow.CreateMovieFollow(userId, followed.Id, utcNow));
+        await context.SaveChangesAsync();
+        await SeedWatchedEpisodeAsync(context, userId, episodeIds[0], utcNow);
+
+        // Watched movie, saved movie, and started show are three meaningful interactions.
+        var repository = new RecommendationRepository(context);
+        var belowThreshold = await repository.GetUserRecommendationContextAsync(
+            userId,
+            minimumInteractionsForEnrichment: PersonalizationThreshold + 1);
+        var fullLoad = await repository.GetUserRecommendationContextAsync(userId);
+
+        Assert.Equal(PersonalizationThreshold, belowThreshold.MeaningfulInteractionCount);
+        Assert.Empty(belowThreshold.Signals);
+        Assert.Equal(
+            new[] { watched.Id, saved.Id, lowRated.Id, dismissed.Id, followed.Id }.Order(),
+            belowThreshold.ExcludedMovieIds.Order());
+        Assert.Equal([tvShowId], belowThreshold.ExcludedTvShowIds);
+        Assert.Equal([saved.Id], belowThreshold.PendingWatchlistMovieIds);
+        Assert.Equal(fullLoad.ExcludedMovieIds.Order(), belowThreshold.ExcludedMovieIds.Order());
+        Assert.Equal(fullLoad.ExcludedTvShowIds.Order(), belowThreshold.ExcludedTvShowIds.Order());
+        Assert.Equal(fullLoad.PendingWatchlistMovieIds, belowThreshold.PendingWatchlistMovieIds);
+    }
+
+    [Fact]
     public async Task PreflightAllowsFullLoadForThreeDistinctMeaningfulInteractions()
     {
         await using var context = CatalogPersistenceFixture.CreateContext();
