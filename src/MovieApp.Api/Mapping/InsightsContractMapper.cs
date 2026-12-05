@@ -98,7 +98,20 @@ public static class InsightsContractMapper
                 result.YourRecords.HighestRatingStars),
             result.Achievements
                 .Select(milestone => ToInsightsMilestoneResponse(milestone, contentLocale))
-                .ToList());
+                .ToList(),
+            result.Streaks is null
+                ? null
+                : new InsightsV3StreaksResponse(
+                    result.Streaks.CurrentWatchStreakDays,
+                    result.Streaks.LongestWatchStreakDays,
+                    result.Streaks.CurrentDailyStreakDays,
+                    result.Streaks.LongestDailyStreakDays,
+                    result.Streaks.DailyPuzzlesSolved,
+                    result.Streaks.CurrentActivityStreakDays,
+                    result.Streaks.LongestActivityStreakDays,
+                    result.Streaks.CurrentActivityWeeks,
+                    result.Streaks.LongestActivityWeeks,
+                    result.Streaks.ActiveDaysThisWeek));
 
     private static InsightsMilestoneResponse ToInsightsMilestoneResponse(
         InsightsMilestoneResult milestone,

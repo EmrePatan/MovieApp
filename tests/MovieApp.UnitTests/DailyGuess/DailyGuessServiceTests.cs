@@ -369,6 +369,17 @@ public sealed class DailyGuessServiceTests
             return Task.FromResult(attempt);
         }
 
+        public Task<int> LinkAttemptsToUserAsync(
+            string playerKeyHash,
+            Guid userId,
+            CancellationToken cancellationToken = default) =>
+            Task.FromResult(0);
+
+        public Task<IReadOnlyList<DateOnly>> GetWonDatesAsync(
+            Guid userId,
+            CancellationToken cancellationToken = default) =>
+            Task.FromResult<IReadOnlyList<DateOnly>>([]);
+
         public Task<IReadOnlyDictionary<Guid, DailyPuzzleMovieSummary>> GetMovieSummariesAsync(
             IReadOnlyCollection<Guid> movieIds,
             CancellationToken cancellationToken = default) =>

@@ -36,5 +36,16 @@ internal sealed class DailyPuzzleAttemptConfiguration : IEntityTypeConfiguration
 
         // One attempt per player per day: a second start can only find the first.
         builder.HasIndex(attempt => new { attempt.PuzzleDate, attempt.PlayerKeyHash }).IsUnique();
+
+        // A deleted account keeps its anonymous rows; they just stop counting toward anyone.
+        builder.HasOne<User>()
+            .WithMany()
+            .HasForeignKey(attempt => attempt.UserId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        // Stats read all of one user's rows; the partial index skips the anonymous majority.
+        builder.HasIndex(attempt => new { attempt.UserId, attempt.PuzzleDate })
+            .HasFilter("\"UserId\" IS NOT NULL");
+        builder.HasIndex(attempt => attempt.PlayerKeyHash);
     }
 }

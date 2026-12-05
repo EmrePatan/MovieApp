@@ -33,6 +33,20 @@ public interface IDailyPuzzleRepository
         DateTime nowUtc,
         CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Claims every unclaimed attempt stored under <paramref name="playerKeyHash"/> for the user. Rows already
+    /// claimed (by this or another account) are left alone. Returns how many rows changed.
+    /// </summary>
+    Task<int> LinkAttemptsToUserAsync(
+        string playerKeyHash,
+        Guid userId,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Distinct days the user solved the puzzle, ascending.</summary>
+    Task<IReadOnlyList<DateOnly>> GetWonDatesAsync(
+        Guid userId,
+        CancellationToken cancellationToken = default);
+
     Task<IReadOnlyDictionary<Guid, DailyPuzzleMovieSummary>> GetMovieSummariesAsync(
         IReadOnlyCollection<Guid> movieIds,
         CancellationToken cancellationToken = default);

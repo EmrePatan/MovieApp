@@ -136,6 +136,152 @@ public sealed class InsightsV3RecordsSqlIntegrationTests
         Assert.Equal(1, records.BestEpisodeWeek?.Count);
     }
 
+    [Theory]
+    [InlineData(new[] { 0, 1, 2 }, 3)]
+    [InlineData(new[] { 1, 2 }, 2)]
+    [InlineData(new[] { 2, 3 }, null)]
+    [InlineData(new[] { 0, 2, 3 }, 1)]
+    public async Task GetRecordsAsyncReportsTheCurrentStreakOnlyWhileItIsAlive(int[] daysAgo, int? expectedCurrent)
+    {
+        await using var context = CreateContext();
+        await context.Database.MigrateAsync();
+
+        var userId = Guid.NewGuid();
+        var utcNow = DateTime.UtcNow;
+        var today = utcNow.Date;
+        context.Users.Add(new User
+        {
+            Id = userId,
+            Email = $"current-streak-{userId:N}@example.com",
+            NormalizedEmail = $"current-streak-{userId:N}@example.com".ToUpperInvariant(),
+            UserName = $"current-streak-{userId:N}",
+            DisplayName = "Streak User",
+            PasswordHash = "hash",
+            SecurityStamp = Guid.NewGuid(),
+            CreatedAt = utcNow,
+            UpdatedAt = utcNow,
+        });
+
+        var tmdbIdBase = Random.Shared.Next(10_000_000, 90_000_000);
+        for (var index = 0; index < daysAgo.Length; index++)
+        {
+            var movie = new Movie
+            {
+                Id = Guid.NewGuid(),
+                TmdbId = tmdbIdBase + index,
+                Title = $"Streak Movie {index + 1}",
+                RuntimeMinutes = 100,
+                VoteAverage = 7,
+                VoteCount = 1,
+                CreatedAt = utcNow,
+                UpdatedAt = utcNow,
+            };
+            context.Movies.Add(movie);
+            context.WatchedMovies.Add(new WatchedMovie
+            {
+                Id = Guid.NewGuid(),
+                UserId = userId,
+                MovieId = movie.Id,
+                WatchedAt = DateTime.SpecifyKind(today.AddDays(-daysAgo[index]).AddHours(1), DateTimeKind.Utc),
+                CreatedAt = utcNow,
+                UpdatedAt = utcNow,
+            });
+        }
+
+        await context.SaveChangesAsync();
+
+        var records = await InsightsV3SqlQueries.GetRecordsAsync(context, userId, "UTC", CancellationToken.None);
+
+        Assert.Equal(expectedCurrent, records.CurrentStreakDays);
+    }
+
+    [Fact]
+    public async Task GetRecordsAsyncListsEveryDayTheUserWatchedRatedOrPlayedThePuzzle()
+    {
+        await using var context = CreateContext();
+        await context.Database.MigrateAsync();
+
+        var userId = Guid.NewGuid();
+        var otherUserId = Guid.NewGuid();
+        var utcNow = DateTime.UtcNow;
+        var today = utcNow.Date;
+        foreach (var id in new[] { userId, otherUserId })
+        {
+            context.Users.Add(new User
+            {
+                Id = id,
+                Email = $"activity-{id:N}@example.com",
+                NormalizedEmail = $"activity-{id:N}@example.com".ToUpperInvariant(),
+                UserName = $"activity-{id:N}",
+                DisplayName = "Activity User",
+                PasswordHash = "hash",
+                SecurityStamp = Guid.NewGuid(),
+                CreatedAt = utcNow,
+                UpdatedAt = utcNow,
+            });
+        }
+
+        var movie = new Movie
+        {
+            Id = Guid.NewGuid(),
+            TmdbId = Random.Shared.Next(10_000_000, 90_000_000),
+            Title = "Activity Movie",
+            RuntimeMinutes = 100,
+            VoteAverage = 7,
+            VoteCount = 1,
+            CreatedAt = utcNow,
+            UpdatedAt = utcNow,
+        };
+        context.Movies.Add(movie);
+        context.WatchedMovies.Add(new WatchedMovie
+        {
+            Id = Guid.NewGuid(),
+            UserId = userId,
+            MovieId = movie.Id,
+            WatchedAt = DateTime.SpecifyKind(today.AddDays(-4).AddHours(1), DateTimeKind.Utc),
+            CreatedAt = utcNow,
+            UpdatedAt = utcNow,
+        });
+        context.Ratings.Add(new Rating
+        {
+            Id = Guid.NewGuid(),
+            UserId = userId,
+            MovieId = movie.Id,
+            Score = 8,
+            CreatedAt = DateTime.SpecifyKind(today.AddDays(-2).AddHours(1), DateTimeKind.Utc),
+            UpdatedAt = utcNow,
+        });
+        context.DailyPuzzleAttempts.AddRange(
+            NewAttempt(userId, today.AddDays(-1), DailyPuzzleStatus.Lost, utcNow),
+            NewAttempt(userId, today.AddDays(-4), DailyPuzzleStatus.Won, utcNow),
+            NewAttempt(otherUserId, today.AddDays(-3), DailyPuzzleStatus.Won, utcNow),
+            NewAttempt(null, today.AddDays(-5), DailyPuzzleStatus.Won, utcNow));
+        await context.SaveChangesAsync();
+
+        var records = await InsightsV3SqlQueries.GetRecordsAsync(context, userId, "UTC", CancellationToken.None);
+
+        // Day -4 is both a watch and a puzzle win and appears once; other users' and anonymous rows stay out.
+        Assert.Equal(
+            [
+                DateOnly.FromDateTime(today.AddDays(-4)),
+                DateOnly.FromDateTime(today.AddDays(-2)),
+                DateOnly.FromDateTime(today.AddDays(-1)),
+            ],
+            records.ActivityDates);
+    }
+
+    private static DailyPuzzleAttempt NewAttempt(Guid? userId, DateTime date, DailyPuzzleStatus status, DateTime utcNow) =>
+        new()
+        {
+            Id = Guid.NewGuid(),
+            PuzzleDate = DateOnly.FromDateTime(date),
+            PlayerKeyHash = Guid.NewGuid().ToString("N"),
+            UserId = userId,
+            Status = status,
+            CreatedAtUtc = utcNow,
+            UpdatedAtUtc = utcNow,
+        };
+
     [Fact]
     public async Task GetMilestoneTimestampsAsyncUsesRowNumberSemantics()
     {

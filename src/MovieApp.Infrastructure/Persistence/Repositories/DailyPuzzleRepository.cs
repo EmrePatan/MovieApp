@@ -102,6 +102,30 @@ public sealed class DailyPuzzleRepository(IDbContextFactory<ApplicationDbContext
                 cancellationToken);
     }
 
+    public async Task<int> LinkAttemptsToUserAsync(
+        string playerKeyHash,
+        Guid userId,
+        CancellationToken cancellationToken = default)
+    {
+        await using var dbContext = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+        return await dbContext.DailyPuzzleAttempts
+            .Where(attempt => attempt.PlayerKeyHash == playerKeyHash && attempt.UserId == null)
+            .ExecuteUpdateAsync(setters => setters.SetProperty(attempt => attempt.UserId, userId), cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<DateOnly>> GetWonDatesAsync(
+        Guid userId,
+        CancellationToken cancellationToken = default)
+    {
+        await using var dbContext = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+        return await dbContext.DailyPuzzleAttempts.AsNoTracking()
+            .Where(attempt => attempt.UserId == userId && attempt.Status == DailyPuzzleStatus.Won)
+            .Select(attempt => attempt.PuzzleDate)
+            .Distinct()
+            .OrderBy(date => date)
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task<IReadOnlyDictionary<Guid, DailyPuzzleMovieSummary>> GetMovieSummariesAsync(
         IReadOnlyCollection<Guid> movieIds,
         CancellationToken cancellationToken = default)

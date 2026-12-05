@@ -333,14 +333,22 @@ namespace MovieApp.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("UpdatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<Guid?>("UserId")
+                        .HasColumnType("uuid");
+
                     b.Property<int>("Version")
                         .IsConcurrencyToken()
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("PlayerKeyHash");
+
                     b.HasIndex("PuzzleDate", "PlayerKeyHash")
                         .IsUnique();
+
+                    b.HasIndex("UserId", "PuzzleDate")
+                        .HasFilter("\"UserId\" IS NOT NULL");
 
                     b.ToTable("daily_puzzle_attempts", (string)null);
                 });
@@ -3254,6 +3262,14 @@ namespace MovieApp.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Movie");
+                });
+
+            modelBuilder.Entity("MovieApp.Domain.Entities.DailyPuzzleAttempt", b =>
+                {
+                    b.HasOne("MovieApp.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.SetNull);
                 });
 
             modelBuilder.Entity("MovieApp.Domain.Entities.DirectConversationParticipant", b =>

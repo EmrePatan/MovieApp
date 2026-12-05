@@ -73,6 +73,8 @@ internal static class InsightsV3SqlQueries
     {
         public int? LongestStreakDays { get; init; }
 
+        public int? CurrentStreakDays { get; init; }
+
         public int? BestMovieWeekYear { get; init; }
 
         public int? BestMovieWeekNumber { get; init; }
@@ -138,6 +140,13 @@ internal static class InsightsV3SqlQueries
                     FROM streak_groups
                     GROUP BY grp
                 ),
+                -- Alive only if the last watch day is today or yesterday in the user's time zone.
+                current_streak AS (
+                    SELECT COUNT(*)::int AS streak_length
+                    FROM streak_groups
+                    WHERE grp = (SELECT grp FROM streak_groups ORDER BY local_date DESC LIMIT 1)
+                      AND (SELECT MAX(local_date) FROM streak_groups) >= (timezone({timeZoneId}, now()))::date - 1
+                ),
                 movie_weeks AS (
                     SELECT
                         CAST(to_char(timezone({timeZoneId}, wm."WatchedAt"), 'IYYY') AS integer) AS iso_year,
@@ -172,6 +181,7 @@ internal static class InsightsV3SqlQueries
                 )
                 SELECT
                     (SELECT MAX(streak_length) FROM streak_lengths) AS "LongestStreakDays",
+                    (SELECT MAX(streak_length) FROM current_streak) AS "CurrentStreakDays",
                     (SELECT iso_year FROM best_movie_week) AS "BestMovieWeekYear",
                     (SELECT iso_week FROM best_movie_week) AS "BestMovieWeekNumber",
                     (SELECT watch_count FROM best_movie_week) AS "BestMovieWeekCount",
@@ -181,9 +191,11 @@ internal static class InsightsV3SqlQueries
                 """)
             .SingleRowOrDefaultAsync(cancellationToken);
 
+        var activityDates = await GetActivityDatesAsync(dbContext, userId, timeZoneId, cancellationToken);
+
         if (row is null)
         {
-            return new InsightsV3RecordsRawData(null, null, null);
+            return new InsightsV3RecordsRawData(null, null, null, null, activityDates);
         }
 
         var bestMovieWeek = row.BestMovieWeekCount is > 0
@@ -202,8 +214,44 @@ internal static class InsightsV3SqlQueries
         return new InsightsV3RecordsRawData(
             row.LongestStreakDays is > 0 ? row.LongestStreakDays : null,
             bestMovieWeek,
-            bestEpisodeWeek);
+            bestEpisodeWeek,
+            row.CurrentStreakDays is > 0 ? row.CurrentStreakDays : null,
+            activityDates);
     }
+
+    /// <summary>
+    /// Every local day the user watched, rated or played the daily puzzle. The puzzle date is already the
+    /// player's own calendar day, so it is not converted.
+    /// </summary>
+    internal static async Task<IReadOnlyList<DateOnly>> GetActivityDatesAsync(
+        ApplicationDbContext dbContext,
+        Guid userId,
+        string timeZoneId,
+        CancellationToken cancellationToken) =>
+        await dbContext.Database
+            .SqlQuery<DateOnly>($"""
+                SELECT activity_date AS "Value"
+                FROM (
+                    SELECT (timezone({timeZoneId}, wm."WatchedAt"))::date AS activity_date
+                    FROM watched_movies AS wm
+                    WHERE wm."UserId" = {userId} AND wm."WatchedAtPrecision" IN (0, 1)
+                    UNION ALL
+                    SELECT (timezone({timeZoneId}, we."WatchedAt"))::date
+                    FROM watched_episodes AS we
+                    WHERE we."UserId" = {userId} AND we."WatchedAtPrecision" IN (0, 1)
+                    UNION ALL
+                    SELECT (timezone({timeZoneId}, r."CreatedAt"))::date
+                    FROM ratings AS r
+                    WHERE r."UserId" = {userId}
+                    UNION ALL
+                    SELECT dpa."PuzzleDate"
+                    FROM daily_puzzle_attempts AS dpa
+                    WHERE dpa."UserId" = {userId}
+                ) AS all_activity
+                GROUP BY activity_date
+                ORDER BY activity_date
+                """)
+            .ToListAsync(cancellationToken);
 
     internal static async Task<MilestoneTimestampRow> GetMilestoneTimestampsAsync(
         ApplicationDbContext dbContext,

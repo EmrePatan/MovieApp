@@ -90,7 +90,25 @@ public sealed record InsightsV3WeeklyPeakResult(
 public sealed record InsightsV3RecordsRawData(
     int? LongestStreakDays,
     InsightsV3WeeklyPeakResult? BestMovieWeek,
-    InsightsV3WeeklyPeakResult? BestEpisodeWeek);
+    InsightsV3WeeklyPeakResult? BestEpisodeWeek,
+    int? CurrentStreakDays = null,
+    IReadOnlyList<DateOnly>? ActivityDates = null);
+
+/// <summary>
+/// Watching, daily-puzzle and activity streaks. Current counts only a run that is still alive today or yesterday
+/// (this or last week for weeks). Activity is any day the user watched, rated or played the puzzle.
+/// </summary>
+public sealed record InsightsV3StreaksResult(
+    int CurrentWatchStreakDays,
+    int LongestWatchStreakDays,
+    int CurrentDailyStreakDays,
+    int LongestDailyStreakDays,
+    int DailyPuzzlesSolved,
+    int CurrentActivityStreakDays = 0,
+    int LongestActivityStreakDays = 0,
+    int CurrentActivityWeeks = 0,
+    int LongestActivityWeeks = 0,
+    int ActiveDaysThisWeek = 0);
 
 public sealed record InsightsV3RecordsSectionResult(
     int? LongestStreakDays,
@@ -113,7 +131,8 @@ public sealed record InsightsV3Result(
     InsightsV3RatingsSectionResult YourRatings,
     InsightsV3EraSectionResult YourEra,
     InsightsV3RecordsSectionResult YourRecords,
-    IReadOnlyList<InsightsMilestoneResult> Achievements);
+    IReadOnlyList<InsightsMilestoneResult> Achievements,
+    InsightsV3StreaksResult? Streaks = null);
 
 public sealed record InsightsV3GenreRatingRow(
     Guid GenreId,
