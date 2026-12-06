@@ -57,6 +57,15 @@ public sealed class User
 
     public DateTime? EmailVerifiedAtUtc { get; set; }
 
+    /// <summary>First time the app showed the new-account onboarding flow.</summary>
+    public DateTime? OnboardingStartedAtUtc { get; set; }
+
+    /// <summary>
+    /// When the onboarding flow was finished, skipped or left for import. Accounts that
+    /// existed before onboarding shipped were set at migration time so they never see it.
+    /// </summary>
+    public DateTime? OnboardingFinishedAtUtc { get; set; }
+
     public Guid SecurityStamp { get; set; }
 
     public ICollection<Favorite> Favorites { get; set; } = [];
