@@ -102,7 +102,7 @@ public sealed class CatalogContentPageSeoTests
         Assert.DoesNotContain("</script", jsonLd, StringComparison.OrdinalIgnoreCase);
         using var json = JsonDocument.Parse(jsonLd);
         Assert.Equal("</script><script>alert(1)</script>", json.RootElement.GetProperty("name").GetString());
-        Assert.Equal(1, Regex.Matches(html, "<script", RegexOptions.IgnoreCase).Count);
+        Assert.Equal(1, Regex.Count(html, "<script", RegexOptions.IgnoreCase));
     }
 
     [Fact]
