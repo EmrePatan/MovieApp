@@ -11,6 +11,8 @@ public sealed class UserNotificationPreference
 
     public bool ReleasePushEnabled { get; set; } = true;
 
+    public bool WeeklyDigestPushEnabled { get; set; } = true;
+
     public DateTime UpdatedAtUtc { get; set; }
 
     public User User { get; set; } = null!;

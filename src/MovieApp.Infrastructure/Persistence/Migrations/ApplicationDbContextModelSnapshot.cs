@@ -1287,6 +1287,10 @@ namespace MovieApp.Infrastructure.Persistence.Migrations
                         .HasMaxLength(16)
                         .HasColumnType("character varying(16)");
 
+                    b.Property<string>("TimeZone")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
                     b.Property<DateTime>("UpdatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
@@ -2611,6 +2615,11 @@ namespace MovieApp.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("UpdatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<bool>("WeeklyDigestPushEnabled")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
+
                     b.HasKey("UserId");
 
                     b.ToTable("user_notification_preferences", (string)null);
@@ -2733,6 +2742,11 @@ namespace MovieApp.Infrastructure.Persistence.Migrations
                     b.HasIndex("UserId", "CreatedAtUtc", "Id")
                         .IsDescending(false, true, true);
 
+                    b.HasIndex("UserId", "NotificationType", "AggregationWindowKey")
+                        .IsUnique()
+                        .HasDatabaseName("IX_user_release_notifications_digest_window")
+                        .HasFilter("\"TvShowId\" IS NULL AND \"MovieId\" IS NULL");
+
                     b.HasIndex("UserId", "MovieId", "NotificationType", "AggregationWindowKey")
                         .IsUnique()
                         .HasFilter("\"MovieId\" IS NOT NULL");
@@ -2743,7 +2757,7 @@ namespace MovieApp.Infrastructure.Persistence.Migrations
 
                     b.ToTable("user_release_notifications", null, t =>
                         {
-                            t.HasCheckConstraint("CK_user_release_notifications_content_ref", "(\"TvShowId\" IS NOT NULL AND \"MovieId\" IS NULL) OR (\"TvShowId\" IS NULL AND \"MovieId\" IS NOT NULL)");
+                            t.HasCheckConstraint("CK_user_release_notifications_content_ref", "(\"TvShowId\" IS NOT NULL AND \"MovieId\" IS NULL) OR (\"TvShowId\" IS NULL AND \"MovieId\" IS NOT NULL) OR (\"TvShowId\" IS NULL AND \"MovieId\" IS NULL AND \"NotificationType\" = 'WeeklyDigest')");
                         });
                 });
 

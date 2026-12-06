@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using MovieApp.Application.Abstractions.Persistence;
+using MovieApp.Application.Services.WeeklyDigest;
 using MovieApp.Domain.Entities;
 using MovieApp.Domain.Enums;
 
@@ -21,7 +22,13 @@ public sealed class PushNotificationDeliveryRepository(ApplicationDbContext dbCo
         var notifications = await dbContext.UserReleaseNotifications
             .AsNoTracking()
             .Where(notification => userReleaseNotificationIds.Contains(notification.Id))
-            .Select(notification => new { notification.Id, notification.UserId })
+            .Select(notification => new
+            {
+                notification.Id,
+                notification.UserId,
+                notification.NotificationType,
+                notification.CreatedAtUtc
+            })
             .ToListAsync(cancellationToken);
 
         if (notifications.Count == 0)
@@ -30,17 +37,19 @@ public sealed class PushNotificationDeliveryRepository(ApplicationDbContext dbCo
         }
 
         var userIds = notifications.Select(notification => notification.UserId).Distinct().ToList();
+        var preferences = await dbContext.UserNotificationPreferences
+            .AsNoTracking()
+            .Where(preference => userIds.Contains(preference.UserId))
+            .ToDictionaryAsync(preference => preference.UserId, cancellationToken);
         var activeDevices = await dbContext.PushDevices
             .AsNoTracking()
-            .Where(device => userIds.Contains(device.UserId) && device.IsActive
-                && !dbContext.UserNotificationPreferences.Any(preference =>
-                    preference.UserId == device.UserId && !preference.ReleasePushEnabled))
-            .Select(device => new { device.Id, device.UserId })
+            .Where(device => userIds.Contains(device.UserId) && device.IsActive)
+            .Select(device => new { device.Id, device.UserId, device.TimeZone })
             .ToListAsync(cancellationToken);
 
         var devicesByUser = activeDevices
             .GroupBy(device => device.UserId)
-            .ToDictionary(group => group.Key, group => group.Select(device => device.Id).ToList());
+            .ToDictionary(group => group.Key, group => group.ToList());
 
         var notificationIds = notifications.Select(notification => notification.Id).ToList();
         var existingPairs = await dbContext.PushNotificationDeliveries
@@ -59,21 +68,39 @@ public sealed class PushNotificationDeliveryRepository(ApplicationDbContext dbCo
 
         foreach (var notification in notifications)
         {
-            if (!devicesByUser.TryGetValue(notification.UserId, out var deviceIds))
+            if (!devicesByUser.TryGetValue(notification.UserId, out var devices))
             {
                 continue;
             }
 
-            foreach (var deviceId in deviceIds)
+            preferences.TryGetValue(notification.UserId, out var preference);
+            var isDigest = notification.NotificationType == UserReleaseNotificationType.WeeklyDigest;
+
+            // The digest has its own switch. Every other alert still follows the release switch.
+            if (isDigest
+                ? preference is { WeeklyDigestPushEnabled: false }
+                    || utcNow - notification.CreatedAtUtc > WeeklyDigestSchedule.MaxAge
+                : preference is { ReleasePushEnabled: false })
             {
-                if (!existingPairSet.Add((notification.Id, deviceId)))
+                continue;
+            }
+
+            foreach (var device in devices)
+            {
+                // No zone means an app that cannot tell us when the user is asleep.
+                if (isDigest && device.TimeZone is null)
+                {
+                    continue;
+                }
+
+                if (!existingPairSet.Add((notification.Id, device.Id)))
                 {
                     continue;
                 }
 
                 pendingIds.Add(Guid.NewGuid());
                 pendingNotificationIds.Add(notification.Id);
-                pendingDeviceIds.Add(deviceId);
+                pendingDeviceIds.Add(device.Id);
             }
         }
 
@@ -244,6 +271,11 @@ public sealed class PushNotificationDeliveryRepository(ApplicationDbContext dbCo
             return [];
         }
 
+        // A digest that waited past its lifetime is never prepared, so a device that registers later
+        // does not receive last week's recap.
+        var digestType = UserReleaseNotificationType.WeeklyDigest.ToString();
+        var digestCutoffUtc = DateTime.UtcNow - WeeklyDigestSchedule.MaxAge;
+
         return await dbContext.Database
             .SqlQuery<Guid>($"""
                 SELECT pending."Id" AS "Value"
@@ -253,7 +285,8 @@ public sealed class PushNotificationDeliveryRepository(ApplicationDbContext dbCo
                     INNER JOIN push_devices AS d
                       ON d."UserId" = n."UserId"
                      AND d."IsActive" = TRUE
-                    WHERE NOT EXISTS (
+                    WHERE (n."NotificationType" <> {digestType} OR n."CreatedAtUtc" > {digestCutoffUtc})
+                      AND NOT EXISTS (
                         SELECT 1
                         FROM push_notification_deliveries AS p
                         WHERE p."UserReleaseNotificationId" = n."Id"

@@ -108,6 +108,20 @@ public sealed class HangfireRecurringBackgroundJobRegistrar(
             SkipRecurringJob(RecurringJobIds.WatchlistAvailability, "WatchlistAvailabilityEnabled=false");
         }
 
+        if (backgroundJobs.WeeklyDigestEnabled)
+        {
+            // Hourly, so every time zone meets its Sunday evening. The service decides who is due.
+            recurringJobManager.AddOrUpdate<WeeklyDigestJob>(
+                RecurringJobIds.WeeklyDigest,
+                job => job.ExecuteAsync(),
+                "5 * * * *",
+                UtcOptions);
+        }
+        else
+        {
+            SkipRecurringJob(RecurringJobIds.WeeklyDigest, "WeeklyDigestEnabled=false");
+        }
+
         recurringJobManager.AddOrUpdate<LibraryImportMaintenanceJob>(
             RecurringJobIds.LibraryImportMaintenance,
             job => job.ExecuteAsync(),

@@ -16,6 +16,9 @@ public sealed class PushDevice
 
     public string? ContentLocale { get; set; }
 
+    /// <summary>IANA time zone the app last reported. Null for app versions that do not send it.</summary>
+    public string? TimeZone { get; set; }
+
     public bool IsActive { get; set; } = true;
 
     public DateTime CreatedAtUtc { get; set; }

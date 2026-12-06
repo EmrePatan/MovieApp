@@ -43,6 +43,12 @@ public sealed class BackgroundJobsOptions
     /// <summary>Titles checked per hourly run; each one is a single provider request.</summary>
     public int WatchlistAvailabilityBatchSize { get; set; } = 150;
 
+    /// <summary>Off by default: the Sunday recap is switched on per environment.</summary>
+    public bool WeeklyDigestEnabled { get; set; }
+
+    /// <summary>Users whose digest is built together in one pass.</summary>
+    public int WeeklyDigestBatchSize { get; set; } = 200;
+
     public bool PushDeliveryEnabled { get; set; } = true;
 
     public bool NotificationInboxCleanupEnabled { get; set; } = true;

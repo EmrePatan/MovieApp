@@ -5,7 +5,10 @@ using MovieApp.Application.Exceptions;
 
 namespace MovieApp.Api.Controllers;
 
-public sealed record UpdateNotificationPreferencesRequest(bool MessagePushEnabled, bool ReleasePushEnabled);
+public sealed record UpdateNotificationPreferencesRequest(
+    bool MessagePushEnabled,
+    bool ReleasePushEnabled,
+    bool? WeeklyDigestPushEnabled = null);
 
 [Authorize]
 [ApiController]
@@ -26,7 +29,10 @@ public sealed class NotificationPreferencesController(INotificationPreferencesSe
         try
         {
             return Ok(await preferences.UpdateAsync(
-                request.MessagePushEnabled, request.ReleasePushEnabled, cancellationToken));
+                request.MessagePushEnabled,
+                request.ReleasePushEnabled,
+                request.WeeklyDigestPushEnabled,
+                cancellationToken));
         }
         catch (AuthenticationException exception) { return Unauthorized(new ProblemDetails { Title = exception.Message }); }
     }

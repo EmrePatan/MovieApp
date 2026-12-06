@@ -3,6 +3,7 @@ using MovieApp.Application.Abstractions.Persistence;
 using MovieApp.Application.Abstractions.PushNotifications;
 using MovieApp.Application.Configuration;
 using MovieApp.Application.Models.PushNotifications;
+using MovieApp.Application.Services.WeeklyDigest;
 using MovieApp.Domain.Entities;
 using MovieApp.Domain.Enums;
 
@@ -15,6 +16,9 @@ public sealed class PushNotificationDispatchService(
 {
     private const string DeviceOwnershipMismatchCode = "DeviceOwnershipMismatch";
     private const string DeviceInactiveCode = "DeviceInactive";
+    private const string DigestExpiredCode = "DigestExpired";
+    private const string DigestQuietHoursCode = "DigestQuietHours";
+    private const string DigestInvalidCode = "DigestInvalid";
 
     public async Task<PushNotificationDispatchResult> DispatchDueAsync(
         CancellationToken cancellationToken = default)
@@ -65,6 +69,15 @@ public sealed class PushNotificationDispatchService(
                     DeviceOwnershipMismatchCode,
                     "Push device ownership no longer matches notification user.",
                     utcNow);
+                permanentFailures++;
+                skipped++;
+                continue;
+            }
+
+            if (delivery.UserReleaseNotification.NotificationType == UserReleaseNotificationType.WeeklyDigest
+                && TryGetDigestSkipReason(delivery, utcNow) is { } digestSkip)
+            {
+                MarkPermanentFailure(delivery, digestSkip.Code, digestSkip.Message, utcNow);
                 permanentFailures++;
                 skipped++;
                 continue;
@@ -133,6 +146,33 @@ public sealed class PushNotificationDispatchService(
             skipped,
             retryableFailures,
             permanentFailures);
+    }
+
+    /// <summary>
+    /// The recap is only worth sending soon after it was made and while the user is awake. Retries that
+    /// drift past either limit end here instead of buzzing a phone at night or showing last week's news.
+    /// </summary>
+    private static (string Code, string Message)? TryGetDigestSkipReason(
+        PushNotificationDelivery delivery,
+        DateTime utcNow)
+    {
+        if (utcNow - delivery.UserReleaseNotification.CreatedAtUtc > WeeklyDigestSchedule.MaxAge)
+        {
+            return (DigestExpiredCode, "Weekly digest is too old to send.");
+        }
+
+        if (!WeeklyDigestSchedule.TryGetZone(delivery.PushDevice.TimeZone, out var zone)
+            || WeeklyDigestSchedule.IsQuietHours(utcNow, zone))
+        {
+            return (DigestQuietHoursCode, "Weekly digest is not sent outside the user's waking hours.");
+        }
+
+        if (WeeklyDigestPayload.TryParse(delivery.UserReleaseNotification.Body) is not { HasContent: true })
+        {
+            return (DigestInvalidCode, "Weekly digest has no readable content.");
+        }
+
+        return null;
     }
 
     private static void ApplySendResult(

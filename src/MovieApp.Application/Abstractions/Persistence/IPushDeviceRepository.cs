@@ -18,6 +18,7 @@ public interface IPushDeviceRepository
         PushDevicePlatform platform,
         string? deviceIdentifier,
         string? contentLocale,
+        string? timeZone,
         DateTime utcNow,
         CancellationToken cancellationToken = default);
 

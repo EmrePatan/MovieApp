@@ -83,6 +83,7 @@ public static class DependencyInjection
         services.AddScoped<MovieApp.Application.Abstractions.Onboarding.IOnboardingService, MovieApp.Infrastructure.Onboarding.OnboardingService>();
         services.AddScoped<MovieApp.Application.Services.WatchRooms.IWatchRoomService, MovieApp.Infrastructure.WatchRooms.WatchRoomService>();
         services.AddScoped<MovieApp.Application.Services.WatchlistAvailability.IWatchlistAvailabilityService, MovieApp.Infrastructure.Preferences.WatchlistAvailabilityService>();
+        services.AddScoped<MovieApp.Application.Services.WeeklyDigest.IWeeklyDigestService, MovieApp.Infrastructure.Preferences.WeeklyDigestService>();
         services.AddScoped<ISocialReviewEngagementLookup, SocialReviewEngagementLookup>();
 
         services.AddOptions<PostgreSqlOptions>()

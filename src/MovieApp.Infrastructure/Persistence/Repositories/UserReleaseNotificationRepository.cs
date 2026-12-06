@@ -5,6 +5,7 @@ using MovieApp.Application.Configuration;
 using MovieApp.Application.Models.Notifications;
 using MovieApp.Application.Services.Notifications;
 using MovieApp.Domain.Entities;
+using MovieApp.Domain.Enums;
 
 namespace MovieApp.Infrastructure.Persistence.Repositories;
 
@@ -26,6 +27,8 @@ public sealed class UserReleaseNotificationRepository(
         var query = dbContext.UserReleaseNotifications
             .AsNoTracking()
             .Where(notification => notification.UserId == userId)
+            // The weekly digest is push-only and has no title to open from the inbox.
+            .Where(notification => notification.NotificationType != UserReleaseNotificationType.WeeklyDigest)
             .Where(notification =>
                 notification.ReadAtUtc == null || notification.ReadAtUtc > readExpirationCutoffUtc);
 

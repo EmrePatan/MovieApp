@@ -31,6 +31,7 @@ public sealed class PushDeviceRepository(ApplicationDbContext dbContext) : IPush
         PushDevicePlatform platform,
         string? deviceIdentifier,
         string? contentLocale,
+        string? timeZone,
         DateTime utcNow,
         CancellationToken cancellationToken = default)
     {
@@ -46,6 +47,7 @@ public sealed class PushDeviceRepository(ApplicationDbContext dbContext) : IPush
                 Platform = platform,
                 DeviceIdentifier = deviceIdentifier,
                 ContentLocale = contentLocale,
+                TimeZone = timeZone,
                 IsActive = true,
                 CreatedAtUtc = utcNow,
                 UpdatedAtUtc = utcNow,
@@ -61,6 +63,8 @@ public sealed class PushDeviceRepository(ApplicationDbContext dbContext) : IPush
         existing.Platform = platform;
         existing.DeviceIdentifier = deviceIdentifier;
         existing.ContentLocale = contentLocale;
+        // An older app that does not send a zone must not erase the one already stored.
+        existing.TimeZone = timeZone ?? existing.TimeZone;
         existing.IsActive = true;
         existing.UpdatedAtUtc = utcNow;
         existing.LastSeenAtUtc = utcNow;

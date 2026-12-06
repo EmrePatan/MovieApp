@@ -101,6 +101,17 @@ internal sealed class UserReleaseNotificationConfiguration : IEntityTypeConfigur
             .IsUnique()
             .HasFilter("\"MovieId\" IS NOT NULL");
 
+        // Weekly digests point at no title, so they get their own once-per-window guard.
+        builder.HasIndex(notification => new
+            {
+                notification.UserId,
+                notification.NotificationType,
+                notification.AggregationWindowKey
+            })
+            .IsUnique()
+            .HasDatabaseName("IX_user_release_notifications_digest_window")
+            .HasFilter("\"TvShowId\" IS NULL AND \"MovieId\" IS NULL");
+
         builder.HasAlternateKey(notification => new
         {
             notification.Id,
@@ -109,6 +120,7 @@ internal sealed class UserReleaseNotificationConfiguration : IEntityTypeConfigur
 
         builder.ToTable(tableBuilder => tableBuilder.HasCheckConstraint(
             "CK_user_release_notifications_content_ref",
-            "(\"TvShowId\" IS NOT NULL AND \"MovieId\" IS NULL) OR (\"TvShowId\" IS NULL AND \"MovieId\" IS NOT NULL)"));
+            "(\"TvShowId\" IS NOT NULL AND \"MovieId\" IS NULL) OR (\"TvShowId\" IS NULL AND \"MovieId\" IS NOT NULL)"
+            + " OR (\"TvShowId\" IS NULL AND \"MovieId\" IS NULL AND \"NotificationType\" = 'WeeklyDigest')"));
     }
 }
