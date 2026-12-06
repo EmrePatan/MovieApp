@@ -5,7 +5,9 @@ using MovieApp.Application.Configuration;
 
 namespace MovieApp.Application.Services.CatalogShare;
 
-public sealed class PublicWebSiteRenderer(IOptions<CatalogShareOptions> catalogShareOptions)
+public sealed class PublicWebSiteRenderer(
+    IOptions<CatalogShareOptions> catalogShareOptions,
+    IOptions<MobileAppConfigOptions> mobileAppConfigOptions)
 {
     /// <summary>
     /// Visual tokens mirror MovieApp.Mobile <c>src/theme/colors.ts</c> / glass / layout poster rails.
@@ -91,9 +93,17 @@ public sealed class PublicWebSiteRenderer(IOptions<CatalogShareOptions> catalogS
         var site = PublicWebSiteCopy.Resolve(acceptLanguageHeader);
         var language = CatalogShareWebCopy.HtmlLang(CatalogShareWebCopy.ResolveLanguageCode(acceptLanguageHeader));
         var getAppUrl = BuildGetAppUrl();
+        var stores = StoreLinks();
 
         var builder = new StringBuilder();
-        AppendHead(builder, site.SiteTitle, site.SiteDescription, model.CanonicalPageUrl, null, language);
+        AppendHead(
+            builder,
+            site.SiteTitle,
+            site.SiteDescription,
+            model.CanonicalPageUrl,
+            null,
+            language,
+            smartBanner: stores.SmartBannerContent(appArgument: null));
         builder.Append("<body><a class=\"skip\" href=\"#main\">Skip to content</a><div class=\"site\">");
         AppendHeader(builder, site, getAppUrl);
         builder.Append("<main id=\"main\">");
@@ -102,10 +112,11 @@ public sealed class PublicWebSiteRenderer(IOptions<CatalogShareOptions> catalogS
             .Append("<div class=\"hero-actions\"><a class=\"cta\" href=\"").Append(Encode(getAppUrl)).Append("\">")
             .Append(Encode(site.GetTheApp)).Append("</a>")
             .Append("<a class=\"button-secondary\" href=\"/movies\">").Append(Encode(site.NavMovies))
-            .Append("</a></div></section>");
+            .Append("</a>").Append(stores.RenderButtons(PublicStoreLinks.CampaignHome, "button-secondary"))
+            .Append("</div></section>");
         AppendRailSection(builder, site.TrendingMovies, "/movies", model.TrendingMovies, site, shareOptions);
         AppendRailSection(builder, site.TrendingTv, "/tv", model.TrendingTvShows, site, shareOptions);
-        AppendValueSection(builder, site, getAppUrl);
+        AppendValueSection(builder, site, getAppUrl, stores.RenderButtons(PublicStoreLinks.CampaignHome, "button-secondary"));
         builder.Append("</main>");
         AppendFooter(builder, site);
         builder.Append("</div></body></html>");
@@ -125,7 +136,10 @@ public sealed class PublicWebSiteRenderer(IOptions<CatalogShareOptions> catalogS
         AppendHeader(builder, site, getAppUrl);
         builder.Append("<main id=\"main\">");
         builder.Append("<section class=\"section\"><h1>").Append(Encode(model.PageTitle.Split('—')[0].Trim()))
-            .Append("</h1><p class=\"muted\">").Append(Encode(model.PageDescription)).Append("</p></section>");
+            .Append("</h1><p class=\"muted\">").Append(Encode(model.PageDescription)).Append("</p>")
+            .Append("<div class=\"actions\">")
+            .Append(StoreLinks().RenderButtons(PublicStoreLinks.CampaignListing, "button-secondary"))
+            .Append("</div></section>");
         builder.Append("<section class=\"section\"><div class=\"grid\">");
         foreach (var card in model.Items)
         {
@@ -154,7 +168,19 @@ public sealed class PublicWebSiteRenderer(IOptions<CatalogShareOptions> catalogS
 
         var builder = new StringBuilder();
         var description = Truncate(model.Overview, 200);
-        AppendHead(builder, $"{titleWithYear} — Movie Cave", description, model.CanonicalPageUrl, posterUrl, language, ogType);
+        var stores = StoreLinks();
+        var storeCampaign = model.ContentKind == CatalogShareContentKind.Movie
+            ? PublicStoreLinks.CampaignMovie
+            : PublicStoreLinks.CampaignTv;
+        AppendHead(
+            builder,
+            $"{titleWithYear} — Movie Cave",
+            description,
+            model.CanonicalPageUrl,
+            posterUrl,
+            language,
+            ogType,
+            smartBanner: stores.SmartBannerContent(model.CanonicalPageUrl));
         builder.Append("<body><a class=\"skip\" href=\"#main\">Skip to content</a><div class=\"site\">");
         AppendHeader(builder, site, getAppUrl);
         builder.Append("<main id=\"main\"><article class=\"detail-card\"><img class=\"detail-poster\" src=\"")
@@ -186,7 +212,9 @@ public sealed class PublicWebSiteRenderer(IOptions<CatalogShareOptions> catalogS
         builder.Append("<div class=\"actions\"><a class=\"button-primary\" href=\"")
             .Append(Encode(model.OpenInAppUrl)).Append("\">").Append(Encode(detail.OpenInApp)).Append("</a>")
             .Append("<a class=\"button-secondary\" href=\"").Append(Encode(getAppUrl)).Append("\">")
-            .Append(Encode(site.GetTheApp)).Append("</a></div>")
+            .Append(Encode(site.GetTheApp)).Append("</a>")
+            .Append(stores.RenderButtons(storeCampaign, "button-secondary"))
+            .Append("</div>")
             .Append("</div></article></main>");
         AppendFooter(builder, site);
         builder.Append("</div></body></html>");
@@ -203,6 +231,7 @@ public sealed class PublicWebSiteRenderer(IOptions<CatalogShareOptions> catalogS
         var shareOptions = catalogShareOptions.Value;
         var ogImage = CatalogShareWebUrls.BuildPublicAppIconImageUrl(shareOptions);
         var getAppUrl = BuildGetAppUrl();
+        var stores = StoreLinks();
 
         var builder = new StringBuilder();
         AppendHead(
@@ -214,7 +243,8 @@ public sealed class PublicWebSiteRenderer(IOptions<CatalogShareOptions> catalogS
             language,
             ogImageWidth: 1024,
             ogImageHeight: 1024,
-            twitterCard: "summary");
+            twitterCard: "summary",
+            smartBanner: model.IsUnavailable ? null : stores.SmartBannerContent(model.CanonicalPageUrl));
         builder.Append("<body><a class=\"skip\" href=\"#main\">Skip to content</a><div class=\"site\">");
         AppendHeader(builder, site, getAppUrl);
         builder.Append("<main id=\"main\"><section class=\"section\"><h1>").Append(Encode(model.Heading)).Append("</h1>");
@@ -247,7 +277,9 @@ public sealed class PublicWebSiteRenderer(IOptions<CatalogShareOptions> catalogS
         if (!string.IsNullOrWhiteSpace(openAppUrl))
         {
             builder.Append("<div class=\"actions\"><a class=\"button-primary\" href=\"")
-                .Append(Encode(openAppUrl)).Append("\">").Append(Encode(site.OpenMovieCave)).Append("</a></div>");
+                .Append(Encode(openAppUrl)).Append("\">").Append(Encode(site.OpenMovieCave)).Append("</a>")
+                .Append(stores.RenderButtons(PublicStoreLinks.CampaignWatchlist, "button-secondary"))
+                .Append("</div>");
         }
 
         builder.Append("</main>");
@@ -283,6 +315,7 @@ public sealed class PublicWebSiteRenderer(IOptions<CatalogShareOptions> catalogS
         var language = CatalogShareWebCopy.HtmlLang(CatalogShareWebCopy.ResolveLanguageCode(acceptLanguageHeader));
         var shareOptions = catalogShareOptions.Value;
         var getAppUrl = BuildGetAppUrl();
+        var stores = StoreLinks();
 
         var builder = new StringBuilder();
         AppendHead(
@@ -296,7 +329,8 @@ public sealed class PublicWebSiteRenderer(IOptions<CatalogShareOptions> catalogS
             ogImageWidth: 1200,
             ogImageHeight: 630,
             robots: "noindex, nofollow",
-            extraHead: ProfileStyles);
+            extraHead: ProfileStyles,
+            smartBanner: stores.SmartBannerContent(model.CanonicalPageUrl));
         builder.Append("<body><a class=\"skip\" href=\"#main\">Skip to content</a><div class=\"site\">");
         AppendHeader(builder, site, getAppUrl);
         builder.Append("<main id=\"main\"><section class=\"profile\">");
@@ -357,7 +391,9 @@ public sealed class PublicWebSiteRenderer(IOptions<CatalogShareOptions> catalogS
         }
 
         builder.Append("<div class=\"actions\"><a class=\"button-primary\" href=\"")
-            .Append(Encode(model.OpenInAppUrl)).Append("\">").Append(Encode(site.OpenMovieCave)).Append("</a></div></main>");
+            .Append(Encode(model.OpenInAppUrl)).Append("\">").Append(Encode(site.OpenMovieCave)).Append("</a>")
+            .Append(stores.RenderButtons(PublicStoreLinks.CampaignProfile, "button-secondary"))
+            .Append("</div></main>");
         AppendFooter(builder, site);
         builder.Append("</div></body></html>");
         return builder.ToString();
@@ -400,6 +436,8 @@ public sealed class PublicWebSiteRenderer(IOptions<CatalogShareOptions> catalogS
 
     private string BuildGetAppUrl() => $"{catalogShareOptions.Value.PublicWebBaseUrl.TrimEnd('/')}/app";
 
+    private PublicStoreLinks StoreLinks() => PublicStoreLinks.From(mobileAppConfigOptions.Value, catalogShareOptions.Value);
+
     private static void AppendHead(
         StringBuilder builder,
         string title,
@@ -412,7 +450,8 @@ public sealed class PublicWebSiteRenderer(IOptions<CatalogShareOptions> catalogS
         int? ogImageHeight = null,
         string twitterCard = "summary_large_image",
         string? robots = null,
-        string? extraHead = null)
+        string? extraHead = null,
+        string? smartBanner = null)
     {
         builder.Append("<!DOCTYPE html><html lang=\"").Append(language).Append("\"><head><meta charset=\"utf-8\" />")
             .Append("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />")
@@ -447,6 +486,12 @@ public sealed class PublicWebSiteRenderer(IOptions<CatalogShareOptions> catalogS
         if (!string.IsNullOrEmpty(robots))
         {
             builder.Append("<meta name=\"robots\" content=\"").Append(Encode(robots)).Append("\" />");
+        }
+
+        // iOS Safari reads this tag and offers the installed app (or the App Store) at the top of the page.
+        if (!string.IsNullOrEmpty(smartBanner))
+        {
+            builder.Append("<meta name=\"apple-itunes-app\" content=\"").Append(Encode(smartBanner)).Append("\" />");
         }
 
         builder.Append(SharedStyles).Append(extraHead).Append("</head>");
@@ -503,14 +548,18 @@ public sealed class PublicWebSiteRenderer(IOptions<CatalogShareOptions> catalogS
         AppendRailCard(builder, card, site, shareOptions);
     }
 
-    private static void AppendValueSection(StringBuilder builder, PublicWebSiteCopy.SiteCopy site, string getAppUrl)
+    private static void AppendValueSection(
+        StringBuilder builder,
+        PublicWebSiteCopy.SiteCopy site,
+        string getAppUrl,
+        string storeButtons)
     {
         builder.Append("<section class=\"value\"><h2>").Append(Encode(site.ValueHeadline)).Append("</h2><ul><li>")
             .Append(Encode(site.ValueDiscover)).Append("</li><li>").Append(Encode(site.ValueRatings))
             .Append("</li><li>").Append(Encode(site.ValueLibrary)).Append("</li><li>")
             .Append(Encode(site.ValueEpisodes)).Append("</li></ul>")
             .Append("<div class=\"value-actions\"><a class=\"cta\" href=\"").Append(Encode(getAppUrl)).Append("\">")
-            .Append(Encode(site.GetTheApp)).Append("</a></div></section>");
+            .Append(Encode(site.GetTheApp)).Append("</a>").Append(storeButtons).Append("</div></section>");
     }
 
     private static void AppendFooter(StringBuilder builder, PublicWebSiteCopy.SiteCopy site)

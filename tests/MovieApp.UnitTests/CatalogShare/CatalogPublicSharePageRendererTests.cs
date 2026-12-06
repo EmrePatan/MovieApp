@@ -7,12 +7,14 @@ namespace MovieApp.UnitTests.CatalogShare;
 public sealed class CatalogPublicSharePageRendererTests
 {
     private readonly CatalogPublicSharePageRenderer _renderer = new(
-        new PublicWebSiteRenderer(Options.Create(new CatalogShareOptions
-        {
-            PublicWebBaseUrl = "https://moviecaveapp.com",
-            ImageCdnBaseUrl = "https://image.tmdb.org/t/p/w500",
-            CustomUrlScheme = "movieapp",
-        })));
+        new PublicWebSiteRenderer(
+            Options.Create(new CatalogShareOptions
+            {
+                PublicWebBaseUrl = "https://moviecaveapp.com",
+                ImageCdnBaseUrl = "https://image.tmdb.org/t/p/w500",
+                CustomUrlScheme = "movieapp",
+            }),
+            Options.Create(PublicStoreLinksTests.StoreConfig())));
 
     [Fact]
     public void RenderContentPage_IncludesOpenGraphMetadata()

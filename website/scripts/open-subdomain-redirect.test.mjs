@@ -51,6 +51,12 @@ test("public landing paths proxy to API when configured", () => {
   assert.equal(shouldProxyToApi("/delete-account"), false);
 });
 
+test("sitemap.xml is proxied to the API; robots.txt stays a static asset", () => {
+  assert.equal(shouldProxyToApi("/sitemap.xml"), true);
+  assert.equal(shouldProxyToApi("/sitemap.xml.gz"), false);
+  assert.equal(shouldProxyToApi("/robots.txt"), false);
+});
+
 test("catalog proxy ignores extra path segments and forwards only safe headers", () => {
   const id = "3fa85f64-5717-4562-b3fc-2c963f66afa6";
   assert.equal(shouldProxyToApi(`/movie/${id}`), true);
