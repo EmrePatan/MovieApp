@@ -366,7 +366,7 @@ public sealed class WeeklyDigestIntegrationTests(PushNotificationDeliveryFixture
         LastSeenAtUtc = DateTime.UtcNow,
     };
 
-    private async Task<Guid> ArrangeUserAsync(
+    private static async Task<Guid> ArrangeUserAsync(
         string[] deviceTokens,
         string region,
         string? timeZone = "Europe/Istanbul",
@@ -402,7 +402,7 @@ public sealed class WeeklyDigestIntegrationTests(PushNotificationDeliveryFixture
     }
 
     /// <summary>A user whose list holds a movie that leaves a platform in their region soon.</summary>
-    private async Task<Guid> ArrangeLeavingMovieAsync(
+    private static async Task<Guid> ArrangeLeavingMovieAsync(
         string[] deviceTokens,
         string region = "TR",
         string itemRegion = "TR",
