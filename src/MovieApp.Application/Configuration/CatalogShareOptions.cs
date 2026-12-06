@@ -25,6 +25,12 @@ public sealed class CatalogShareOptions
     /// </summary>
     public string AndroidAppLinkSha256Fingerprint { get; set; } = string.Empty;
 
+    /// <summary>
+    /// Apple Link Maker provider token (<c>pt</c>) added to App Store buttons on the public web pages.
+    /// Empty leaves <c>pt</c> out; the campaign tag <c>ct</c> is sent either way.
+    /// </summary>
+    public string AppStoreProviderToken { get; set; } = string.Empty;
+
     public string CustomUrlScheme { get; set; } = "movieapp";
 
     /// <summary>

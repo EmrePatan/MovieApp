@@ -1,6 +1,7 @@
 using System.Net;
 using System.Security.Cryptography;
 using MovieApp.Application.Configuration;
+using MovieApp.Application.Services.CatalogShare;
 
 namespace MovieApp.Api.CatalogShare;
 
@@ -22,7 +23,7 @@ internal static class DailyGuessPageRenderer
         $"img-src 'self' data: {ImageCdnOrigin(options)}; connect-src 'self'; " +
         "base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 
-    internal static string Render(string language, CatalogShareOptions options, string nonce)
+    internal static string Render(string language, CatalogShareOptions options, string nonce, PublicStoreLinks stores)
     {
         // The resolved content locale is a full tag such as tr-TR; the page only ships Turkish and English.
         var turkish = language.StartsWith("tr", StringComparison.OrdinalIgnoreCase);
@@ -35,6 +36,7 @@ internal static class DailyGuessPageRenderer
         var noscript = turkish ? "Bu oyun JavaScript gerektirir." : "This game needs JavaScript.";
         var publicBaseUrl = options.PublicWebBaseUrl.TrimEnd('/');
         var pageUrl = $"{publicBaseUrl}/daily";
+        var storeButtons = stores.RenderButtons(PublicStoreLinks.CampaignDaily, string.Empty);
 
         return $$"""
             <!DOCTYPE html>
@@ -61,7 +63,7 @@ internal static class DailyGuessPageRenderer
             <div class="wrap">
             <header>
             <img src="/assets/images/movie-cave-logo.png" alt="Movie Cave" />
-            <a href="/">{{Encode(getApp)}}</a>
+            <a href="/">{{Encode(getApp)}}</a>{{storeButtons}}
             </header>
             <h1 id="title"></h1>
             <p id="subtitle" class="muted"></p>

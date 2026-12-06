@@ -89,6 +89,43 @@ public sealed class CatalogSharePublicPageApiTests(MovieSearchApiFixture fixture
     }
 
     [Fact]
+    public async Task GetMoviePageCarriesStoreButtonsSmartBannerAndMovieCampaign()
+    {
+        await fixture.ResetAsync();
+        var movieId = await SeedMovieIdAsync();
+        var response = await _client.GetAsync($"/movie/{movieId:D}");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var html = await response.Content.ReadAsStringAsync();
+        Assert.Contains(
+            $"<meta name=\"apple-itunes-app\" content=\"app-id=6814454427, app-argument=https://moviecaveapp.test/movie/{movieId:D}\" />",
+            html,
+            StringComparison.Ordinal);
+        Assert.Contains("https://apps.apple.com/app/id6814454427?mt=8&amp;ct=web_movie", html, StringComparison.Ordinal);
+        Assert.Contains("play.google.com/store/apps/details?id=com.movieapp.mobile&amp;referrer=", html, StringComparison.Ordinal);
+        Assert.Contains("utm_campaign%3Dweb_movie", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task GetSitemapListsHomeMoviesAndSeriesOnly()
+    {
+        await fixture.ResetAsync();
+        var movieId = await SeedMovieIdAsync();
+        var tvId = await SeedTvIdAsync();
+        var response = await _client.GetAsync("/sitemap.xml");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("application/xml", response.Content.Headers.ContentType?.MediaType);
+        var xml = await response.Content.ReadAsStringAsync();
+        Assert.Contains("<loc>https://moviecaveapp.test/</loc>", xml, StringComparison.Ordinal);
+        Assert.Contains($"<loc>https://moviecaveapp.test/movie/{movieId:D}</loc>", xml, StringComparison.Ordinal);
+        Assert.Contains($"<loc>https://moviecaveapp.test/tv/{tvId:D}</loc>", xml, StringComparison.Ordinal);
+        Assert.DoesNotContain("/u/", xml, StringComparison.Ordinal);
+        Assert.DoesNotContain("/watch/", xml, StringComparison.Ordinal);
+        Assert.DoesNotContain("/watchlist/", xml, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task GetMovieInvalidIdReturnsSafeNotFoundHtml()
     {
         var response = await _client.GetAsync($"/movie/{Guid.Empty:D}");

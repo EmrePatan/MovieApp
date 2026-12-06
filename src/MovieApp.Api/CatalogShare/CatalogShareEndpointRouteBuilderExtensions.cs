@@ -16,6 +16,7 @@ public static class CatalogShareEndpointRouteBuilderExtensions
     public static IEndpointRouteBuilder MapCatalogShareEndpoints(this IEndpointRouteBuilder endpoints)
     {
         endpoints.MapGet("/", HandleHomePageAsync);
+        endpoints.MapGet("/sitemap.xml", HandleSitemapAsync);
         endpoints.MapGet("/movies", HandleMoviesListingAsync);
         endpoints.MapGet("/tv", HandleTvListingAsync);
         endpoints.MapGet("/movie/{id:guid}", HandleMoviePageAsync);
@@ -40,6 +41,19 @@ public static class CatalogShareEndpointRouteBuilderExtensions
         var locale = ResolveContentLocale(httpContext);
         var model = await landingService.GetHomeAsync(locale, cancellationToken);
         return HtmlResult(renderer.RenderLanding(model, locale));
+    }
+
+    /// <summary>Home, film and series pages only. Profiles, watchlists and watch rooms are never listed.</summary>
+    private static async Task<IResult> HandleSitemapAsync(
+        HttpContext httpContext,
+        [FromServices] IPublicWebLandingService landingService,
+        [FromServices] IOptions<CatalogShareOptions> catalogShareOptions,
+        CancellationToken cancellationToken)
+    {
+        var entries = await landingService.GetSitemapEntriesAsync(cancellationToken);
+        var xml = PublicSitemap.Build(catalogShareOptions.Value.PublicWebBaseUrl, entries);
+        httpContext.Response.Headers.CacheControl = "public, max-age=3600";
+        return Results.Content(xml, "application/xml; charset=utf-8");
     }
 
     private static async Task<IResult> HandleMoviesListingAsync(
@@ -213,11 +227,13 @@ public static class CatalogShareEndpointRouteBuilderExtensions
 
     private static DailyGuessHtmlResult HandleDailyGuessPage(
         HttpContext httpContext,
-        [FromServices] IOptions<CatalogShareOptions> catalogShareOptions)
+        [FromServices] IOptions<CatalogShareOptions> catalogShareOptions,
+        [FromServices] IOptions<MobileAppConfigOptions> mobileAppConfigOptions)
     {
         var options = catalogShareOptions.Value;
         var nonce = DailyGuessPageRenderer.CreateNonce();
-        var html = DailyGuessPageRenderer.Render(ResolveContentLocale(httpContext), options, nonce);
+        var stores = PublicStoreLinks.From(mobileAppConfigOptions.Value, options);
+        var html = DailyGuessPageRenderer.Render(ResolveContentLocale(httpContext), options, nonce, stores);
 
         // The page is a fixed shell, so it may be cached; the puzzle itself never rides in it.
         httpContext.Response.Headers.ContentSecurityPolicy = DailyGuessPageRenderer.ContentSecurityPolicy(nonce, options);
@@ -230,6 +246,7 @@ public static class CatalogShareEndpointRouteBuilderExtensions
         string token,
         HttpContext httpContext,
         [FromServices] IOptions<CatalogShareOptions> catalogShareOptions,
+        [FromServices] IOptions<MobileAppConfigOptions> mobileAppConfigOptions,
         [FromServices] CatalogPublicSharePageRenderer notFoundRenderer)
     {
         if (!WatchlistShareTokenParser.IsValidPublicToken(token))
@@ -249,8 +266,9 @@ public static class CatalogShareEndpointRouteBuilderExtensions
         headers.XContentTypeOptions = "nosniff";
         headers["X-Robots-Tag"] = "noindex, nofollow";
 
+        var stores = PublicStoreLinks.From(mobileAppConfigOptions.Value, catalogShareOptions.Value);
         return Results.Content(
-            WatchRoomPageRenderer.Render(token, language, catalogShareOptions.Value, nonce),
+            WatchRoomPageRenderer.Render(token, language, catalogShareOptions.Value, nonce, stores),
             "text/html; charset=utf-8");
     }
 

@@ -11,6 +11,7 @@ public sealed class PublicWebLandingService(
 {
     private const int HomeRailSize = 10;
     private const int ListingPageSize = 24;
+    private const int SitemapTitlesPerType = 50;
 
     public async Task<PublicWebLandingPageModel> GetHomeAsync(
         string? acceptLanguageHeader,
@@ -60,6 +61,15 @@ public sealed class PublicWebLandingService(
             copy.TvPageDescription,
             "tv",
             items);
+    }
+
+    public async Task<PublicWebSitemapEntries> GetSitemapEntriesAsync(CancellationToken cancellationToken = default)
+    {
+        var movies = await LoadTrendingAsync(SearchContentType.Movie, SitemapTitlesPerType, string.Empty, cancellationToken);
+        var tv = await LoadTrendingAsync(SearchContentType.Tv, SitemapTitlesPerType, string.Empty, cancellationToken);
+        return new PublicWebSitemapEntries(
+            movies.Select(card => card.Id).ToList(),
+            tv.Select(card => card.Id).ToList());
     }
 
     private async Task<IReadOnlyList<PublicWebCatalogCard>> LoadTrendingAsync(

@@ -11,4 +11,6 @@ public interface IPublicWebLandingService
     Task<PublicWebCatalogListingPageModel> GetTvListingAsync(
         string? acceptLanguageHeader,
         CancellationToken cancellationToken = default);
+
+    Task<PublicWebSitemapEntries> GetSitemapEntriesAsync(CancellationToken cancellationToken = default);
 }
