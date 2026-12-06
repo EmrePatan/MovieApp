@@ -7,24 +7,35 @@ public sealed class PublicSitemapTests
     private static readonly Guid MovieId = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
     private static readonly Guid TvId = Guid.Parse("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb");
 
+    private static PublicWebSitemapItem Movie => new(MovieId, "Interstellar", 2014);
+
+    private static PublicWebSitemapItem Tv => new(TvId, "Breaking Bad", 2008);
+
     [Fact]
-    public void Build_ListsHomeMovieAndSeriesPagesOnly()
+    public void Build_ListsHomeMovieAndSeriesPagesAtReadableUrls()
     {
-        var entries = new PublicWebSitemapEntries([MovieId, MovieId], [TvId]);
+        var entries = new PublicWebSitemapEntries([Movie, Movie], [Tv]);
 
         var xml = PublicSitemap.Build("https://moviecaveapp.com/", entries);
 
         Assert.StartsWith("<?xml version=\"1.0\" encoding=\"UTF-8\"?>", xml, StringComparison.Ordinal);
         Assert.Contains("<loc>https://moviecaveapp.com/</loc>", xml, StringComparison.Ordinal);
-        Assert.Contains($"<loc>https://moviecaveapp.com/movie/{MovieId:D}</loc>", xml, StringComparison.Ordinal);
-        Assert.Contains($"<loc>https://moviecaveapp.com/tv/{TvId:D}</loc>", xml, StringComparison.Ordinal);
-        Assert.Equal(1, CountOccurrences(xml, $"/movie/{MovieId:D}"));
+        Assert.Contains(
+            $"<loc>https://moviecaveapp.com/movie/interstellar-2014-{CatalogPathSegment.EncodeId(MovieId)}</loc>",
+            xml,
+            StringComparison.Ordinal);
+        Assert.Contains(
+            $"<loc>https://moviecaveapp.com/tv/breaking-bad-2008-{CatalogPathSegment.EncodeId(TvId)}</loc>",
+            xml,
+            StringComparison.Ordinal);
+        Assert.Equal(1, CountOccurrences(xml, "/movie/"));
+        Assert.DoesNotContain(MovieId.ToString("D"), xml, StringComparison.Ordinal);
     }
 
     [Fact]
     public void Build_NeverListsPrivatePages()
     {
-        var entries = new PublicWebSitemapEntries([MovieId], [TvId]);
+        var entries = new PublicWebSitemapEntries([Movie], [Tv]);
 
         var xml = PublicSitemap.Build("https://moviecaveapp.com", entries);
 

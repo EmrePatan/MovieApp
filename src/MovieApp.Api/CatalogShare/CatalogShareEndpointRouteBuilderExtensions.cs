@@ -19,8 +19,9 @@ public static class CatalogShareEndpointRouteBuilderExtensions
         endpoints.MapGet("/sitemap.xml", HandleSitemapAsync);
         endpoints.MapGet("/movies", HandleMoviesListingAsync);
         endpoints.MapGet("/tv", HandleTvListingAsync);
-        endpoints.MapGet("/movie/{id:guid}", HandleMoviePageAsync);
-        endpoints.MapGet("/tv/{id:guid}", HandleTvPageAsync);
+        // The segment is "slug-year-id22" (readable) or a bare GUID (old shared links, redirected to the readable form).
+        endpoints.MapGet("/movie/{segment}", HandleMoviePageAsync);
+        endpoints.MapGet("/tv/{segment}", HandleTvPageAsync);
         endpoints.MapGet("/watchlist/{token}", HandleWatchlistSharePageAsync);
         endpoints.MapGet("/daily", HandleDailyGuessPage);
         endpoints.MapGet("/watch/{token}", HandleWatchRoomPage);
@@ -79,14 +80,14 @@ public static class CatalogShareEndpointRouteBuilderExtensions
     }
 
     private static async Task<IResult> HandleMoviePageAsync(
-        Guid id,
+        string segment,
         HttpContext httpContext,
         [FromServices] ICatalogPublicSharePageService pageService,
         [FromServices] CatalogPublicSharePageRenderer renderer,
         [FromServices] IOptions<CatalogShareOptions> catalogShareOptions,
         CancellationToken cancellationToken)
     {
-        if (!IsValidCatalogId(id))
+        if (!CatalogPathSegment.TryParseId(segment, out var id) || !IsValidCatalogId(id))
         {
             return NotFoundHtml(httpContext, renderer);
         }
@@ -104,18 +105,18 @@ public static class CatalogShareEndpointRouteBuilderExtensions
             return NotFoundHtml(httpContext, renderer);
         }
 
-        return HtmlResult(renderer.RenderContentPage(model, locale));
+        return TryRedirectToCanonicalSegment(httpContext, segment, model) ?? HtmlResult(renderer.RenderContentPage(model, locale));
     }
 
     private static async Task<IResult> HandleTvPageAsync(
-        Guid id,
+        string segment,
         HttpContext httpContext,
         [FromServices] ICatalogPublicSharePageService pageService,
         [FromServices] CatalogPublicSharePageRenderer renderer,
         [FromServices] IOptions<CatalogShareOptions> catalogShareOptions,
         CancellationToken cancellationToken)
     {
-        if (!IsValidCatalogId(id))
+        if (!CatalogPathSegment.TryParseId(segment, out var id) || !IsValidCatalogId(id))
         {
             return NotFoundHtml(httpContext, renderer);
         }
@@ -133,7 +134,27 @@ public static class CatalogShareEndpointRouteBuilderExtensions
             return NotFoundHtml(httpContext, renderer);
         }
 
-        return HtmlResult(renderer.RenderContentPage(model, locale));
+        return TryRedirectToCanonicalSegment(httpContext, segment, model) ?? HtmlResult(renderer.RenderContentPage(model, locale));
+    }
+
+    /// <summary>
+    /// Old GUID links, a wrong slug or a non-canonical id spelling all end up on the one readable URL (301).
+    /// The query string is kept so campaign tags survive.
+    /// </summary>
+    private static IResult? TryRedirectToCanonicalSegment(
+        HttpContext httpContext,
+        string requestedSegment,
+        CatalogPublicSharePageModel model)
+    {
+        if (string.IsNullOrEmpty(model.CanonicalSegment)
+            || string.Equals(requestedSegment, model.CanonicalSegment, StringComparison.Ordinal))
+        {
+            return null;
+        }
+
+        var target = model.CanonicalPageUrl + httpContext.Request.QueryString.Value;
+        httpContext.Response.Headers.CacheControl = "public, max-age=3600";
+        return Results.Redirect(target, permanent: true);
     }
 
     private static async Task<IResult> HandleWatchlistSharePageAsync(

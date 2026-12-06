@@ -168,10 +168,19 @@ public sealed class PublicWebSiteRenderer(
 
         var builder = new StringBuilder();
         var description = Truncate(model.Overview, 200);
+        if (string.IsNullOrWhiteSpace(description))
+        {
+            // No overview: still give search engines a real sentence instead of an empty description.
+            description = string.IsNullOrEmpty(genres)
+                ? $"{titleWithYear} — {typeLabel}"
+                : $"{titleWithYear} — {typeLabel} · {genres}";
+        }
+
         var stores = StoreLinks();
         var storeCampaign = model.ContentKind == CatalogShareContentKind.Movie
             ? PublicStoreLinks.CampaignMovie
             : PublicStoreLinks.CampaignTv;
+        var structuredData = "<script type=\"application/ld+json\">" + CatalogStructuredData.Build(model, posterUrl) + "</script>";
         AppendHead(
             builder,
             $"{titleWithYear} — Movie Cave",
@@ -180,6 +189,7 @@ public sealed class PublicWebSiteRenderer(
             posterUrl,
             language,
             ogType,
+            extraHead: ProvidersStyles + structuredData,
             smartBanner: stores.SmartBannerContent(model.CanonicalPageUrl));
         builder.Append("<body><a class=\"skip\" href=\"#main\">Skip to content</a><div class=\"site\">");
         AppendHeader(builder, site, getAppUrl);
@@ -215,10 +225,46 @@ public sealed class PublicWebSiteRenderer(
             .Append(Encode(site.GetTheApp)).Append("</a>")
             .Append(stores.RenderButtons(storeCampaign, "button-secondary"))
             .Append("</div>")
-            .Append("</div></article></main>");
+            .Append("</div></article>");
+        AppendTurkeyWatchProviders(builder, model, acceptLanguageHeader);
+        builder.Append("</main>");
         AppendFooter(builder, site);
         builder.Append("</div></body></html>");
         return builder.ToString();
+    }
+
+    private const string ProvidersStyles =
+        "<style>"
+        + ".providers{list-style:none;margin:0;padding:0;display:grid;gap:8px}"
+        + ".providers li{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;border-radius:12px;"
+        + "background:var(--glass);border:1px solid var(--glass-border)}"
+        + "</style>";
+
+    /// <summary>Turkey availability. No data means no section at all (no empty heading).</summary>
+    private static void AppendTurkeyWatchProviders(
+        StringBuilder builder,
+        CatalogPublicSharePageModel model,
+        string? acceptLanguageHeader)
+    {
+        if (model.TurkeyWatchProviders is not { Count: > 0 } providers)
+        {
+            return;
+        }
+
+        var copy = CatalogWatchProvidersWebCopy.Resolve(acceptLanguageHeader);
+        builder.Append("<section class=\"section\" id=\"where-to-watch\"><div class=\"section-head\"><h2>")
+            .Append(Encode(copy.Heading)).Append("</h2></div><ul class=\"providers\">");
+        foreach (var provider in providers)
+        {
+            var labels = provider.AvailabilityTypes
+                .Distinct()
+                .OrderBy(type => type)
+                .Select(type => CatalogWatchProvidersWebCopy.Label(copy, type));
+            builder.Append("<li><strong>").Append(Encode(provider.Name)).Append("</strong><span class=\"muted\">")
+                .Append(Encode(string.Join(" · ", labels))).Append("</span></li>");
+        }
+
+        builder.Append("</ul></section>");
     }
 
     public string RenderWatchlistSharePage(
