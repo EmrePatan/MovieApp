@@ -1,5 +1,8 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using MovieApp.Api.RateLimiting;
+using MovieApp.Application.Abstractions.Identity;
 using MovieApp.Application.Abstractions.Social;
 using MovieApp.Application.Exceptions;
 
@@ -9,7 +12,8 @@ namespace MovieApp.Api.Controllers;
 [ApiController]
 public sealed class PublicProfileController(
     IPublicProfileSettingsService settingsService,
-    IPublicProfileReader reader) : ControllerBase
+    IPublicProfileReader reader,
+    ICurrentUser currentUser) : ControllerBase
 {
     [Authorize]
     [HttpGet("api/social/privacy/public-profile")]
@@ -36,10 +40,12 @@ public sealed class PublicProfileController(
     /// universal link. 404 unless the member opted in, exactly like the web page.
     /// </summary>
     [AllowAnonymous]
+    [EnableRateLimiting(PublicProfileRateLimitPolicies.Resolve)]
     [HttpGet("api/social/public-profiles/{handle}")]
     public async Task<ActionResult<PublicProfileResolveResponse>> Resolve(string handle, CancellationToken cancellationToken)
     {
-        var userId = await reader.ResolveUserIdAsync(handle, cancellationToken);
+        var viewerId = currentUser.IsAuthenticated ? currentUser.UserId : null;
+        var userId = await reader.ResolveUserIdAsync(handle, viewerId, cancellationToken);
         return userId is Guid id
             ? Ok(new PublicProfileResolveResponse(id))
             : NotFound(new ProblemDetails { Detail = "Profile not found." });
@@ -50,7 +56,8 @@ public sealed class PublicProfileController(
         var problem = new ProblemDetails { Detail = detail };
         if (errorCode is not null)
         {
-            problem.Extensions["errorCode"] = errorCode;
+            // "code" is the key the error enricher and the app read; it is kept, not overwritten.
+            problem.Extensions["code"] = errorCode;
         }
 
         return problem;

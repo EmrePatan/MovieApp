@@ -36,8 +36,12 @@ public interface IPublicProfileReader
     /// </summary>
     Task<PublicProfileData?> FindByHandleAsync(string handle, CancellationToken cancellationToken = default);
 
-    /// <summary>Same eligibility as <see cref="FindByHandleAsync"/>, but only resolves the member id (app deep links).</summary>
-    Task<Guid?> ResolveUserIdAsync(string handle, CancellationToken cancellationToken = default);
+    /// <summary>
+    /// Same eligibility as <see cref="FindByHandleAsync"/>, but only resolves the member id (app deep links).
+    /// A signed-in <paramref name="viewerId"/> blocked by, or blocking, the member gets <c>null</c>, like the
+    /// in-app profile.
+    /// </summary>
+    Task<Guid?> ResolveUserIdAsync(string handle, Guid? viewerId, CancellationToken cancellationToken = default);
 }
 
 public sealed record PublicProfileSettingsResult(

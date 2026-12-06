@@ -97,14 +97,25 @@ public sealed class PublicProfileReader(
             shelves);
     }
 
-    public async Task<Guid?> ResolveUserIdAsync(string handle, CancellationToken cancellationToken = default)
+    public async Task<Guid?> ResolveUserIdAsync(
+        string handle,
+        Guid? viewerId,
+        CancellationToken cancellationToken = default)
     {
         if (!PublicProfileHandle.TryNormalize(handle, out var normalized))
         {
             return null;
         }
 
-        return await EligibleProfiles(normalized)
+        var profiles = EligibleProfiles(normalized);
+        if (viewerId is Guid viewer)
+        {
+            profiles = profiles.Where(settings => !dbContext.UserBlocks.Any(block =>
+                (block.BlockerId == viewer && block.BlockedUserId == settings.UserId)
+                || (block.BlockerId == settings.UserId && block.BlockedUserId == viewer)));
+        }
+
+        return await profiles
             .Select(settings => (Guid?)settings.UserId)
             .FirstOrDefaultAsync(cancellationToken);
     }
