@@ -1,6 +1,7 @@
 using MovieApp.Application.Models.PushNotifications;
 using MovieApp.Application.Services.Localization;
 using MovieApp.Application.Services.Notifications;
+using MovieApp.Application.Services.WeeklyDigest;
 using MovieApp.Domain.Entities;
 using MovieApp.Domain.Enums;
 
@@ -16,6 +17,12 @@ internal static class PushNotificationMessageComposer
         var contentLocale = string.IsNullOrWhiteSpace(delivery.PushDevice.ContentLocale)
             ? ContentLocaleResolver.EnglishUnitedStates
             : ContentLocaleResolver.Normalize(delivery.PushDevice.ContentLocale);
+
+        if (notification.NotificationType == UserReleaseNotificationType.WeeklyDigest
+            && WeeklyDigestPayload.TryParse(notification.Body) is { } digest)
+        {
+            return ComposeWeeklyDigest(delivery, digest, contentLocale);
+        }
 
         var title = string.IsNullOrWhiteSpace(notification.Title)
             ? notification.MovieId.HasValue
@@ -49,6 +56,33 @@ internal static class PushNotificationMessageComposer
             delivery.PushDevice.ExpoPushToken,
             title,
             body,
+            data);
+    }
+
+    private static PushNotificationMessage ComposeWeeklyDigest(
+        PushNotificationDelivery delivery,
+        WeeklyDigestPayload digest,
+        string contentLocale)
+    {
+        var (target, targetId) = WeeklyDigestText.Target(digest);
+        var data = new Dictionary<string, string>
+        {
+            // The app routes on "type", then opens "target" (a title, or one of two lists).
+            ["type"] = "weekly-digest",
+            ["notificationId"] = delivery.UserReleaseNotification.Id.ToString(),
+            ["target"] = target
+        };
+
+        if (targetId.HasValue)
+        {
+            data["targetId"] = targetId.Value.ToString();
+        }
+
+        return new PushNotificationMessage(
+            delivery.Id,
+            delivery.PushDevice.ExpoPushToken,
+            WeeklyDigestText.Title(contentLocale),
+            WeeklyDigestText.Body(digest, contentLocale),
             data);
     }
 

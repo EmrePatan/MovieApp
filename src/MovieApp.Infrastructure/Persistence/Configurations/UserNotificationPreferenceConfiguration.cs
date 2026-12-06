@@ -23,6 +23,10 @@ internal sealed class UserNotificationPreferenceConfiguration : IEntityTypeConfi
             .IsRequired()
             .HasDefaultValue(true);
 
+        builder.Property(preference => preference.WeeklyDigestPushEnabled)
+            .IsRequired()
+            .HasDefaultValue(true);
+
         builder.Property(preference => preference.UpdatedAtUtc)
             .IsRequired();
 

@@ -6,5 +6,6 @@ public interface IRegisterPushDeviceService
         string expoPushToken,
         string platform,
         string? contentLocale = null,
+        string? timeZone = null,
         CancellationToken cancellationToken = default);
 }

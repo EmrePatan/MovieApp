@@ -4,6 +4,7 @@ using MovieApp.Application.Abstractions.Identity;
 using MovieApp.Application.Abstractions.Persistence;
 using MovieApp.Application.Identity;
 using MovieApp.Application.Services.Localization;
+using MovieApp.Application.Services.WeeklyDigest;
 using MovieApp.Application.Validation;
 using MovieApp.Domain.Enums;
 
@@ -18,6 +19,7 @@ public sealed class RegisterPushDeviceService(
         string expoPushToken,
         string platform,
         string? contentLocale = null,
+        string? timeZone = null,
         CancellationToken cancellationToken = default)
     {
         var totalStopwatch = Stopwatch.StartNew();
@@ -42,6 +44,7 @@ public sealed class RegisterPushDeviceService(
             parsedPlatform,
             deviceIdentifier: null,
             normalizedContentLocale,
+            WeeklyDigestSchedule.NormalizeTimeZone(timeZone),
             utcNow,
             cancellationToken);
         persistenceStopwatch.Stop();

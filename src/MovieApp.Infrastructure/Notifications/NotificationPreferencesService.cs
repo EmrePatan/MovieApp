@@ -17,12 +17,18 @@ public sealed class NotificationPreferencesService(
         var preference = await dbContext.UserNotificationPreferences.AsNoTracking()
             .FirstOrDefaultAsync(item => item.UserId == userId, cancellationToken);
         return preference is null
-            ? new NotificationPreferencesResult(true, true)
-            : new NotificationPreferencesResult(preference.MessagePushEnabled, preference.ReleasePushEnabled);
+            ? new NotificationPreferencesResult(true, true, true)
+            : new NotificationPreferencesResult(
+                preference.MessagePushEnabled,
+                preference.ReleasePushEnabled,
+                preference.WeeklyDigestPushEnabled);
     }
 
     public async Task<NotificationPreferencesResult> UpdateAsync(
-        bool messagePushEnabled, bool releasePushEnabled, CancellationToken cancellationToken = default)
+        bool messagePushEnabled,
+        bool releasePushEnabled,
+        bool? weeklyDigestPushEnabled = null,
+        CancellationToken cancellationToken = default)
     {
         var userId = GetUserId();
         var preference = await dbContext.UserNotificationPreferences
@@ -35,9 +41,17 @@ public sealed class NotificationPreferencesService(
 
         preference.MessagePushEnabled = messagePushEnabled;
         preference.ReleasePushEnabled = releasePushEnabled;
+        if (weeklyDigestPushEnabled.HasValue)
+        {
+            preference.WeeklyDigestPushEnabled = weeklyDigestPushEnabled.Value;
+        }
+
         preference.UpdatedAtUtc = DateTime.UtcNow;
         await dbContext.SaveChangesAsync(cancellationToken);
-        return new NotificationPreferencesResult(messagePushEnabled, releasePushEnabled);
+        return new NotificationPreferencesResult(
+            messagePushEnabled,
+            releasePushEnabled,
+            preference.WeeklyDigestPushEnabled);
     }
 
     private Guid GetUserId()

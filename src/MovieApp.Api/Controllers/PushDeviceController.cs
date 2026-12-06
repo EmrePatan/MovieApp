@@ -27,6 +27,7 @@ public sealed class PushDeviceController(
                 request.ExpoPushToken,
                 request.Platform,
                 request.ContentLocale,
+                request.TimeZone,
                 cancellationToken);
 
             return NoContent();
