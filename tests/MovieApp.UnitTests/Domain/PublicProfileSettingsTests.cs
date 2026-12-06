@@ -44,6 +44,33 @@ public sealed class PublicProfileSettingsTests
         Assert.False(PublicProfileHandle.TryNormalize(raw, out _));
     }
 
+    [Theory]
+    [InlineData("admin")]
+    [InlineData("ADMIN")]
+    [InlineData("support")]
+    [InlineData("mod_erator")]
+    [InlineData("moviecave")]
+    [InlineData("movie_cave")]
+    [InlineData("official_moviecave_tr")]
+    [InlineData("movieapp")]
+    [InlineData("www")]
+    public void ReservedHandlesAreRecognisedAfterNormalizing(string raw)
+    {
+        Assert.True(PublicProfileHandle.TryNormalize(raw, out var handle));
+        Assert.True(PublicProfileHandle.IsReserved(handle));
+    }
+
+    [Theory]
+    [InlineData("ayse_d")]
+    [InlineData("movie_fan")]
+    [InlineData("cave_dweller")]
+    [InlineData("admin_ayse")]
+    public void OrdinaryHandlesAreNotReserved(string raw)
+    {
+        Assert.True(PublicProfileHandle.TryNormalize(raw, out var handle));
+        Assert.False(PublicProfileHandle.IsReserved(handle));
+    }
+
     [Fact]
     public void EnablingStoresHandleAndOnlyKnownShelves()
     {

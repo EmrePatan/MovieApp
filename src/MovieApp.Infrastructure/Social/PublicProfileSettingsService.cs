@@ -49,6 +49,14 @@ public sealed class PublicProfileSettingsService(ApplicationDbContext dbContext,
                     "public_profile_invalid_handle");
             }
 
+            // A member who already holds a handle keeps it, so saving shelves never locks them out.
+            if (PublicProfileHandle.IsReserved(handle) && settings.PublicHandle != handle)
+            {
+                throw new ValidationException(
+                    "That handle is reserved. Please choose another.",
+                    "public_profile_handle_reserved");
+            }
+
             var shelves = PublicProfileShelfNames.Parse(request.Shelves);
             var taken = await dbContext.UserPrivacySettings.AsNoTracking().AnyAsync(
                 item => item.PublicHandle == handle && item.UserId != userId, cancellationToken);

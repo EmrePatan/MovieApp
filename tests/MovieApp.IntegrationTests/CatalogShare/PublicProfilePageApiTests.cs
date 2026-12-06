@@ -1,7 +1,9 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using MovieApp.Application.Abstractions.Social;
 using MovieApp.Contracts.Movies;
 using MovieApp.Contracts.Users;
@@ -218,6 +220,91 @@ public sealed class PublicProfilePageApiTests(UserProfileApiFixture fixture)
     }
 
     [Fact]
+    public async Task ReservedHandlesAreRefusedWithTheirOwnCode()
+    {
+        await fixture.ResetAsync();
+        var token = await RegisterAsync();
+
+        foreach (var handle in new[] { "admin", "Support", "movie_cave", "the_moviecave_team" })
+        {
+            var response = await EnableAsync(token, handle, []);
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+            var problem = await response.Content.ReadFromJsonAsync<ProblemPayload>();
+            Assert.NotNull(problem);
+            Assert.Equal(400, problem.Status);
+            Assert.Equal("public_profile_handle_reserved", problem.Code);
+        }
+
+        Assert.Equal(HttpStatusCode.NotFound, (await _client.GetAsync("/u/admin")).StatusCode);
+    }
+
+    [Fact]
+    public async Task ErrorBodiesCarryTheRealStatusAndCode()
+    {
+        await fixture.ResetAsync();
+        var first = await RegisterAsync();
+        var second = await RegisterAsync();
+        await EnableAsync(first, "codecheck", []);
+
+        var missing = await _client.GetAsync("/api/social/public-profiles/nobody_here");
+        Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
+        var missingProblem = await missing.Content.ReadFromJsonAsync<ProblemPayload>();
+        Assert.NotNull(missingProblem);
+        Assert.Equal(404, missingProblem.Status);
+        Assert.Equal("NOT_FOUND", missingProblem.Code);
+
+        var conflict = await EnableAsync(second, "codecheck", []);
+        Assert.Equal(HttpStatusCode.Conflict, conflict.StatusCode);
+        var conflictProblem = await conflict.Content.ReadFromJsonAsync<ProblemPayload>();
+        Assert.NotNull(conflictProblem);
+        Assert.Equal(409, conflictProblem.Status);
+        Assert.Equal("public_profile_handle_taken", conflictProblem.Code);
+    }
+
+    [Fact]
+    public async Task ResolveIsNotFoundAcrossABlockInEitherDirection()
+    {
+        await fixture.ResetAsync();
+        var owner = await RegisterAsync();
+        var viewer = await RegisterAsync();
+        await EnableAsync(owner, "blockme", []);
+        var ownerId = (await (await _client.GetAsync("/api/social/public-profiles/blockme"))
+            .Content.ReadFromJsonAsync<ResolvePayload>())!.UserId;
+
+        Assert.Equal(HttpStatusCode.OK, (await SendAuthorizedAsync(HttpMethod.Get, "/api/social/public-profiles/blockme", viewer)).StatusCode);
+
+        Assert.Equal(HttpStatusCode.NoContent, (await SendAuthorizedAsync(HttpMethod.Post, $"/api/social/blocks/{ownerId}", viewer)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await SendAuthorizedAsync(HttpMethod.Get, "/api/social/public-profiles/blockme", viewer)).StatusCode);
+
+        // Anonymous visitors and the public web card are not affected by a member-to-member block.
+        Assert.Equal(HttpStatusCode.OK, (await _client.GetAsync("/api/social/public-profiles/blockme")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await SendAuthorizedAsync(HttpMethod.Get, "/api/social/public-profiles/blockme", owner)).StatusCode);
+    }
+
+    [Fact]
+    public async Task ResolveIsRateLimitedPerClient()
+    {
+        await fixture.ResetAsync();
+        using var limited = fixture.Factory.WithWebHostBuilder(builder =>
+            builder.ConfigureAppConfiguration((_, configuration) => configuration.AddInMemoryCollection(
+                new Dictionary<string, string?>
+                {
+                    ["PublicProfiles:RateLimit:ResolvePermitLimit"] = "3",
+                    ["PublicProfiles:RateLimit:ResolveWindowMinutes"] = "1",
+                })));
+        using var client = limited.CreateClient();
+
+        for (var attempt = 0; attempt < 3; attempt++)
+        {
+            Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"/api/social/public-profiles/walker_{attempt}")).StatusCode);
+        }
+
+        var blocked = await client.GetAsync("/api/social/public-profiles/walker_9");
+        Assert.Equal(HttpStatusCode.TooManyRequests, blocked.StatusCode);
+        Assert.True(blocked.Headers.Contains("Retry-After"));
+    }
+
+    [Fact]
     public async Task AppleAppSiteAssociationCoversProfilePaths()
     {
         var response = await _client.GetAsync("/.well-known/apple-app-site-association");
@@ -227,6 +314,8 @@ public sealed class PublicProfilePageApiTests(UserProfileApiFixture fixture)
     }
 
     private sealed record ResolvePayload(Guid UserId);
+
+    private sealed record ProblemPayload(int? Status, string? Code);
 
     private Task<string> RegisterAsync(string displayName = "Integration User") =>
         AuthIntegrationHelpers.RegisterVerifyAndGetAccessTokenAsync(

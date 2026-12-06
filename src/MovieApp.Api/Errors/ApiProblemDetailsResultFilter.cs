@@ -14,8 +14,11 @@ internal sealed class ApiProblemDetailsResultFilter : IAlwaysRunResultFilter
 
     private static void EnrichProblemDetails(IActionResult? result, HttpContext httpContext)
     {
-        if (result is ObjectResult { Value: ProblemDetails problemDetails })
+        if (result is ObjectResult { Value: ProblemDetails problemDetails } objectResult)
         {
+            // NotFound(new ProblemDetails { ... }) leaves Status empty; without this the body would
+            // claim 500 and INTERNAL_ERROR while the response itself is a 404.
+            problemDetails.Status ??= objectResult.StatusCode;
             ApiProblemDetailsEnricher.Enrich(httpContext, problemDetails);
         }
         else if (result is BadRequestObjectResult { Value: ValidationProblemDetails validationProblemDetails })

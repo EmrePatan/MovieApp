@@ -94,6 +94,18 @@ internal static class ProductionRateLimitPolicyRegistration
             watchRoomOptions.VoteWindowMinutes,
             WatchRoomPartitionKeyFactory.Create);
 
+        var publicProfileOptions = configuration
+            .GetSection(PublicProfileRateLimitOptions.SectionName)
+            .Get<PublicProfileRateLimitOptions>() ?? new PublicProfileRateLimitOptions();
+
+        rateLimiterOptions.AddPolicy(PublicProfileRateLimitPolicies.Resolve, httpContext =>
+            DistributedRateLimitPolicyFactory.CreatePolicy(
+                httpContext,
+                PublicProfileRateLimitPolicies.Resolve,
+                publicProfileOptions.ResolvePermitLimit,
+                publicProfileOptions.ResolveWindowMinutes,
+                context => $"{ClientIpResolver.GetClientIpAddress(context)}:{PublicProfileRateLimitPolicies.Resolve}"));
+
         rateLimiterOptions.AddPolicy(SearchRateLimitPolicies.UnifiedSearch, httpContext =>
             DistributedRateLimitPolicyFactory.CreatePolicy(
                 httpContext,
