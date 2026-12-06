@@ -46,6 +46,14 @@ public sealed class ProductMetricsApiTests(ProductMetricsFixture fixture)
     [InlineData(ProductMetricNames.StoreReviewRequestedWatch)]
     [InlineData(ProductMetricNames.StoreReviewRequestedImport)]
     [InlineData(ProductMetricNames.StoreReviewRequestedAchievement)]
+    [InlineData(ProductMetricNames.OnboardingStarted)]
+    [InlineData(ProductMetricNames.OnboardingPlatformsSaved)]
+    [InlineData(ProductMetricNames.OnboardingPlatformsSkipped)]
+    [InlineData(ProductMetricNames.OnboardingTasteRated)]
+    [InlineData(ProductMetricNames.OnboardingTasteImport)]
+    [InlineData(ProductMetricNames.OnboardingTasteSkipped)]
+    [InlineData(ProductMetricNames.OnboardingSkippedAll)]
+    [InlineData(ProductMetricNames.OnboardingCompleted)]
     public async Task IncrementAcceptsMobileFeatureMetrics(string metricName)
     {
         await ProductMetricsFixture.ResetAsync();

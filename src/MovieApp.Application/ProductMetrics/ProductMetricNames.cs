@@ -35,6 +35,30 @@ public static class ProductMetricNames
     /// <summary>The app asked the OS for a store rating after an achievement celebration.</summary>
     public const string StoreReviewRequestedAchievement = "store_review_requested_achievement";
 
+    /// <summary>New-account onboarding funnel: the flow was shown for the first time.</summary>
+    public const string OnboardingStarted = "onboarding_started";
+
+    /// <summary>Onboarding funnel: platforms step saved with at least one platform.</summary>
+    public const string OnboardingPlatformsSaved = "onboarding_platforms_saved";
+
+    /// <summary>Onboarding funnel: platforms step skipped or left with none picked.</summary>
+    public const string OnboardingPlatformsSkipped = "onboarding_platforms_skipped";
+
+    /// <summary>Onboarding funnel: taste step finished by rating titles.</summary>
+    public const string OnboardingTasteRated = "onboarding_taste_rated";
+
+    /// <summary>Onboarding funnel: taste step left for library import.</summary>
+    public const string OnboardingTasteImport = "onboarding_taste_import";
+
+    /// <summary>Onboarding funnel: taste step skipped.</summary>
+    public const string OnboardingTasteSkipped = "onboarding_taste_skipped";
+
+    /// <summary>Onboarding funnel: the whole flow was skipped at once.</summary>
+    public const string OnboardingSkippedAll = "onboarding_skipped_all";
+
+    /// <summary>Onboarding funnel: the flow reached its end, whatever was skipped on the way.</summary>
+    public const string OnboardingCompleted = "onboarding_completed";
+
     /// <summary>Legacy mobile metric retained for backward-compatible increments.</summary>
     public const string PickSomethingUsed = "pick_something_used";
 
@@ -68,6 +92,14 @@ public static class ProductMetricNames
         StoreReviewRequestedWatch,
         StoreReviewRequestedImport,
         StoreReviewRequestedAchievement,
+        OnboardingStarted,
+        OnboardingPlatformsSaved,
+        OnboardingPlatformsSkipped,
+        OnboardingTasteRated,
+        OnboardingTasteImport,
+        OnboardingTasteSkipped,
+        OnboardingSkippedAll,
+        OnboardingCompleted,
         PickSomethingUsed,
         AiRecommendationsUsed,
     };
