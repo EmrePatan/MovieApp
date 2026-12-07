@@ -32,6 +32,32 @@ public sealed class KeywordDisplayProfileRefreshServiceIntegrationTests
         Assert.True(stored.DocumentFrequency > 0);
     }
 
+    [Fact]
+    public async Task RefreshAsyncTwiceReplacesProfilesWithSameValues()
+    {
+        await using var context = CatalogPersistenceFixture.CreateContext();
+        var keywordId = await SeedEligibleKeywordMovieGraphAsync(context);
+        var service = CreateService();
+
+        var first = await service.RefreshAsync();
+        var firstStored = await context.KeywordDisplayProfiles.AsNoTracking()
+            .SingleAsync(profile => profile.KeywordId == keywordId);
+        var second = await service.RefreshAsync();
+        var secondStored = await context.KeywordDisplayProfiles.AsNoTracking()
+            .SingleAsync(profile => profile.KeywordId == keywordId);
+
+        Assert.True(first.Succeeded);
+        Assert.True(second.Succeeded);
+        Assert.Equal(first.ProfilesWritten, second.ProfilesWritten);
+        Assert.Equal(second.ProfilesWritten, await context.KeywordDisplayProfiles.CountAsync());
+        Assert.Equal(1, secondStored.DocumentFrequency);
+        Assert.Equal(1, secondStored.MovieTitleCount);
+        Assert.Equal(0, secondStored.TvTitleCount);
+        Assert.Equal(firstStored.Displayable, secondStored.Displayable);
+        Assert.Equal(firstStored.DisplayRank, secondStored.DisplayRank);
+        Assert.True(secondStored.UpdatedAtUtc >= firstStored.UpdatedAtUtc);
+    }
+
     private static KeywordDisplayProfileRefreshService CreateService()
     {
         var factory = CreateDbContextFactory();
@@ -73,7 +99,7 @@ public sealed class KeywordDisplayProfileRefreshServiceIntegrationTests
         context.Genres.Add(new Genre
         {
             Id = genreId,
-            Name = "Integration Genre",
+            Name = $"Integration Genre {genreId:N}",
             CreatedAt = utcNow,
         });
         context.Keywords.Add(new Keyword

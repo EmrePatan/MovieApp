@@ -19,7 +19,6 @@ namespace MovieApp.Infrastructure.SyntheticSocial;
 
 public sealed class SyntheticSocialExecutorService(
     ApplicationDbContext dbContext,
-    ISyntheticSocialBootstrapService bootstrapService,
     IReviewService reviewService,
     IRatingService ratingService,
     IWatchHistoryService watchHistoryService,
@@ -35,8 +34,8 @@ public sealed class SyntheticSocialExecutorService(
 {
     public async Task<SyntheticSocialExecutorResult> ExecuteDueAsync(CancellationToken cancellationToken = default)
     {
-        await bootstrapService.EnsureBootstrapAsync(cancellationToken);
-
+        // Bootstrap runs in the hourly planner, which is the only producer of actions for this queue.
+        // Running it here too re-read every bot library and rewrote all bot users every five minutes.
         var now = DateTime.UtcNow;
         var batchSize = Math.Max(1, options.Value.ExecutorBatchSize);
         var due = await dbContext.SyntheticSocialActions
