@@ -42,6 +42,55 @@ public sealed class SyntheticSocialBootstrapServiceTests
         Assert.True(await context.UserFollows.AnyAsync());
     }
 
+    [Fact]
+    public async Task EnsureBootstrapAsync_SecondRun_DoesNotRewriteUnchangedBotProfiles()
+    {
+        await using var context = CreateContext();
+        var service = new SyntheticSocialBootstrapService(
+            context,
+            new StubPasswordHasher(),
+            Options.Create(new SyntheticSocialOptions { ActiveBotTarget = 5, LurkerBotTarget = 8 }),
+            NullLogger<SyntheticSocialBootstrapService>.Instance);
+
+        await service.EnsureBootstrapAsync();
+        var firstUpdatedAt = await context.Users.AsNoTracking()
+            .Where(u => u.IsBot)
+            .ToDictionaryAsync(u => u.Id, u => u.UpdatedAt);
+
+        await Task.Delay(20);
+        await service.EnsureBootstrapAsync();
+        var secondUpdatedAt = await context.Users.AsNoTracking()
+            .Where(u => u.IsBot)
+            .ToDictionaryAsync(u => u.Id, u => u.UpdatedAt);
+
+        Assert.Equal(firstUpdatedAt, secondUpdatedAt);
+    }
+
+    [Fact]
+    public async Task EnsureBootstrapAsync_RestoresBotProfileThatDrifted()
+    {
+        await using var context = CreateContext();
+        var service = new SyntheticSocialBootstrapService(
+            context,
+            new StubPasswordHasher(),
+            Options.Create(new SyntheticSocialOptions { ActiveBotTarget = 1, LurkerBotTarget = 0 }),
+            NullLogger<SyntheticSocialBootstrapService>.Instance);
+
+        await service.EnsureBootstrapAsync();
+        var bot = await context.Users.SingleAsync(u => u.IsBot);
+        var expectedDisplayName = bot.DisplayName;
+        var expectedBio = bot.Bio;
+        bot.UpdateProfile("Drifted Name", "drifted bio", "someone", null, null, null, null, null, null, null, DateTime.UtcNow);
+        await context.SaveChangesAsync();
+
+        await service.EnsureBootstrapAsync();
+
+        var restored = await context.Users.AsNoTracking().SingleAsync(u => u.IsBot);
+        Assert.Equal(expectedDisplayName, restored.DisplayName);
+        Assert.Equal(expectedBio, restored.Bio);
+        Assert.Null(restored.SocialX);
+    }
+
     private static ApplicationDbContext CreateContext()
     {
         var options = new DbContextOptionsBuilder<ApplicationDbContext>()
