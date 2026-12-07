@@ -26,7 +26,7 @@ public sealed class InviteCodesApiFixture : IAsyncLifetime
         await context.Database.MigrateAsync();
     }
 
-    public async Task ResetAsync()
+    public static async Task ResetAsync()
     {
         await using var context = CreateContext();
         await context.Users.ExecuteDeleteAsync();
@@ -78,7 +78,7 @@ public sealed class InviteCodesApiTests(InviteCodesApiFixture fixture) : IClassF
     [Fact]
     public async Task ProfileCodeIsStableAndGivesTheInviterToTheNewMemberOnceOnly()
     {
-        await fixture.ResetAsync();
+        await InviteCodesApiFixture.ResetAsync();
         var (inviter, inviterId) = await MemberAsync("Ayse");
         var (friend, _) = await MemberAsync("Can");
 
@@ -111,7 +111,7 @@ public sealed class InviteCodesApiTests(InviteCodesApiFixture fixture) : IClassF
     [Fact]
     public async Task UnknownMalformedAndExpiredCodesAreNotFound()
     {
-        await fixture.ResetAsync();
+        await InviteCodesApiFixture.ResetAsync();
         var (inviter, _) = await MemberAsync("Ayse");
         var (friend, _) = await MemberAsync("Can");
 
@@ -135,7 +135,7 @@ public sealed class InviteCodesApiTests(InviteCodesApiFixture fixture) : IClassF
     [Fact]
     public async Task OnlyTheHostMayMakeARoomCodeAndThePreviewCarriesTheRoomToken()
     {
-        await fixture.ResetAsync();
+        await InviteCodesApiFixture.ResetAsync();
         var (host, _) = await MemberAsync("Host");
         var (other, _) = await MemberAsync("Other");
         var token = await CreateRoomAsync(host);
@@ -155,7 +155,7 @@ public sealed class InviteCodesApiTests(InviteCodesApiFixture fixture) : IClassF
     [Fact]
     public async Task WatchlistCodeAddsAnActiveMemberWithoutFollowingAndOnlyTheOwnerMakesIt()
     {
-        await fixture.ResetAsync();
+        await InviteCodesApiFixture.ResetAsync();
         var (owner, ownerId) = await MemberAsync("Owner");
         var (friend, friendId) = await MemberAsync("Friend");
         var listId = await CreateWatchlistAsync(owner);
@@ -181,7 +181,7 @@ public sealed class InviteCodesApiTests(InviteCodesApiFixture fixture) : IClassF
     [Fact]
     public async Task WatchlistCodeRespectsThePeopleCap()
     {
-        await fixture.ResetAsync();
+        await InviteCodesApiFixture.ResetAsync();
         var (owner, _) = await MemberAsync("Owner");
         var listId = await CreateWatchlistAsync(owner);
         var created = await CreateAsync(owner, "watchlist", listId.ToString("D"));
@@ -200,7 +200,7 @@ public sealed class InviteCodesApiTests(InviteCodesApiFixture fixture) : IClassF
     [Fact]
     public async Task LandingPageShowsTheCodeAndCountsPeopleButNotLinkPreviewBots()
     {
-        await fixture.ResetAsync();
+        await InviteCodesApiFixture.ResetAsync();
         var (inviter, _) = await MemberAsync("Ayse");
         var created = await CreateAsync(inviter, "profile", null);
 
@@ -227,7 +227,7 @@ public sealed class InviteCodesApiTests(InviteCodesApiFixture fixture) : IClassF
     [Fact]
     public async Task RoomPageShowsItsCodeOnlyForTheMatchingRoom()
     {
-        await fixture.ResetAsync();
+        await InviteCodesApiFixture.ResetAsync();
         var (host, _) = await MemberAsync("Host");
         var token = await CreateRoomAsync(host);
         var otherToken = await CreateRoomAsync((await MemberAsync("Else")).Client);
