@@ -68,8 +68,8 @@ public sealed class PublicWebLandingService(
         var movies = await LoadTrendingAsync(SearchContentType.Movie, SitemapTitlesPerType, string.Empty, cancellationToken);
         var tv = await LoadTrendingAsync(SearchContentType.Tv, SitemapTitlesPerType, string.Empty, cancellationToken);
         return new PublicWebSitemapEntries(
-            movies.Select(card => card.Id).ToList(),
-            tv.Select(card => card.Id).ToList());
+            movies.Select(card => new PublicWebSitemapItem(card.Id, card.Title, card.Year)).ToList(),
+            tv.Select(card => new PublicWebSitemapItem(card.Id, card.Title, card.Year)).ToList());
     }
 
     private async Task<IReadOnlyList<PublicWebCatalogCard>> LoadTrendingAsync(
@@ -84,13 +84,17 @@ public sealed class PublicWebLandingService(
         var segment = type == SearchContentType.Movie ? "movie" : "tv";
 
         return page.Items
-            .Select(item => new PublicWebCatalogCard(
-                item.Id,
-                item.Title,
-                item.Year ?? item.ReleaseDate?.Year,
-                item.VoteAverage,
-                item.PosterUrl,
-                CatalogShareWebUrls.BuildCanonicalUrl(options, segment, item.Id)))
+            .Select(item =>
+            {
+                var year = item.Year ?? item.ReleaseDate?.Year;
+                return new PublicWebCatalogCard(
+                    item.Id,
+                    item.Title,
+                    year,
+                    item.VoteAverage,
+                    item.PosterUrl,
+                    CatalogShareWebUrls.BuildCanonicalUrl(options, segment, item.Id, item.Title, year));
+            })
             .ToList();
     }
 }

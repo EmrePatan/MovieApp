@@ -6,6 +6,8 @@
  *
  * open.moviecaveapp.com catalog paths redirect to canonical moviecaveapp.com (no duplicate HTML).
  */
+// One path segment after /movie or /tv: a bare GUID (old shared links, 301 to the readable form by the API)
+// or the readable "slug-year-id22" segment (for example interstellar-2014-<22 chars>). The API validates the id.
 const CATALOG_PATH_PATTERN = /^\/(movie|tv)\/([^/?#]+)$/;
 const WATCHLIST_PATH_PATTERN = /^\/watchlist\/([^/?#]+)$/;
 const WATCH_ROOM_PATH_PATTERN = /^\/watch\/([^/?#]+)$/;

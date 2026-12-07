@@ -26,6 +26,13 @@ public static class CatalogShareWebUrls
         return $"{baseUrl}/{segment}/{id:D}";
     }
 
+    /// <summary>Readable canonical URL (<c>/movie/interstellar-2014-id</c>). Use this wherever a title is at hand.</summary>
+    public static string BuildCanonicalUrl(CatalogShareOptions options, string segment, Guid id, string? title, int? year)
+    {
+        var baseUrl = options.PublicWebBaseUrl.TrimEnd('/');
+        return $"{baseUrl}/{segment}/{CatalogPathSegment.Build(title, year, id)}";
+    }
+
     public static string BuildAppOpenUrl(CatalogShareOptions options, string segment, Guid id)
     {
         var baseUrl = ResolveAppOpenWebBaseUrl(options);

@@ -199,3 +199,14 @@ test("invite landing page proxies to the API and only invite pages see the User-
   assert.equal(buildInvitePageProxyHeaders(source).get("Cookie"), null);
   assert.equal(buildProxyHeaders(source).get("User-Agent"), null);
 });
+
+test("readable catalog paths proxy to the API and redirect from the open host like GUID paths", () => {
+  const readable = "/movie/interstellar-2014-6fU1YuoUIEWjx3pS0r2Lqg";
+  assert.equal(isCatalogPath(readable), true);
+  assert.equal(shouldProxyToApi(readable), true);
+  assert.equal(shouldProxyToApi(normalizePublicPath("/tv/breaking-bad-2008-6fU1YuoUIEWjx3pS0r2Lqg/")), true);
+  assert.equal(shouldProxyToApi(`${readable}/extra`), false);
+  assert.equal(shouldRedirectOpenHostToCanonical("open.moviecaveapp.com", readable), true);
+  assert.equal(shouldRedirectOpenHostToCanonical("moviecaveapp.com", readable), false);
+  assert.equal(buildCanonicalRedirect(readable, "?a=1"), `https://moviecaveapp.com${readable}?a=1`);
+});
