@@ -11,6 +11,8 @@
 const CATALOG_PATH_PATTERN = /^\/(movie|tv)\/([^/?#]+)$/;
 const WATCHLIST_PATH_PATTERN = /^\/watchlist\/([^/?#]+)$/;
 const WATCH_ROOM_PATH_PATTERN = /^\/watch\/([^/?#]+)$/;
+// Personal invite landing page: /join/<code>. Codes are 8 letters and digits, the API checks the rest.
+const INVITE_PATH_PATTERN = /^\/join\/[A-Za-z0-9-]{8,12}$/;
 // Same token format as the API. Only these shapes are ever forwarded with a body.
 const WATCH_API_PATH_PATTERN = /^\/watch-api\/([A-Za-z0-9_-]{32,128})(?:\/(join|leave|votes|providers))?$/;
 const WATCH_API_POST_ACTIONS = new Set(["join", "leave", "votes"]);
@@ -106,6 +108,10 @@ async function proxyWatchApi(request, watchApi, apiOrigin) {
   return fetch(new Request(target.toString(), { method: watchApi.method, headers, body, redirect: "manual" }));
 }
 
+export function isInvitePath(pathname) {
+  return INVITE_PATH_PATTERN.test(pathname);
+}
+
 export function isProfilePath(pathname) {
   return PROFILE_PATH_PATTERN.test(pathname);
 }
@@ -130,6 +136,7 @@ export function shouldProxyToApi(pathname) {
     isDailyApiPath(pathname) ||
     isWatchRoomPath(pathname) ||
     isProfilePath(pathname) ||
+    isInvitePath(pathname) ||
     WELL_KNOWN_PATHS.has(pathname)
   );
 }
@@ -177,6 +184,20 @@ export function buildProxyHeaders(requestHeaders) {
   return headers;
 }
 
+/**
+ * The two invite pages count a visit only when a person opens them, not when a messenger builds a link
+ * preview, so they also get the User-Agent. Nothing else is added, and no other page sees it.
+ */
+export function buildInvitePageProxyHeaders(requestHeaders) {
+  const headers = buildProxyHeaders(requestHeaders);
+  const userAgent = requestHeaders.get("User-Agent");
+  if (userAgent) {
+    headers.set("User-Agent", userAgent.slice(0, 256));
+  }
+
+  return headers;
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -187,7 +208,7 @@ export default {
 
     if (
       host === appOpenHost &&
-      (isCatalogPath(pathname) || isWatchlistPath(pathname) || isWatchRoomPath(pathname) || isProfilePath(pathname))
+      (isCatalogPath(pathname) || isWatchlistPath(pathname) || isWatchRoomPath(pathname) || isProfilePath(pathname) || isInvitePath(pathname))
     ) {
       const canonicalUrl = `${canonicalOrigin}${pathname}${url.search}`;
       return Response.redirect(canonicalUrl, 302);
@@ -226,11 +247,13 @@ export default {
       const target = new URL(`${pathname}${url.search}`, apiOrigin.replace(/\/$/, ""));
       const proxied = new Request(target.toString(), {
         method: request.method,
-        headers: buildProxyHeaders(request.headers),
+        headers: isInvitePath(pathname) || isWatchRoomPath(pathname)
+          ? buildInvitePageProxyHeaders(request.headers)
+          : buildProxyHeaders(request.headers),
         redirect: "manual",
       });
       const upstream = await fetch(proxied);
-      if (isProfilePath(pathname)) {
+      if (isProfilePath(pathname) || isInvitePath(pathname)) {
         // Whatever the API answers (404 when the member never opted in or switched it off, 5xx
         // when it is down), a profile URL must never be indexed.
         const guarded = new Response(upstream.body, upstream);

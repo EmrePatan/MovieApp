@@ -42,6 +42,10 @@ pattern = "moviecaveapp.com/u/*"
 zone_name = "moviecaveapp.com"
 
 [[routes]]
+pattern = "moviecaveapp.com/join/*"
+zone_name = "moviecaveapp.com"
+
+[[routes]]
 pattern = "moviecaveapp.com/.well-known/*"
 zone_name = "moviecaveapp.com"
 

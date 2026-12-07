@@ -20,6 +20,7 @@ public sealed record PublicStoreLinks(string AppStoreUrl, string GooglePlayUrl, 
     public const string CampaignRoom = "web_room";
     public const string CampaignProfile = "web_profile";
     public const string CampaignDaily = "web_daily";
+    public const string CampaignInvite = "web_invite";
 
     private const string AppStoreHost = "apps.apple.com";
     private const string GooglePlayHost = "play.google.com";
@@ -61,9 +62,15 @@ public sealed record PublicStoreLinks(string AppStoreUrl, string GooglePlayUrl, 
     }
 
     /// <summary>Google Play link with the campaign in the install referrer (<c>utm_*</c> pairs).</summary>
-    public string GooglePlayLink(string campaign)
+    public string GooglePlayLink(string campaign, string? inviteCode = null)
     {
         var referrer = $"utm_source=moviecaveapp_web&utm_medium=web&utm_campaign={campaign}";
+        if (!string.IsNullOrEmpty(inviteCode))
+        {
+            // The app reads this once after the install and offers to join. Only a normalized code gets here.
+            referrer += "&invite=" + Uri.EscapeDataString(inviteCode);
+        }
+
         return AppendQuery(GooglePlayUrl, "referrer=" + Uri.EscapeDataString(referrer));
     }
 
@@ -85,7 +92,7 @@ public sealed record PublicStoreLinks(string AppStoreUrl, string GooglePlayUrl, 
     }
 
     /// <summary>Store buttons as anchor tags, one per configured store. Empty when neither store is set.</summary>
-    public string RenderButtons(string campaign, string cssClass)
+    public string RenderButtons(string campaign, string cssClass, string? inviteCode = null)
     {
         var classAttribute = cssClass.Length > 0 ? $" class=\"{WebUtility.HtmlEncode(cssClass)}\"" : string.Empty;
         var html = new StringBuilder();
@@ -98,7 +105,7 @@ public sealed record PublicStoreLinks(string AppStoreUrl, string GooglePlayUrl, 
         if (HasGooglePlay)
         {
             html.Append("<a").Append(classAttribute).Append(" href=\"")
-                .Append(WebUtility.HtmlEncode(GooglePlayLink(campaign))).Append("\">Google Play</a>");
+                .Append(WebUtility.HtmlEncode(GooglePlayLink(campaign, inviteCode))).Append("\">Google Play</a>");
         }
 
         return html.ToString();

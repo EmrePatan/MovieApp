@@ -2,6 +2,7 @@ using System.Net;
 using System.Security.Cryptography;
 using MovieApp.Application.Configuration;
 using MovieApp.Application.Services.CatalogShare;
+using MovieApp.Application.Services.InviteCodes;
 
 namespace MovieApp.Api.CatalogShare;
 
@@ -28,7 +29,8 @@ internal static class WatchRoomPageRenderer
         string language,
         CatalogShareOptions options,
         string nonce,
-        PublicStoreLinks stores)
+        PublicStoreLinks stores,
+        string? inviteCode = null)
     {
         var turkish = language == "tr";
         var htmlLanguage = turkish ? "tr" : "en";
@@ -41,13 +43,17 @@ internal static class WatchRoomPageRenderer
         var publicBaseUrl = options.PublicWebBaseUrl.TrimEnd('/');
         var image = $"{publicBaseUrl}/assets/images/watch-room-invite.jpg";
         var pageUrl = $"{publicBaseUrl}/watch/{token}";
-        var storeButtons = stores.RenderButtons(PublicStoreLinks.CampaignRoom, string.Empty);
+        var storeButtons = stores.RenderButtons(PublicStoreLinks.CampaignRoom, string.Empty, inviteCode);
 
         // An installed version without the room screen cannot open this, so it waits for the same switch
         // as universal links.
         var openAppLink = options.WatchRoomAppLinksEnabled
             ? $"<a href=\"{Encode($"{options.CustomUrlScheme}://watch/{token}")}\">{Encode(openApp)}</a>"
             : string.Empty;
+
+        var codeLine = string.IsNullOrEmpty(inviteCode)
+            ? string.Empty
+            : $"<p class=\"invite-code\">{Encode(turkish ? "Davet kodun" : "Your invite code")}: <strong>{Encode(InviteCodeFormat.Display(inviteCode))}</strong></p>";
 
         return $$"""
             <!DOCTYPE html>
@@ -80,7 +86,7 @@ internal static class WatchRoomPageRenderer
             <img src="/assets/images/movie-cave-logo.png" alt="Movie Cave" />
             <div class="links">{{openAppLink}}<a id="store-link" href="{{Encode(publicBaseUrl)}}/app">{{Encode(getApp)}}</a>{{storeButtons}}</div>
             </header>
-            <p id="notice" role="status"></p>
+            {{codeLine}}<p id="notice" role="status"></p>
             <main id="room" data-token="{{Encode(token)}}" data-image-base="{{Encode(options.ImageCdnBaseUrl.TrimEnd('/'))}}"></main>
             </div>
             <script nonce="{{nonce}}">{{Script}}</script>

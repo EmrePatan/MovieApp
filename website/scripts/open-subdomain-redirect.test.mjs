@@ -2,12 +2,14 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   buildDailyApiProxyHeaders,
+  buildInvitePageProxyHeaders,
   buildProxyHeaders,
   canProxyDailyApiMethod,
   canProxyPublicMethod,
   isCatalogPath,
   isDailyApiBodyTooLarge,
   isDailyApiPath,
+  isInvitePath,
   isProfilePath,
   isWatchlistPath,
   normalizePublicPath,
@@ -182,6 +184,20 @@ test("public profile paths proxy to the API and redirect from the open host", ()
   assert.equal(shouldProxyToApi("/u/" + "a".repeat(65)), false);
   assert.equal(shouldRedirectOpenHostToCanonical("open.moviecaveapp.com", "/u/ayse_d"), true);
   assert.equal(shouldRedirectOpenHostToCanonical("moviecaveapp.com", "/u/ayse_d"), false);
+});
+
+test("invite landing page proxies to the API and only invite pages see the User-Agent", () => {
+  assert.equal(isInvitePath("/join/ABCD2345"), true);
+  assert.equal(shouldProxyToApi("/join/ABCD2345"), true);
+  assert.equal(shouldProxyToApi("/join/ABCD-2345"), true);
+  assert.equal(shouldProxyToApi("/join/ABC"), false);
+  assert.equal(shouldProxyToApi("/join/ABCD2345/extra"), false);
+  assert.equal(shouldProxyToApi("/join"), false);
+
+  const source = new Headers({ "User-Agent": "WhatsApp/2.23", Cookie: "session=secret", Accept: "text/html" });
+  assert.equal(buildInvitePageProxyHeaders(source).get("User-Agent"), "WhatsApp/2.23");
+  assert.equal(buildInvitePageProxyHeaders(source).get("Cookie"), null);
+  assert.equal(buildProxyHeaders(source).get("User-Agent"), null);
 });
 
 test("readable catalog paths proxy to the API and redirect from the open host like GUID paths", () => {
