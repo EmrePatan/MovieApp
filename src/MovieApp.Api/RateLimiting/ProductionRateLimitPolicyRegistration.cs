@@ -94,6 +94,26 @@ internal static class ProductionRateLimitPolicyRegistration
             watchRoomOptions.VoteWindowMinutes,
             WatchRoomPartitionKeyFactory.Create);
 
+        var inviteCodeOptions = configuration
+            .GetSection(InviteCodeRateLimitOptions.SectionName)
+            .Get<InviteCodeRateLimitOptions>() ?? new InviteCodeRateLimitOptions();
+
+        AddWatchRoomPolicy(
+            InviteCodeRateLimitPolicies.Create,
+            inviteCodeOptions.CreatePermitLimit,
+            inviteCodeOptions.CreateWindowMinutes,
+            AccountPartitionKeyFactory.Create);
+        AddWatchRoomPolicy(
+            InviteCodeRateLimitPolicies.Claim,
+            inviteCodeOptions.ClaimPermitLimit,
+            inviteCodeOptions.ClaimWindowMinutes,
+            AccountPartitionKeyFactory.Create);
+        AddWatchRoomPolicy(
+            InviteCodeRateLimitPolicies.Resolve,
+            inviteCodeOptions.ResolvePermitLimit,
+            inviteCodeOptions.ResolveWindowMinutes,
+            context => $"{ClientIpResolver.GetClientIpAddress(context)}:{InviteCodeRateLimitPolicies.Resolve}");
+
         var publicProfileOptions = configuration
             .GetSection(PublicProfileRateLimitOptions.SectionName)
             .Get<PublicProfileRateLimitOptions>() ?? new PublicProfileRateLimitOptions();

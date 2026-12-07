@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using MovieApp.Application.Configuration;
 using MovieApp.Application.Services.CatalogShare;
+using MovieApp.Application.Services.InviteCodes;
 using MovieApp.Application.Services.Localization;
 using MovieApp.Application.Services.WatchlistShare;
 
@@ -24,6 +25,7 @@ public static class CatalogShareEndpointRouteBuilderExtensions
         endpoints.MapGet("/watchlist/{token}", HandleWatchlistSharePageAsync);
         endpoints.MapGet("/daily", HandleDailyGuessPage);
         endpoints.MapGet("/watch/{token}", HandleWatchRoomPage);
+        endpoints.MapGet("/join/{code}", HandleInviteLandingPageAsync);
         endpoints.MapGet("/u/{handle}", HandlePublicProfilePageAsync);
         endpoints.MapGet("/u/{handle}/og.png", HandlePublicProfileOgImageAsync);
         endpoints.MapGet(AppleAppSiteAssociationPath, HandleAppleAppSiteAssociation);
@@ -242,9 +244,10 @@ public static class CatalogShareEndpointRouteBuilderExtensions
     }
 
     /// <summary>The page is the same for every valid-looking token; the API decides whether a room exists.</summary>
-    private static IResult HandleWatchRoomPage(
+    private static async Task<IResult> HandleWatchRoomPage(
         string token,
         HttpContext httpContext,
+        [FromServices] IInviteCodeService inviteCodes,
         [FromServices] IOptions<CatalogShareOptions> catalogShareOptions,
         [FromServices] IOptions<MobileAppConfigOptions> mobileAppConfigOptions,
         [FromServices] CatalogPublicSharePageRenderer notFoundRenderer)
@@ -267,9 +270,88 @@ public static class CatalogShareEndpointRouteBuilderExtensions
         headers["X-Robots-Tag"] = "noindex, nofollow";
 
         var stores = PublicStoreLinks.From(mobileAppConfigOptions.Value, catalogShareOptions.Value);
+        var inviteCode = await ResolveRoomInviteCodeAsync(httpContext, token, inviteCodes);
         return Results.Content(
-            WatchRoomPageRenderer.Render(token, language, catalogShareOptions.Value, nonce, stores),
+            WatchRoomPageRenderer.Render(token, language, catalogShareOptions.Value, nonce, stores, inviteCode),
             "text/html; charset=utf-8");
+    }
+
+    /// <summary>
+    /// The room link may carry <c>?c=CODE</c>. It only shows when it is a live room code for this very room,
+    /// so a made-up or reused code never appears on someone else's page. Link preview bots are not counted.
+    /// </summary>
+    private static async Task<string?> ResolveRoomInviteCodeAsync(
+        HttpContext httpContext,
+        string token,
+        IInviteCodeService inviteCodes)
+    {
+        var raw = httpContext.Request.Query["c"].ToString();
+        if (raw.Length == 0)
+        {
+            return null;
+        }
+
+        var preview = await inviteCodes.PreviewAsync(raw, httpContext.RequestAborted);
+        if (preview is not { Kind: InviteCodeKinds.Room } || !string.Equals(preview.RoomToken, token, StringComparison.Ordinal))
+        {
+            return null;
+        }
+
+        // Count the open only for the room this code belongs to, so a code of another kind or room is not inflated.
+        if (!IsLinkPreviewBot(httpContext))
+        {
+            await inviteCodes.RecordOpenedAsync(raw, httpContext.RequestAborted);
+        }
+
+        return preview.Code;
+    }
+
+    private static async Task<IResult> HandleInviteLandingPageAsync(
+        string code,
+        HttpContext httpContext,
+        [FromServices] IInviteCodeService inviteCodes,
+        [FromServices] IOptions<CatalogShareOptions> catalogShareOptions,
+        [FromServices] IOptions<MobileAppConfigOptions> mobileAppConfigOptions,
+        [FromServices] CatalogPublicSharePageRenderer notFoundRenderer)
+    {
+        var preview = IsLinkPreviewBot(httpContext)
+            ? await inviteCodes.PreviewAsync(code, httpContext.RequestAborted)
+            : await inviteCodes.RecordOpenedAsync(code, httpContext.RequestAborted);
+        if (preview is null)
+        {
+            return NotFoundHtml(httpContext, notFoundRenderer);
+        }
+
+        var nonce = InviteLandingPageRenderer.CreateNonce();
+        var language = ResolveContentLocale(httpContext).StartsWith("tr", StringComparison.OrdinalIgnoreCase)
+            ? "tr"
+            : "en";
+        var headers = httpContext.Response.Headers;
+        headers.CacheControl = "no-store";
+        headers.Vary = "Accept-Language";
+        headers.ContentSecurityPolicy = InviteLandingPageRenderer.ContentSecurityPolicy(nonce);
+        headers["Referrer-Policy"] = "no-referrer";
+        headers.XContentTypeOptions = "nosniff";
+        headers["X-Robots-Tag"] = "noindex, nofollow";
+
+        var stores = PublicStoreLinks.From(mobileAppConfigOptions.Value, catalogShareOptions.Value);
+        return Results.Content(
+            InviteLandingPageRenderer.Render(preview, language, catalogShareOptions.Value, nonce, stores),
+            "text/html; charset=utf-8");
+    }
+
+    private static readonly string[] LinkPreviewAgents =
+    [
+        "bot", "crawler", "spider", "preview", "facebookexternalhit", "whatsapp", "slack", "telegram", "discord",
+        "skype", "linkedin", "embedly", "pinterest", "vkshare",
+    ];
+
+    /// <summary>Messengers fetch a link the moment it is pasted. That is not a person opening it.</summary>
+    private static bool IsLinkPreviewBot(HttpContext httpContext)
+    {
+        var agent = httpContext.Request.Headers.UserAgent.ToString();
+        return agent.Length == 0
+            || LinkPreviewAgents.Any(marker => agent.Contains(marker, StringComparison.OrdinalIgnoreCase));
     }
 
     private static IResult HandleAppleAppSiteAssociation([FromServices] IOptions<CatalogShareOptions> options)
@@ -288,7 +370,7 @@ public static class CatalogShareEndpointRouteBuilderExtensions
                         {
                             ["appID"] = $"{teamId}.com.movieapp.mobile",
                             ["paths"] = options.Value.WatchRoomAppLinksEnabled
-                                ? new[] { "/movie/*", "/tv/*", "/watchlist/*", "/watch/*", "/u/*" }
+                                ? new[] { "/movie/*", "/tv/*", "/watchlist/*", "/watch/*", "/u/*", "/join/*" }
                                 : new[] { "/movie/*", "/tv/*", "/watchlist/*", "/u/*" },
                         },
                     },

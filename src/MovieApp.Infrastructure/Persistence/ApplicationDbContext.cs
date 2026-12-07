@@ -138,6 +138,10 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
 
     public DbSet<WatchRoomVote> WatchRoomVotes => Set<WatchRoomVote>();
 
+    public DbSet<InviteCode> InviteCodes => Set<InviteCode>();
+
+    public DbSet<InviteCodeClaim> InviteCodeClaims => Set<InviteCodeClaim>();
+
     public DbSet<WatchTogetherPost> WatchTogetherPosts => Set<WatchTogetherPost>();
 
     public DbSet<WatchTogetherPostFilm> WatchTogetherPostFilms => Set<WatchTogetherPostFilm>();

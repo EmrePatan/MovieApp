@@ -59,6 +59,43 @@ public static class ProductMetricNames
     /// <summary>Onboarding funnel: the flow reached its end, whatever was skipped on the way.</summary>
     public const string OnboardingCompleted = "onboarding_completed";
 
+
+    /// <summary>Invite funnel (invite_sent_room).</summary>
+    public const string InviteSentRoom = "invite_sent_room";
+
+    /// <summary>Invite funnel (invite_sent_watchlist).</summary>
+    public const string InviteSentWatchlist = "invite_sent_watchlist";
+
+    /// <summary>Invite funnel (invite_sent_profile).</summary>
+    public const string InviteSentProfile = "invite_sent_profile";
+
+    /// <summary>Invite funnel (invite_opened_room).</summary>
+    public const string InviteOpenedRoom = "invite_opened_room";
+
+    /// <summary>Invite funnel (invite_opened_watchlist).</summary>
+    public const string InviteOpenedWatchlist = "invite_opened_watchlist";
+
+    /// <summary>Invite funnel (invite_opened_profile).</summary>
+    public const string InviteOpenedProfile = "invite_opened_profile";
+
+    /// <summary>Invite funnel (invite_installed_room).</summary>
+    public const string InviteInstalledRoom = "invite_installed_room";
+
+    /// <summary>Invite funnel (invite_installed_watchlist).</summary>
+    public const string InviteInstalledWatchlist = "invite_installed_watchlist";
+
+    /// <summary>Invite funnel (invite_installed_profile).</summary>
+    public const string InviteInstalledProfile = "invite_installed_profile";
+
+    /// <summary>Invite funnel (invite_joined_room).</summary>
+    public const string InviteJoinedRoom = "invite_joined_room";
+
+    /// <summary>Invite funnel (invite_joined_watchlist).</summary>
+    public const string InviteJoinedWatchlist = "invite_joined_watchlist";
+
+    /// <summary>Invite funnel (invite_joined_profile).</summary>
+    public const string InviteJoinedProfile = "invite_joined_profile";
+
     /// <summary>Legacy mobile metric retained for backward-compatible increments.</summary>
     public const string PickSomethingUsed = "pick_something_used";
 
@@ -100,9 +137,24 @@ public static class ProductMetricNames
         OnboardingTasteSkipped,
         OnboardingSkippedAll,
         OnboardingCompleted,
+        InviteSentRoom,
+        InviteSentWatchlist,
+        InviteSentProfile,
+        InviteOpenedRoom,
+        InviteOpenedWatchlist,
+        InviteOpenedProfile,
+        InviteInstalledRoom,
+        InviteInstalledWatchlist,
+        InviteInstalledProfile,
+        InviteJoinedRoom,
+        InviteJoinedWatchlist,
+        InviteJoinedProfile,
         PickSomethingUsed,
         AiRecommendationsUsed,
     };
+
+    /// <summary>Metric name of one invite funnel stage ("sent", "opened", "installed", "joined") for a kind.</summary>
+    public static string Invite(string stage, string kind) => $"invite_{stage}_{kind}";
 
     public static bool IsAllowed(string? metricName) =>
         !string.IsNullOrWhiteSpace(metricName) && Allowed.Contains(metricName.Trim());

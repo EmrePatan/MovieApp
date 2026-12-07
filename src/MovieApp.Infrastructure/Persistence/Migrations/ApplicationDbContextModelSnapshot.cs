@@ -643,6 +643,66 @@ namespace MovieApp.Infrastructure.Persistence.Migrations
                     b.ToTable("genres", (string)null);
                 });
 
+            modelBuilder.Entity("MovieApp.Domain.Entities.InviteCode", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("ExpiresAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("InviterUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("OpenedCount")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Target")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.HasIndex("ExpiresAtUtc");
+
+                    b.HasIndex("InviterUserId", "Kind", "Target");
+
+                    b.ToTable("invite_codes", (string)null);
+                });
+
+            modelBuilder.Entity("MovieApp.Domain.Entities.InviteCodeClaim", b =>
+                {
+                    b.Property<Guid>("InviteCodeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("ClaimedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("InviteCodeId", "UserId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("invite_code_claims", (string)null);
+                });
+
             modelBuilder.Entity("MovieApp.Domain.Entities.Keyword", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3414,6 +3474,36 @@ namespace MovieApp.Infrastructure.Persistence.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("MovieApp.Domain.Entities.InviteCode", b =>
+                {
+                    b.HasOne("MovieApp.Domain.Entities.User", "InviterUser")
+                        .WithMany()
+                        .HasForeignKey("InviterUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("InviterUser");
+                });
+
+            modelBuilder.Entity("MovieApp.Domain.Entities.InviteCodeClaim", b =>
+                {
+                    b.HasOne("MovieApp.Domain.Entities.InviteCode", "InviteCode")
+                        .WithMany("Claims")
+                        .HasForeignKey("InviteCodeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("MovieApp.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("InviteCode");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("MovieApp.Domain.Entities.KeywordDisplayProfile", b =>
                 {
                     b.HasOne("MovieApp.Domain.Entities.Keyword", "Keyword")
@@ -4263,6 +4353,11 @@ namespace MovieApp.Infrastructure.Persistence.Migrations
                     b.Navigation("MovieGenres");
 
                     b.Navigation("TvShowGenres");
+                });
+
+            modelBuilder.Entity("MovieApp.Domain.Entities.InviteCode", b =>
+                {
+                    b.Navigation("Claims");
                 });
 
             modelBuilder.Entity("MovieApp.Domain.Entities.Keyword", b =>
