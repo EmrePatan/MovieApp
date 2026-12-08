@@ -1,7 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using MovieApp.Domain.Entities;
-using MovieApp.Domain.Enums;
 using MovieApp.Infrastructure.Persistence;
 
 namespace MovieApp.IntegrationTests.DailyGuess;
@@ -41,11 +40,7 @@ public sealed class DailyGuessApiFixture : IAsyncLifetime
         var genre = new Genre { Id = Guid.NewGuid(), Name = "Drama", CreatedAt = DateTime.UtcNow };
         context.Genres.Add(genre);
 
-        var actors = Enumerable.Range(1, 3)
-            .Select(index => new Person { Id = Guid.NewGuid(), Name = $"Actor {index}", CreatedAt = DateTime.UtcNow, UpdatedAt = DateTime.UtcNow })
-            .ToList();
-        context.People.AddRange(actors);
-
+        // No people rows: the production catalog stores none, so puzzles must not depend on them.
         for (var index = 1; index <= count; index++)
         {
             var movie = new Movie
@@ -68,16 +63,6 @@ public sealed class DailyGuessApiFixture : IAsyncLifetime
             };
             context.Movies.Add(movie);
             context.MovieGenres.Add(new MovieGenre { MovieId = movie.Id, GenreId = genre.Id });
-            foreach (var actor in actors)
-            {
-                context.MoviePeople.Add(new MoviePerson
-                {
-                    MovieId = movie.Id,
-                    PersonId = actor.Id,
-                    CreditType = CreditType.Cast,
-                    Character = "Someone",
-                });
-            }
         }
 
         await context.SaveChangesAsync();

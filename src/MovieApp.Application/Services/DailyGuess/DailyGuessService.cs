@@ -1,7 +1,10 @@
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using MovieApp.Application.Abstractions.Persistence;
 using MovieApp.Application.Configuration;
 using MovieApp.Application.Exceptions;
+using MovieApp.Application.Models.Credits;
+using MovieApp.Application.Services.Movies;
 using MovieApp.Domain.Entities;
 using MovieApp.Domain.Enums;
 
@@ -10,9 +13,20 @@ namespace MovieApp.Application.Services.DailyGuess;
 public sealed class DailyGuessService(
     IDailyPuzzleRepository repository,
     IDailyPuzzleImageService images,
+    IGetMovieCreditsService movieCredits,
     IOptions<DailyGuessOptions> options,
-    TimeProvider timeProvider) : IDailyGuessService
+    TimeProvider timeProvider,
+    ILogger<DailyGuessService> logger) : IDailyGuessService
 {
+    private const int CastClueSize = 3;
+    private const int DirectorClueSize = 2;
+    private const int FactsStage = 3;
+
+    private static readonly Action<ILogger, Guid, Exception?> LogCreditsUnavailable = LoggerMessage.Define<Guid>(
+        LogLevel.Warning,
+        new EventId(1, nameof(LogCreditsUnavailable)),
+        "Credits unavailable for daily puzzle film {MovieId}; showing the game without them.");
+
     private const int SearchLimit = 8;
     private const int MinSearchLength = 2;
     private const int MaxSearchLength = 80;
@@ -246,10 +260,13 @@ public sealed class DailyGuessService(
         int unlocked,
         CancellationToken cancellationToken)
     {
+        // The catalog does not store credits, so they come from the provider (cached) once a clue needs them.
+        var credits = unlocked >= FactsStage ? await LoadCreditsAsync(puzzle.MovieId, cancellationToken) : null;
+
         var clues = new List<DailyGuessClue>(unlocked);
         for (var stage = 1; stage <= unlocked; stage++)
         {
-            var clue = await BuildClueAsync(puzzle, stage, cancellationToken);
+            var clue = await BuildClueAsync(puzzle, credits, stage, cancellationToken);
             if (clue is not null)
             {
                 clues.Add(clue);
@@ -259,10 +276,48 @@ public sealed class DailyGuessService(
         return clues;
     }
 
+    private async Task<CreditsResult?> LoadCreditsAsync(Guid movieId, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await movieCredits.GetCreditsAsync(movieId, cancellationToken);
+        }
+#pragma warning disable CA1031 // Two hints are not worth failing the whole game over.
+        catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
+#pragma warning restore CA1031
+        {
+            LogCreditsUnavailable(logger, movieId, exception);
+            return null;
+        }
+    }
+
+    private static DailyGuessClue? BuildCastClue(CreditsResult? credits, int stage)
+    {
+        var names = credits?.Cast
+            .OrderBy(member => member.Order)
+            .Select(member => member.Name)
+            .Distinct()
+            .Take(CastClueSize)
+            .ToList();
+
+        // No names means no clue: an empty card would look broken.
+        return names is { Count: > 0 } ? new DailyGuessClue(stage, DailyGuessClueKind.Cast, Values: names) : null;
+    }
+
+    private static List<string> DirectorsOf(CreditsResult? credits) =>
+        credits?.Crew
+            .Where(member => member.Jobs.Contains("Director"))
+            .Select(member => member.Name)
+            .Distinct()
+            .Take(DirectorClueSize)
+            .ToList()
+        ?? [];
+
     // Hardest to easiest: a scene you can barely read, the kind of film, hard facts, who is in it, a clearer
     // scene, and finally the plot with the title blanked out.
     private async Task<DailyGuessClue?> BuildClueAsync(
         DailyPuzzleMovie puzzle,
+        CreditsResult? credits,
         int stage,
         CancellationToken cancellationToken) =>
         stage switch
@@ -276,11 +331,11 @@ public sealed class DailyGuessService(
             3 => new DailyGuessClue(
                 stage,
                 DailyGuessClueKind.Facts,
-                Values: puzzle.Directors,
+                Values: DirectorsOf(credits),
                 Number: puzzle.RuntimeMinutes,
                 CountryCode: puzzle.CountryCode,
                 LanguageCode: puzzle.LanguageCode),
-            4 => new DailyGuessClue(stage, DailyGuessClueKind.Cast, Values: puzzle.Cast),
+            4 => BuildCastClue(credits, stage),
             5 => await BuildSceneClueAsync(puzzle, stage, EasierSceneLevel, cancellationToken),
             6 => new DailyGuessClue(
                 stage,
