@@ -105,6 +105,58 @@ public sealed class AuthApiTests(AuthApiFixture fixture)
     }
 
     [Fact]
+    public async Task WebClientKeepsRefreshTokenInHttpOnlyCookie()
+    {
+        await fixture.ResetAsync();
+
+        var email = $"web-{Guid.NewGuid():N}@example.com";
+        await AuthIntegrationHelpers.RegisterUserAsync(_client, email);
+        await AuthIntegrationHelpers.VerifyLatestEmailAndGetAccessTokenAsync(
+            _client,
+            fixture.Factory.EmailSender);
+
+        HttpRequestMessage WebRequest(string path, object body, string? cookie = null, string origin = "https://app.example.com")
+        {
+            var request = new HttpRequestMessage(HttpMethod.Post, path) { Content = JsonContent.Create(body) };
+            request.Headers.Add("X-Client", "web");
+            request.Headers.Add("Origin", origin);
+            if (cookie is not null)
+            {
+                request.Headers.Add("Cookie", cookie);
+            }
+
+            return request;
+        }
+
+        static string CookiePair(HttpResponseMessage response) =>
+            response.Headers.GetValues("Set-Cookie").Single(c => c.StartsWith("movieapp_rt=", StringComparison.Ordinal))
+                .Split(';')[0];
+
+        var login = await _client.SendAsync(WebRequest("/api/auth/login", new LoginRequest(email, "StrongPassword123")));
+        Assert.Equal(HttpStatusCode.OK, login.StatusCode);
+        var loginPayload = await login.Content.ReadFromJsonAsync<AuthResponse>();
+        Assert.NotNull(loginPayload);
+        Assert.Equal(string.Empty, loginPayload.RefreshToken);
+        var loginCookie = CookiePair(login);
+        Assert.Contains(login.Headers.GetValues("Set-Cookie"), c => c.Contains("httponly", StringComparison.OrdinalIgnoreCase));
+
+        var refresh = await _client.SendAsync(WebRequest("/api/auth/refresh", new RefreshTokenRequest(), loginCookie));
+        Assert.Equal(HttpStatusCode.OK, refresh.StatusCode);
+        var refreshedCookie = CookiePair(refresh);
+        Assert.NotEqual(loginCookie, refreshedCookie);
+
+        var untrustedOrigin = await _client.SendAsync(
+            WebRequest("/api/auth/refresh", new RefreshTokenRequest(), refreshedCookie, "https://evil.example"));
+        Assert.Equal(HttpStatusCode.Unauthorized, untrustedOrigin.StatusCode);
+
+        var logout = await _client.SendAsync(WebRequest("/api/auth/logout", new LogoutRequest(), refreshedCookie));
+        Assert.Equal(HttpStatusCode.NoContent, logout.StatusCode);
+
+        var afterLogout = await _client.SendAsync(WebRequest("/api/auth/refresh", new RefreshTokenRequest(), refreshedCookie));
+        Assert.Equal(HttpStatusCode.Unauthorized, afterLogout.StatusCode);
+    }
+
+    [Fact]
     public async Task RegisterDuplicateEmailReturnsSameSuccessResponseAsInitialRegistration()
     {
         await fixture.ResetAsync();
