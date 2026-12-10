@@ -5,6 +5,7 @@ using MovieApp.Api.Errors;
 using MovieApp.Api.Localization;
 using MovieApp.Api.Mapping;
 using MovieApp.Api.RateLimiting;
+using MovieApp.Api.Auth;
 using MovieApp.Application.Exceptions;
 using MovieApp.Application.Services.Identity;
 using MovieApp.Contracts.Auth;
@@ -22,7 +23,8 @@ public sealed class AuthController(
     IResetPasswordService resetPasswordService,
     IVerifyEmailService verifyEmailService,
     IResendVerificationService resendVerificationService,
-    IAuthenticationSessionService authenticationSessionService) : ControllerBase
+    IAuthenticationSessionService authenticationSessionService,
+    IWebSessionCookies webSessionCookies) : ControllerBase
 {
     [HttpPost("register")]
     [EnableRateLimiting(AuthRateLimitPolicies.Register)]
@@ -67,7 +69,7 @@ public sealed class AuthController(
                 AuthContractMapper.ToSocialAuthRequest(request),
                 cancellationToken);
 
-            return Ok(AuthContractMapper.ToAuthResponse(result));
+            return SessionOk(result);
         }
         catch (ValidationException exception)
         {
@@ -103,13 +105,31 @@ public sealed class AuthController(
         [FromBody] RefreshTokenRequest request,
         CancellationToken cancellationToken)
     {
+        var isWebClient = webSessionCookies.IsWebClient(Request);
+        var refreshToken = string.IsNullOrWhiteSpace(request.RefreshToken) && isWebClient
+            ? webSessionCookies.ReadRefreshToken(Request)
+            : request.RefreshToken;
+
+        if (string.IsNullOrWhiteSpace(refreshToken))
+        {
+            return Unauthorized(CreateProblemDetails(
+                StatusCodes.Status401Unauthorized,
+                "Authentication failed.",
+                "Refresh token is required."));
+        }
+
         try
         {
-            var result = await authenticationSessionService.RefreshAsync(request.RefreshToken, cancellationToken);
-            return Ok(AuthContractMapper.ToAuthResponse(result));
+            var result = await authenticationSessionService.RefreshAsync(refreshToken, cancellationToken);
+            return SessionOk(result);
         }
         catch (AuthenticationException exception)
         {
+            if (isWebClient)
+            {
+                webSessionCookies.Clear(Response);
+            }
+
             return Unauthorized(CreateProblemDetails(
                 StatusCodes.Status401Unauthorized,
                 "Authentication failed.",
@@ -125,7 +145,21 @@ public sealed class AuthController(
         [FromBody] LogoutRequest request,
         CancellationToken cancellationToken)
     {
-        await authenticationSessionService.RevokeRefreshTokenAsync(request.RefreshToken, cancellationToken);
+        var isWebClient = webSessionCookies.IsWebClient(Request);
+        var refreshToken = string.IsNullOrWhiteSpace(request.RefreshToken) && isWebClient
+            ? webSessionCookies.ReadRefreshToken(Request)
+            : request.RefreshToken;
+
+        if (!string.IsNullOrWhiteSpace(refreshToken))
+        {
+            await authenticationSessionService.RevokeRefreshTokenAsync(refreshToken, cancellationToken);
+        }
+
+        if (isWebClient)
+        {
+            webSessionCookies.Clear(Response);
+        }
+
         return NoContent();
     }
 
@@ -145,7 +179,7 @@ public sealed class AuthController(
                 AuthContractMapper.ToLoginUserRequest(request),
                 cancellationToken);
 
-            return Ok(AuthContractMapper.ToAuthResponse(result));
+            return SessionOk(result);
         }
         catch (ValidationException exception)
         {
@@ -186,7 +220,7 @@ public sealed class AuthController(
                 AuthContractMapper.ToVerifyEmailRequest(request),
                 cancellationToken);
 
-            return Ok(AuthContractMapper.ToAuthResponse(result));
+            return SessionOk(result);
         }
         catch (ValidationException exception)
         {
@@ -301,6 +335,22 @@ public sealed class AuthController(
                 "User not found.",
                 exception.Message));
         }
+    }
+
+    /// <summary>
+    /// Web clients get the refresh token in an HttpOnly cookie and an empty token in the body.
+    /// Other clients keep the token in the body.
+    /// </summary>
+    private ActionResult<AuthResponse> SessionOk(Application.Models.Identity.AuthenticationResult result)
+    {
+        var response = AuthContractMapper.ToAuthResponse(result);
+        if (!webSessionCookies.IsWebClient(Request))
+        {
+            return Ok(response);
+        }
+
+        webSessionCookies.WriteRefreshToken(Response, result.RefreshToken, result.RefreshTokenExpiresAt);
+        return Ok(response with { RefreshToken = string.Empty });
     }
 
     private static ProblemDetails CreateProblemDetails(

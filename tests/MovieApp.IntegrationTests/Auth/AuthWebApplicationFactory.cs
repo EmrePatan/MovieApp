@@ -33,6 +33,8 @@ public sealed class AuthWebApplicationFactory : WebApplicationFactory<Program>
             configuration["Redis:ConnectionString"] = string.Empty;
             configuration["Redis:InstanceName"] = "MovieApp:";
             configuration["MovieProviders:Provider"] = "Fake";
+            configuration["Cors:Enabled"] = "true";
+            configuration["Cors:AllowedOrigins:0"] = "https://app.example.com";
             configuration["Authentication:PasswordReset:TokenLifetimeMinutes"] = "60";
             configuration["Authentication:PasswordReset:BaseUrl"] = "movieapp://reset-password";
             configuration["Authentication:EmailVerification:TokenLifetimeMinutes"] = "1440";
