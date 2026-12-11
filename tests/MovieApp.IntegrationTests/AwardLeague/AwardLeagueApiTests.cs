@@ -247,7 +247,7 @@ public sealed class AwardLeagueApiTests(AwardLeagueApiFixture fixture) : IClassF
 
         var board = await LeaderboardAsync(players[1].Client, "global");
         Assert.Equal(4, board.PlayerCount);
-        Assert.Equal(new[] { 1, 2, 2, 4 }, board.Entries.Select(entry => entry.Rank));
+        Assert.Equal([1, 2, 2, 4], board.Entries.Select(entry => entry.Rank));
         Assert.Equal(2, board.Me!.Rank);
         Assert.Single(board.Entries, entry => entry.IsMe);
 
