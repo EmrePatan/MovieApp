@@ -186,6 +186,7 @@ public static class DependencyInjection
         services.AddScoped<MovieApp.Application.Services.LibraryImports.ILibraryImportRowProcessor, MovieApp.Application.Services.LibraryImports.LibraryImportRowProcessor>();
         services.AddScoped<MovieApp.Application.Services.LibraryImports.ILibraryImportJobRunner, MovieApp.Application.Services.LibraryImports.LibraryImportJobRunner>();
         services.AddScoped<MovieApp.Application.Services.LibraryImports.ILibraryImportJobService, MovieApp.Application.Services.LibraryImports.LibraryImportJobService>();
+        services.AddScoped<MovieApp.Application.Services.ShareIntake.ISharedLinkResolver, MovieApp.Application.Services.ShareIntake.SharedLinkResolver>();
         services.AddScoped<IWatchStatusBatchService, WatchStatusBatchService>();
 
         services.AddScoped<IMediaConnectionService, MediaConnectionService>();

@@ -141,6 +141,18 @@ internal static class ProductionRateLimitPolicyRegistration
                 publicProfileOptions.ResolveWindowMinutes,
                 context => $"{ClientIpResolver.GetClientIpAddress(context)}:{PublicProfileRateLimitPolicies.Resolve}"));
 
+        var shareIntakeOptions = configuration
+            .GetSection(ShareIntakeRateLimitOptions.SectionName)
+            .Get<ShareIntakeRateLimitOptions>() ?? new ShareIntakeRateLimitOptions();
+
+        rateLimiterOptions.AddPolicy(ShareIntakeRateLimitPolicies.Resolve, httpContext =>
+            DistributedRateLimitPolicyFactory.CreatePolicy(
+                httpContext,
+                ShareIntakeRateLimitPolicies.Resolve,
+                shareIntakeOptions.ResolvePermitLimit,
+                shareIntakeOptions.ResolveWindowMinutes,
+                AccountPartitionKeyFactory.Create));
+
         rateLimiterOptions.AddPolicy(SearchRateLimitPolicies.UnifiedSearch, httpContext =>
             DistributedRateLimitPolicyFactory.CreatePolicy(
                 httpContext,
