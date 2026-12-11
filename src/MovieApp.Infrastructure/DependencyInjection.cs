@@ -81,6 +81,7 @@ public static class DependencyInjection
         services.AddScoped<MovieApp.Application.Abstractions.Goals.IWatchGoalService, MovieApp.Infrastructure.Goals.WatchGoalService>();
         services.AddScoped<MovieApp.Application.Abstractions.Preferences.IWatchPlatformPreferencesService, MovieApp.Infrastructure.Preferences.WatchPlatformPreferencesService>();
         services.AddScoped<MovieApp.Application.Abstractions.Preferences.IPlatformCoverageService, MovieApp.Infrastructure.Preferences.PlatformCoverageService>();
+        services.AddScoped<MovieApp.Application.Abstractions.Preferences.ISubscriptionAuditService, MovieApp.Infrastructure.Preferences.SubscriptionAuditService>();
         services.AddScoped<MovieApp.Application.Abstractions.Onboarding.IOnboardingService, MovieApp.Infrastructure.Onboarding.OnboardingService>();
         services.AddScoped<MovieApp.Application.Services.WatchRooms.IWatchRoomService, MovieApp.Infrastructure.WatchRooms.WatchRoomService>();
         services.AddScoped<MovieApp.Application.Services.InviteCodes.IInviteCodeService, MovieApp.Infrastructure.InviteCodes.InviteCodeService>();
