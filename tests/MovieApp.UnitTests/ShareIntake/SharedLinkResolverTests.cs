@@ -40,7 +40,7 @@ public sealed class SharedLinkResolverTests
         var candidate = Assert.Single(result.Candidates);
         Assert.Equal((SharedLinkCandidateKind.Movie, "Heat", 1995, SharedLinkConfidence.Exact),
             (candidate.Kind, candidate.Title, candidate.Year, candidate.Confidence));
-        Assert.Equal(new[] { 949 }, _catalog.MovieTmdbRequests);
+        Assert.Equal([949], _catalog.MovieTmdbRequests);
     }
 
     [Fact]
@@ -141,7 +141,7 @@ public sealed class SharedLinkResolverTests
         Assert.Equal(SharedLinkResolver.MaxCandidates, result.Candidates.Count);
         Assert.All(result.Candidates, candidate => Assert.Equal(SharedLinkConfidence.Low, candidate.Confidence));
         // Same-year results first, movie and show results interleaved, then provider order.
-        Assert.Equal(new[] { "Heat Seekers", "Heatwave", "Heat Wave" }, result.Candidates.Select(candidate => candidate.Title));
+        Assert.Equal(["Heat Seekers", "Heatwave", "Heat Wave"], result.Candidates.Select(candidate => candidate.Title));
         Assert.Equal("Heatt", result.Query);
     }
 
@@ -203,7 +203,7 @@ public sealed class SharedLinkResolverTests
             PublicWebBaseUrl = "https://moviecaveapp.com",
         });
 
-        Assert.Equal(new[] { "moviecaveapp.com", "open.moviecaveapp.com" }, hosts.Order());
+        Assert.Equal(["moviecaveapp.com", "open.moviecaveapp.com"], hosts.Order());
         Assert.Empty(SharedLinkResolver.OwnHosts(new CatalogShareOptions()));
     }
 
@@ -216,7 +216,7 @@ public sealed class SharedLinkResolverTests
         public List<string> Searches { get; } = [];
 
         public int? GetTmdbId(string externalId) =>
-            externalId.StartsWith("tmdb-", StringComparison.Ordinal) ? int.Parse(externalId[5..]) : null;
+            externalId.StartsWith("tmdb-", StringComparison.Ordinal) ? int.Parse(externalId[5..], System.Globalization.CultureInfo.InvariantCulture) : null;
 
         public string ToExternalId(int tmdbId) => $"tmdb-{tmdbId}";
 
