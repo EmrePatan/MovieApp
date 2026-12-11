@@ -578,7 +578,7 @@ public sealed class AwardEventAdminService(
         }
     }
 
-    private Task RequestScoringAsync(Guid eventId, CancellationToken cancellationToken) =>
+    private Task<int> RequestScoringAsync(Guid eventId, CancellationToken cancellationToken) =>
         dbContext.Database.ExecuteSqlInterpolatedAsync(
             $"""UPDATE award_events SET "ScoringRequestedAtUtc" = clock_timestamp() WHERE "Id" = {eventId}""",
             cancellationToken);

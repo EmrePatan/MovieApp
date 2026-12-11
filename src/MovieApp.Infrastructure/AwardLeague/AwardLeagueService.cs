@@ -302,7 +302,7 @@ public sealed class AwardLeagueService(
     }
 
     private async Task<Dictionary<Guid, AwardMyResult>> LoadMyResultsAsync(
-        IReadOnlyCollection<Guid> eventIds,
+        List<Guid> eventIds,
         Guid userId,
         CancellationToken cancellationToken)
     {
