@@ -1,0 +1,193 @@
+{
+  "slug": "bafta-2027",
+  "name": "80th British Academy Film Awards",
+  "ceremonyAtUtc": "2027-02-21T19:00:00Z",
+  "predictionsLockAtUtc": "2027-02-21T18:00:00Z",
+  "categories": [
+    {
+      "key": "best-film",
+      "name": "Best Film",
+      "points": 1,
+      "kind": "work",
+      "nominees": []
+    },
+    {
+      "key": "outstanding-british-film",
+      "name": "Outstanding British Film",
+      "points": 1,
+      "kind": "work",
+      "nominees": []
+    },
+    {
+      "key": "best-director",
+      "name": "Best Director",
+      "points": 1,
+      "kind": "person",
+      "nominees": []
+    },
+    {
+      "key": "best-actress",
+      "name": "Best Leading Actress",
+      "points": 1,
+      "kind": "person",
+      "nominees": []
+    },
+    {
+      "key": "best-actor",
+      "name": "Best Leading Actor",
+      "points": 1,
+      "kind": "person",
+      "nominees": []
+    },
+    {
+      "key": "best-supporting-actress",
+      "name": "Best Supporting Actress",
+      "points": 1,
+      "kind": "person",
+      "nominees": []
+    },
+    {
+      "key": "best-supporting-actor",
+      "name": "Best Supporting Actor",
+      "points": 1,
+      "kind": "person",
+      "nominees": []
+    },
+    {
+      "key": "best-original-screenplay",
+      "name": "Best Original Screenplay",
+      "points": 1,
+      "kind": "work",
+      "nominees": []
+    },
+    {
+      "key": "best-adapted-screenplay",
+      "name": "Best Adapted Screenplay",
+      "points": 1,
+      "kind": "work",
+      "nominees": []
+    },
+    {
+      "key": "best-film-not-in-english",
+      "name": "Best Film Not in the English Language",
+      "points": 1,
+      "kind": "work",
+      "nominees": []
+    },
+    {
+      "key": "best-documentary",
+      "name": "Best Documentary",
+      "points": 1,
+      "kind": "work",
+      "nominees": []
+    },
+    {
+      "key": "best-animated-film",
+      "name": "Best Animated Film",
+      "points": 1,
+      "kind": "work",
+      "nominees": []
+    },
+    {
+      "key": "best-childrens-family-film",
+      "name": "Best Children's & Family Film",
+      "points": 1,
+      "kind": "work",
+      "nominees": []
+    },
+    {
+      "key": "outstanding-british-debut",
+      "name": "Outstanding Debut by a British Writer, Director or Producer",
+      "points": 1,
+      "kind": "person",
+      "nominees": []
+    },
+    {
+      "key": "best-casting",
+      "name": "Best Casting",
+      "points": 1,
+      "kind": "work",
+      "nominees": []
+    },
+    {
+      "key": "best-cinematography",
+      "name": "Best Cinematography",
+      "points": 1,
+      "kind": "work",
+      "nominees": []
+    },
+    {
+      "key": "best-film-editing",
+      "name": "Best Editing",
+      "points": 1,
+      "kind": "work",
+      "nominees": []
+    },
+    {
+      "key": "best-production-design",
+      "name": "Best Production Design",
+      "points": 1,
+      "kind": "work",
+      "nominees": []
+    },
+    {
+      "key": "best-costume-design",
+      "name": "Best Costume Design",
+      "points": 1,
+      "kind": "work",
+      "nominees": []
+    },
+    {
+      "key": "best-makeup-hairstyling",
+      "name": "Best Make Up & Hair",
+      "points": 1,
+      "kind": "work",
+      "nominees": []
+    },
+    {
+      "key": "best-original-score",
+      "name": "Best Original Score",
+      "points": 1,
+      "kind": "work",
+      "nominees": []
+    },
+    {
+      "key": "best-sound",
+      "name": "Best Sound",
+      "points": 1,
+      "kind": "work",
+      "nominees": []
+    },
+    {
+      "key": "best-visual-effects",
+      "name": "Best Special Visual Effects",
+      "points": 1,
+      "kind": "work",
+      "nominees": []
+    },
+    {
+      "key": "best-british-short-animation",
+      "name": "Best British Short Animation",
+      "points": 1,
+      "kind": "work",
+      "nominees": []
+    },
+    {
+      "key": "best-british-short-film",
+      "name": "Best British Short Film",
+      "points": 1,
+      "kind": "work",
+      "nominees": []
+    },
+    {
+      "key": "rising-star",
+      "name": "EE Rising Star Award",
+      "points": 1,
+      "kind": "person",
+      "nominees": []
+    }
+  ],
+  "warnings": [
+    "Ceremony date is a placeholder (no announcement and no Wikidata item yet). Confirm before opening."
+  ]
+}

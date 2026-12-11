@@ -218,6 +218,13 @@ public sealed class HangfireRecurringBackgroundJobRegistrar(
             Cron.Hourly(),
             UtcOptions);
 
+        // Always on: cheap when no event is due, and a stuck lock or a stale score is visible to members.
+        recurringJobManager.AddOrUpdate<AwardLeagueScoringJob>(
+            RecurringJobIds.AwardLeagueScoring,
+            job => job.ExecuteAsync(),
+            Cron.MinuteInterval(10),
+            UtcOptions);
+
         if (backgroundJobs.NotificationInboxCleanupEnabled)
         {
             recurringJobManager.AddOrUpdate<NotificationInboxCleanupJob>(

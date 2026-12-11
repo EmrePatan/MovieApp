@@ -143,6 +143,16 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
 
     public DbSet<InviteCodeClaim> InviteCodeClaims => Set<InviteCodeClaim>();
 
+    public DbSet<AwardEvent> AwardEvents => Set<AwardEvent>();
+
+    public DbSet<AwardCategory> AwardCategories => Set<AwardCategory>();
+
+    public DbSet<AwardNominee> AwardNominees => Set<AwardNominee>();
+
+    public DbSet<AwardPrediction> AwardPredictions => Set<AwardPrediction>();
+
+    public DbSet<AwardEventResult> AwardEventResults => Set<AwardEventResult>();
+
     public DbSet<WatchTogetherPost> WatchTogetherPosts => Set<WatchTogetherPost>();
 
     public DbSet<WatchTogetherPostFilm> WatchTogetherPostFilms => Set<WatchTogetherPostFilm>();

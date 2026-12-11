@@ -51,6 +51,9 @@ public sealed class HangfireRecurringBackgroundJobRegistrarTests
             entry => entry.JobId == RecurringJobIds.WatchRoomCleanup && entry.Cron == Cron.Hourly());
         Assert.Contains(
             manager.AddedOrUpdated,
+            entry => entry.JobId == RecurringJobIds.AwardLeagueScoring && entry.Cron == Cron.MinuteInterval(10));
+        Assert.Contains(
+            manager.AddedOrUpdated,
             entry => entry.JobId == RecurringJobIds.HotThisWeekTrendingRefresh && entry.Cron == "0 * * * *");
     }
 
@@ -89,7 +92,7 @@ public sealed class HangfireRecurringBackgroundJobRegistrarTests
         registrar.RegisterRecurringJobs();
         registrar.RegisterRecurringJobs();
 
-        Assert.Equal(15, manager.AddedOrUpdated.Count);
+        Assert.Equal(16, manager.AddedOrUpdated.Count);
     }
 
     [Fact]

@@ -26,6 +26,7 @@
 
   <ItemGroup>
     <None Include="LibraryImports\Fixtures\**\*" CopyToOutputDirectory="PreserveNewest" Link="LibraryImports\Fixtures\%(RecursiveDir)%(Filename)%(Extension)" />
+    <None Include="AwardLeague\Fixtures\**\*" CopyToOutputDirectory="PreserveNewest" Link="AwardLeague\Fixtures\%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>
 
