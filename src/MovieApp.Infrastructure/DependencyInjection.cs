@@ -78,6 +78,7 @@ public static class DependencyInjection
         services.AddScoped<MovieApp.Application.Abstractions.SyntheticSocial.ISyntheticSocialExecutorService, MovieApp.Infrastructure.SyntheticSocial.SyntheticSocialExecutorService>();
         services.AddScoped<IDirectMessageService, DirectMessageService>();
         services.AddScoped<MovieApp.Application.Abstractions.Notifications.INotificationPreferencesService, MovieApp.Infrastructure.Notifications.NotificationPreferencesService>();
+        services.AddScoped<MovieApp.Application.Abstractions.Goals.IWatchGoalService, MovieApp.Infrastructure.Goals.WatchGoalService>();
         services.AddScoped<MovieApp.Application.Abstractions.Preferences.IWatchPlatformPreferencesService, MovieApp.Infrastructure.Preferences.WatchPlatformPreferencesService>();
         services.AddScoped<MovieApp.Application.Abstractions.Preferences.IPlatformCoverageService, MovieApp.Infrastructure.Preferences.PlatformCoverageService>();
         services.AddScoped<MovieApp.Application.Abstractions.Onboarding.IOnboardingService, MovieApp.Infrastructure.Onboarding.OnboardingService>();

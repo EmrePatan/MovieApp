@@ -2848,6 +2848,36 @@ namespace MovieApp.Infrastructure.Persistence.Migrations
                     b.ToTable("user_release_notification_events", (string)null);
                 });
 
+            modelBuilder.Entity("MovieApp.Domain.Entities.UserWatchGoal", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Year")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("MovieTarget")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("ShowTarget")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("UserId", "Year");
+
+                    b.ToTable("user_watch_goals", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_user_watch_goals_movie_target", "\"MovieTarget\" BETWEEN 1 AND 1000");
+
+                            t.HasCheckConstraint("CK_user_watch_goals_show_target", "\"ShowTarget\" IS NULL OR \"ShowTarget\" BETWEEN 1 AND 200");
+                        });
+                });
+
             modelBuilder.Entity("MovieApp.Domain.Entities.UserWatchPlatformPreference", b =>
                 {
                     b.Property<Guid>("UserId")
@@ -4100,6 +4130,17 @@ namespace MovieApp.Infrastructure.Persistence.Migrations
                     b.Navigation("Notification");
 
                     b.Navigation("ReleaseEvent");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("MovieApp.Domain.Entities.UserWatchGoal", b =>
+                {
+                    b.HasOne("MovieApp.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("User");
                 });
