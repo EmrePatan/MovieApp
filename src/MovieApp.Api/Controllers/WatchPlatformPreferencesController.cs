@@ -12,8 +12,22 @@ public sealed record UpdateWatchPlatformPreferencesRequest(IReadOnlyList<int>? P
 [Route("api/watch-platforms")]
 public sealed class WatchPlatformPreferencesController(
     IWatchPlatformPreferencesService preferences,
-    IPlatformCoverageService coverage) : ControllerBase
+    IPlatformCoverageService coverage,
+    ISubscriptionAuditService audit) : ControllerBase
 {
+    /// <summary>
+    /// How useful each saved platform is: recent watching, watchlist, leaving titles. No prices.
+    /// </summary>
+    /// <param name="timeZone">IANA id for the recent-watching window. Omitted means UTC.</param>
+    [HttpGet("audit")]
+    public async Task<ActionResult<SubscriptionAuditResult>> GetAudit(
+        [FromQuery] string? timeZone, CancellationToken cancellationToken)
+    {
+        try { return Ok(await audit.GetAsync(timeZone, cancellationToken)); }
+        catch (AuthenticationException exception) { return Unauthorized(new ProblemDetails { Title = exception.Message }); }
+        catch (ValidationException exception) { return BadRequest(new ProblemDetails { Title = exception.Message }); }
+    }
+
     /// <summary>Watchlist titles per saved platform, from stored availability snapshots.</summary>
     [HttpGet("coverage")]
     public async Task<ActionResult<PlatformCoverageResult>> GetCoverage(CancellationToken cancellationToken)
