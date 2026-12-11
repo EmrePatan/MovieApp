@@ -98,6 +98,7 @@ public static class BackgroundJobsServiceCollectionExtensions
         services.AddScoped<TvUpcomingEpisodeSyncJob>();
         services.AddScoped<NotificationInboxCleanupJob>();
         services.AddScoped<WatchRoomCleanupJob>();
+        services.AddScoped<AwardLeagueScoringJob>();
         services.AddScoped<HotThisWeekTrendingRefreshJob>();
         services.AddScoped<KeywordCatalogStatisticsRefreshJob>();
         services.AddScoped<CatalogMetadataFreshnessSafetyNetJob>();

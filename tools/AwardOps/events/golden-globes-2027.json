@@ -1,0 +1,208 @@
+{
+  "slug": "golden-globes-2027",
+  "name": "84th Golden Globe Awards",
+  "wikidataId": "Q141261211",
+  "ceremonyAtUtc": "2027-01-11T01:00:00Z",
+  "predictionsLockAtUtc": "2027-01-11T00:00:00Z",
+  "categories": [
+    {
+      "key": "best-motion-picture-drama",
+      "name": "Best Motion Picture – Drama",
+      "points": 1,
+      "kind": "work",
+      "nominees": []
+    },
+    {
+      "key": "best-motion-picture-musical-comedy",
+      "name": "Best Motion Picture – Musical or Comedy",
+      "points": 1,
+      "kind": "work",
+      "nominees": []
+    },
+    {
+      "key": "best-director",
+      "name": "Best Director – Motion Picture",
+      "points": 1,
+      "kind": "person",
+      "nominees": []
+    },
+    {
+      "key": "best-actress-motion-picture-drama",
+      "name": "Best Actress in a Motion Picture – Drama",
+      "points": 1,
+      "kind": "person",
+      "nominees": []
+    },
+    {
+      "key": "best-actor-motion-picture-drama",
+      "name": "Best Actor in a Motion Picture – Drama",
+      "points": 1,
+      "kind": "person",
+      "nominees": []
+    },
+    {
+      "key": "best-actress-motion-picture-musical-comedy",
+      "name": "Best Actress in a Motion Picture – Musical or Comedy",
+      "points": 1,
+      "kind": "person",
+      "nominees": []
+    },
+    {
+      "key": "best-actor-motion-picture-musical-comedy",
+      "name": "Best Actor in a Motion Picture – Musical or Comedy",
+      "points": 1,
+      "kind": "person",
+      "nominees": []
+    },
+    {
+      "key": "best-supporting-actress-motion-picture",
+      "name": "Best Supporting Actress – Motion Picture",
+      "points": 1,
+      "kind": "person",
+      "nominees": []
+    },
+    {
+      "key": "best-supporting-actor-motion-picture",
+      "name": "Best Supporting Actor – Motion Picture",
+      "points": 1,
+      "kind": "person",
+      "nominees": []
+    },
+    {
+      "key": "best-motion-picture-animated",
+      "name": "Best Motion Picture – Animated",
+      "points": 1,
+      "kind": "work",
+      "nominees": []
+    },
+    {
+      "key": "best-motion-picture-non-english",
+      "name": "Best Motion Picture – Non-English Language",
+      "points": 1,
+      "kind": "work",
+      "nominees": []
+    },
+    {
+      "key": "best-screenplay",
+      "name": "Best Screenplay – Motion Picture",
+      "points": 1,
+      "kind": "work",
+      "nominees": []
+    },
+    {
+      "key": "best-original-score",
+      "name": "Best Original Score – Motion Picture",
+      "points": 1,
+      "kind": "work",
+      "nominees": []
+    },
+    {
+      "key": "best-original-song",
+      "name": "Best Original Song – Motion Picture",
+      "points": 1,
+      "kind": "work",
+      "nominees": []
+    },
+    {
+      "key": "cinematic-box-office-achievement",
+      "name": "Cinematic and Box Office Achievement",
+      "points": 1,
+      "kind": "work",
+      "nominees": []
+    },
+    {
+      "key": "best-television-series-drama",
+      "name": "Best Television Series – Drama",
+      "points": 1,
+      "kind": "work",
+      "nominees": []
+    },
+    {
+      "key": "best-television-series-musical-comedy",
+      "name": "Best Television Series – Musical or Comedy",
+      "points": 1,
+      "kind": "work",
+      "nominees": []
+    },
+    {
+      "key": "best-limited-series",
+      "name": "Best Limited Series, Anthology Series or Television Film",
+      "points": 1,
+      "kind": "work",
+      "nominees": []
+    },
+    {
+      "key": "best-actress-television-drama",
+      "name": "Best Actress in a Television Series – Drama",
+      "points": 1,
+      "kind": "person",
+      "nominees": []
+    },
+    {
+      "key": "best-actor-television-drama",
+      "name": "Best Actor in a Television Series – Drama",
+      "points": 1,
+      "kind": "person",
+      "nominees": []
+    },
+    {
+      "key": "best-actress-television-musical-comedy",
+      "name": "Best Actress in a Television Series – Musical or Comedy",
+      "points": 1,
+      "kind": "person",
+      "nominees": []
+    },
+    {
+      "key": "best-actor-television-musical-comedy",
+      "name": "Best Actor in a Television Series – Musical or Comedy",
+      "points": 1,
+      "kind": "person",
+      "nominees": []
+    },
+    {
+      "key": "best-actress-limited-series",
+      "name": "Best Actress in a Limited Series, Anthology Series or Television Film",
+      "points": 1,
+      "kind": "person",
+      "nominees": []
+    },
+    {
+      "key": "best-actor-limited-series",
+      "name": "Best Actor in a Limited Series, Anthology Series or Television Film",
+      "points": 1,
+      "kind": "person",
+      "nominees": []
+    },
+    {
+      "key": "best-supporting-actress-television",
+      "name": "Best Supporting Actress – Television",
+      "points": 1,
+      "kind": "person",
+      "nominees": []
+    },
+    {
+      "key": "best-supporting-actor-television",
+      "name": "Best Supporting Actor – Television",
+      "points": 1,
+      "kind": "person",
+      "nominees": []
+    },
+    {
+      "key": "best-stand-up-comedy",
+      "name": "Best Performance in Stand-Up Comedy on Television",
+      "points": 1,
+      "kind": "person",
+      "nominees": []
+    },
+    {
+      "key": "best-podcast",
+      "name": "Best Podcast",
+      "points": 1,
+      "kind": "work",
+      "nominees": []
+    }
+  ],
+  "warnings": [
+    "Ceremony time assumes 5 pm Pacific; confirm. Wikidata rarely has Globes nominations: expect to fill nominees by hand."
+  ]
+}

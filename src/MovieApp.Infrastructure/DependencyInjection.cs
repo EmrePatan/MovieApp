@@ -84,6 +84,13 @@ public static class DependencyInjection
         services.AddScoped<MovieApp.Application.Abstractions.Onboarding.IOnboardingService, MovieApp.Infrastructure.Onboarding.OnboardingService>();
         services.AddScoped<MovieApp.Application.Services.WatchRooms.IWatchRoomService, MovieApp.Infrastructure.WatchRooms.WatchRoomService>();
         services.AddScoped<MovieApp.Application.Services.InviteCodes.IInviteCodeService, MovieApp.Infrastructure.InviteCodes.InviteCodeService>();
+        services.AddScoped<MovieApp.Application.Services.AwardLeague.IAwardLeagueService, MovieApp.Infrastructure.AwardLeague.AwardLeagueService>();
+        services.AddScoped<MovieApp.Application.Services.AwardLeague.IAwardScoringService, MovieApp.Infrastructure.AwardLeague.AwardScoringService>();
+        services.AddScoped<MovieApp.Application.Services.AwardLeague.IAwardEventAdminService, MovieApp.Infrastructure.AwardLeague.AwardEventAdminService>();
+        services.AddScoped<MovieApp.Application.Services.AwardLeague.IAwardCatalogResolver, MovieApp.Infrastructure.AwardLeague.AwardCatalogResolver>();
+        services.AddHttpClient<MovieApp.Infrastructure.AwardLeague.Wikidata.WikidataAwardClient>(
+            MovieApp.Infrastructure.AwardLeague.Wikidata.WikidataAwardClient.HttpClientName,
+            client => client.Timeout = TimeSpan.FromSeconds(90));
         services.AddScoped<MovieApp.Application.Services.WatchlistAvailability.IWatchlistAvailabilityService, MovieApp.Infrastructure.Preferences.WatchlistAvailabilityService>();
         services.AddScoped<MovieApp.Application.Services.WeeklyDigest.IWeeklyDigestService, MovieApp.Infrastructure.Preferences.WeeklyDigestService>();
         services.AddScoped<ISocialReviewEngagementLookup, SocialReviewEngagementLookup>();
