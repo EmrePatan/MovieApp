@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using MovieApp.Application.Abstractions.Caching;
 using MovieApp.Application.Abstractions.Identity;
 using MovieApp.Application.Exceptions;
 using MovieApp.Application.Services.AwardLeague;
@@ -13,6 +14,7 @@ namespace MovieApp.Infrastructure.AwardLeague;
 public sealed class AwardLeagueService(
     ApplicationDbContext dbContext,
     ICurrentUser currentUser,
+    IInsightsCache insightsCache,
     IUserAvatarPresentationService avatars) : IAwardLeagueService
 {
     public const int GlobalLeaderboardSize = 100;
@@ -190,6 +192,8 @@ public sealed class AwardLeagueService(
 
         if (written > 0)
         {
+            // A pick can complete a ballot, which is an achievement cached with the insights.
+            await insightsCache.InvalidateForUserAsync(userId, cancellationToken);
             return new AwardPredictionSaved(normalizedKey, nomineeId);
         }
 
