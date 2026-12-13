@@ -417,6 +417,89 @@ public sealed partial class AwardLeagueApiTests(AwardLeagueApiFixture fixture) :
         Assert.Equal(1, (await check.AwardEventResults.SingleAsync(result => result.UserId == userId)).Score);
     }
 
+    [Fact]
+    public async Task AchievementsFollowPicksAndScoringWithoutBeingGrantedTwice()
+    {
+        await AwardLeagueApiFixture.ResetAsync();
+        await OpenEventAsync();
+        var players = new List<(HttpClient Client, Guid Id)>();
+        for (var index = 0; index < 10; index++)
+        {
+            players.Add(await MemberAsync($"Player{index}"));
+        }
+
+        var (ada, bo) = (players[0], players[1]);
+        var detail = await DetailAsync(ada.Client);
+        Guid Nominee(string category, string name) =>
+            detail.Categories.Single(row => row.Key == category).Nominees.Single(row => row.DisplayName == name).Id;
+
+        // Read once so a cached answer would be caught by the later checks.
+        Assert.False((await AchievementAsync(ada.Client, "award-ballots-1")).Achieved);
+        await PickAsync(ada.Client, "best-picture", Nominee("best-picture", "Film A"));
+        Assert.False((await AchievementAsync(ada.Client, "award-ballots-1")).Achieved);
+        await PickAsync(ada.Client, "best-actor", Nominee("best-actor", "Actor A"));
+        Assert.True((await AchievementAsync(ada.Client, "award-ballots-1")).Achieved);
+
+        await PickAsync(bo.Client, "best-picture", Nominee("best-picture", "Film B"));
+        await PickAsync(bo.Client, "best-actor", Nominee("best-actor", "Actor B"));
+        foreach (var other in players.Skip(2))
+        {
+            await PickAsync(other.Client, "best-picture", Nominee("best-picture", "Film C"));
+        }
+
+        Assert.False((await AchievementAsync(ada.Client, "award-perfect-1")).Achieved);
+        await AdminAsync(admin => admin.LockAsync(Slug));
+        await SetWinnersAsync(("best-picture", "film-a"), ("best-actor", "actor-a"));
+        await AdminAsync(admin => admin.ScoreAsync(Slug, allowPartial: false));
+        await AssertRecordAsync(ada.Client, ballots: 1, winners: 2, top: 1, perfect: 1);
+        await AssertRecordAsync(bo.Client, ballots: 1, winners: 0, top: 0, perfect: 0);
+
+        await AdminAsync(admin => admin.ScoreAsync(Slug, allowPartial: false));
+        await AssertRecordAsync(ada.Client, ballots: 1, winners: 2, top: 1, perfect: 1);
+
+        // Corrected winners: results are replaced, so the record moves with them.
+        await SetWinnersAsync(("best-picture", "film-b"), ("best-actor", "actor-b"));
+        await AssertRecordAsync(ada.Client, ballots: 1, winners: 0, top: 0, perfect: 0);
+        await AssertRecordAsync(bo.Client, ballots: 1, winners: 2, top: 1, perfect: 1);
+        await AdminAsync(admin => admin.ScoreAsync(Slug, allowPartial: false));
+        await AssertRecordAsync(bo.Client, ballots: 1, winners: 2, top: 1, perfect: 1);
+
+        Assert.Equal(4, (await AchievementAsync(bo.Client, "award-perfect-1")).Tier);
+
+        // The accounts the leaderboard leaves out earn nothing, even with rows already stored.
+        await using (var context = AwardLeagueApiFixture.CreateContext())
+        {
+            await context.Users.Where(user => user.Id == bo.Id).ExecuteUpdateAsync(set => set.SetProperty(user => user.IsBot, true));
+            await context.Users.Where(user => user.Id == ada.Id).ExecuteUpdateAsync(set => set.SetProperty(user => user.IsActive, false));
+        }
+
+        await using var scope = fixture.Factory.Services.CreateAsyncScope();
+        var reader = scope.ServiceProvider.GetRequiredService<IAwardAchievementStatsReader>();
+        Assert.Equal(AwardAchievementStats.Empty, await reader.GetStatsAsync(bo.Id));
+        Assert.Equal(AwardAchievementStats.Empty, await reader.GetStatsAsync(ada.Id));
+    }
+
+    private static async Task AssertRecordAsync(HttpClient client, int ballots, int winners, int top, int perfect)
+    {
+        var achievements = await AchievementsAsync(client);
+        Assert.Equal(
+            (ballots, winners, top, perfect),
+            (Value("award-ballots-1"), Value("award-winners-5"), Value("award-top-1"), Value("award-perfect-1")));
+        Assert.Equal(achievements.Count, achievements.Select(item => item.Id).Distinct().Count());
+
+        int Value(string id) => achievements.Single(item => item.Id == id).CurrentValue;
+    }
+
+    private static async Task<Achievement> AchievementAsync(HttpClient client, string id) =>
+        (await AchievementsAsync(client)).Single(item => item.Id == id);
+
+    private static async Task<List<Achievement>> AchievementsAsync(HttpClient client) =>
+        (await ReadAsync<Insights>(await client.GetAsync("/api/insights/v3?timeZone=UTC"))).Achievements;
+
+    private sealed record Insights(List<Achievement> Achievements);
+
+    private sealed record Achievement(string Id, int CurrentValue, bool Achieved, int Tier);
+
     private static AwardEventDefinition Definition(DateTime ceremony, int picturePoints = 1) => new()
     {
         Slug = Slug,

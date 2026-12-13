@@ -1,4 +1,5 @@
 using MovieApp.Application.Models.Insights;
+using MovieApp.Application.Services.AwardLeague;
 using MovieApp.Application.Services.DailyGuess;
 using MovieApp.Application.Services.WatchHistory;
 
@@ -23,7 +24,8 @@ public static class InsightsMilestonesBuilder
         int Hours,
         int TenureDays,
         DailyGuessPlayerStats Daily,
-        ActivityStreakStats Activity);
+        ActivityStreakStats Activity,
+        AwardAchievementStats Awards);
 
     private sealed record Family(
         string Category,
@@ -31,7 +33,9 @@ public static class InsightsMilestonesBuilder
         Func<Inputs, int> CurrentValue,
         Func<int, string> Id,
         Func<int, string> Title,
-        Func<InsightsAnalyticsRawData, int, DateTime?> AchievedAt);
+        Func<InsightsAnalyticsRawData, int, DateTime?> AchievedAt,
+        // Rung of the first target: a single rare feat starts above bronze.
+        int FirstTier = 1);
 
     private static DateTime? NoDate(InsightsAnalyticsRawData raw, int target) => null;
 
@@ -129,13 +133,35 @@ public static class InsightsMilestonesBuilder
             target => $"tenure-{target}",
             target => $"{target} days with Movie Cave",
             NoDate),
+        new("awardBallots", [1, 3, 6],
+            inputs => inputs.Awards.CompleteBallots,
+            target => $"award-ballots-{target}",
+            target => target == 1 ? "First full ballot" : $"{target} full ballots",
+            NoDate),
+        new("awardWinners", [5, 15, 40],
+            inputs => inputs.Awards.CorrectCalls,
+            target => $"award-winners-{target}",
+            target => $"{target} winners called",
+            NoDate),
+        new("awardTop", [1, 3],
+            inputs => inputs.Awards.TopTenFinishes,
+            target => $"award-top-{target}",
+            target => target == 1 ? "Top 10% finish" : $"{target} top 10% finishes",
+            NoDate),
+        new("awardPerfect", [1],
+            inputs => inputs.Awards.PerfectBallots,
+            target => $"award-perfect-{target}",
+            target => "Perfect ballot",
+            NoDate,
+            FirstTier: 4),
     ];
 
     public static IReadOnlyList<InsightsMilestoneResult> Build(
         InsightsV3RawData raw,
         DateTime utcNow,
         DailyGuessPlayerStats? daily = null,
-        ActivityStreakStats? activity = null) =>
+        ActivityStreakStats? activity = null,
+        AwardAchievementStats? awards = null) =>
         Build(new Inputs(
             raw.MilestoneRaw with { DistinctGenreCount = raw.DistinctGenreCount },
             CountDistinctDecades(raw),
@@ -144,7 +170,8 @@ public static class InsightsMilestonesBuilder
             (raw.MovieEstimatedMinutes + raw.EpisodeEstimatedMinutes) / 60,
             Math.Max(0, (int)(utcNow - raw.MemberSinceUtc).TotalDays),
             daily ?? DailyGuessPlayerStats.Empty,
-            activity ?? ActivityStreakStats.Empty));
+            activity ?? ActivityStreakStats.Empty,
+            awards ?? AwardAchievementStats.Empty));
 
     /// <summary>Count-based families only (no release-year, streak or runtime aggregates).</summary>
     public static IReadOnlyList<InsightsMilestoneResult> Build(InsightsAnalyticsRawData raw) =>
@@ -156,7 +183,8 @@ public static class InsightsMilestonesBuilder
             (raw.MovieEstimatedMinutes + raw.EpisodeEstimatedMinutes) / 60,
             Math.Max(0, (int)(DateTime.UtcNow - raw.MemberSinceUtc).TotalDays),
             DailyGuessPlayerStats.Empty,
-            ActivityStreakStats.Empty));
+            ActivityStreakStats.Empty,
+            AwardAchievementStats.Empty));
 
     private static List<InsightsMilestoneResult> Build(Inputs inputs)
     {
@@ -177,7 +205,7 @@ public static class InsightsMilestonesBuilder
                     target,
                     achieved,
                     achieved ? family.AchievedAt(inputs.Raw, target) : null,
-                    index + 1));
+                    family.FirstTier + index));
             }
         }
 

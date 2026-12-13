@@ -9,6 +9,7 @@ using MovieApp.Application.Configuration;
 using MovieApp.Application.Exceptions;
 using MovieApp.Application.Identity;
 using MovieApp.Application.Models.Insights;
+using MovieApp.Application.Services.AwardLeague;
 using MovieApp.Application.Services.DailyGuess;
 
 namespace MovieApp.Application.Services.Insights;
@@ -21,6 +22,7 @@ public sealed class InsightsV3Service(
     IOptions<InsightsV3Options> insightsV3Options,
     InsightsV3LoadCoordinator loadCoordinator,
     IDailyGuessAccountService dailyGuess,
+    IAwardAchievementStatsReader awardStats,
     ILogger<InsightsV3Service> logger) : IInsightsV3Service
 {
     public Task<InsightsV3Result> GetInsightsV3Async(
@@ -108,9 +110,10 @@ public sealed class InsightsV3Service(
             cancellationToken);
 
         var daily = await dailyGuess.GetStatsAsync(userId, cancellationToken);
+        var awards = await awardStats.GetStatsAsync(userId, cancellationToken);
 
         var buildStopwatch = Stopwatch.StartNew();
-        var result = InsightsV3Builder.Build(raw, timeZone, resolvedYear, utcNow, daily);
+        var result = InsightsV3Builder.Build(raw, timeZone, resolvedYear, utcNow, daily, awards);
         buildStopwatch.Stop();
 
         var cacheWriteStopwatch = Stopwatch.StartNew();

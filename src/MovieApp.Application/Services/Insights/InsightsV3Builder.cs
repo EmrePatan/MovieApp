@@ -1,4 +1,5 @@
 using MovieApp.Application.Models.Insights;
+using MovieApp.Application.Services.AwardLeague;
 using MovieApp.Application.Services.DailyGuess;
 
 namespace MovieApp.Application.Services.Insights;
@@ -10,7 +11,8 @@ public static class InsightsV3Builder
         TimeZoneInfo timeZone,
         int year,
         DateTime utcNow,
-        DailyGuessPlayerStats? daily = null)
+        DailyGuessPlayerStats? daily = null,
+        AwardAchievementStats? awards = null)
     {
         var movieDna = InsightsV3MovieDnaBuilder.Build(raw, utcNow);
         var yourYear = InsightsV3YourYearBuilder.Build(raw, year);
@@ -23,7 +25,7 @@ public static class InsightsV3Builder
             DateTime.SpecifyKind(utcNow, DateTimeKind.Utc),
             timeZone));
         var activity = ActivityStreaks.Calculate(raw.Records.ActivityDates ?? [], today);
-        var achievements = InsightsMilestonesBuilder.Build(raw, utcNow, daily, activity);
+        var achievements = InsightsMilestonesBuilder.Build(raw, utcNow, daily, activity, awards);
 
         return new InsightsV3Result(
             new InsightsV3MetaResult(raw.MemberSinceUtc, utcNow, timeZone.Id, year),
