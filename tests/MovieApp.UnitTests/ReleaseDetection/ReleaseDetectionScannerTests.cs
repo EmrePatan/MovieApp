@@ -345,7 +345,7 @@ public sealed class ReleaseDetectionScannerTests
         Assert.All(events, eventItem => Assert.Equal(source, eventItem.Source));
     }
 
-    private static IReadOnlyList<CatalogReleaseEvent> Detect(
+    private static List<CatalogReleaseEvent> Detect(
         IReadOnlyList<Season> seasons,
         DateOnly boundary,
         IReadOnlySet<string>? existingDedupeKeys = null,
