@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using MovieApp.Application.Abstractions.Caching;
 using MovieApp.Application.Services.AwardLeague;
 using MovieApp.Domain.Entities;
 using MovieApp.Infrastructure.Persistence;
@@ -8,6 +9,7 @@ namespace MovieApp.Infrastructure.AwardLeague;
 
 public sealed partial class AwardScoringService(
     ApplicationDbContext dbContext,
+    IInsightsCache insightsCache,
     ILogger<AwardScoringService> logger) : IAwardScoringService
 {
     /// <summary>Same key the winners update takes, so scoring never reads half-entered winners.</summary>
@@ -63,6 +65,17 @@ public sealed partial class AwardScoringService(
                 """,
                 ct);
         }, cancellationToken);
+
+        // Achievements are cached with the insights; a new or changed result must show up now.
+        var players = await dbContext.AwardPredictions.AsNoTracking()
+            .Where(prediction => prediction.EventId == eventId)
+            .Select(prediction => prediction.UserId)
+            .Distinct()
+            .ToListAsync(cancellationToken);
+        foreach (var userId in players)
+        {
+            await insightsCache.InvalidateForUserAsync(userId, cancellationToken);
+        }
 
         LogScored(logger, eventId, scored);
         return scored;

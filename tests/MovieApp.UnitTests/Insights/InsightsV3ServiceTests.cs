@@ -7,6 +7,7 @@ using MovieApp.Application.Caching;
 using MovieApp.Application.Configuration;
 using MovieApp.Application.Exceptions;
 using MovieApp.Application.Models.Insights;
+using MovieApp.Application.Services.AwardLeague;
 using MovieApp.Application.Services.DailyGuess;
 using MovieApp.Application.Services.Insights;
 
@@ -160,6 +161,7 @@ public sealed class InsightsV3ServiceTests
             Options.Create(new InsightsV3Options()),
             new InsightsV3LoadCoordinator(),
             new NoDailyGuess(),
+            new NoAwards(),
             NullLogger<InsightsV3Service>.Instance);
 
     private sealed class NoDailyGuess : IDailyGuessAccountService
@@ -169,6 +171,12 @@ public sealed class InsightsV3ServiceTests
 
         public Task<DailyGuessPlayerStats> GetStatsAsync(Guid userId, CancellationToken cancellationToken = default) =>
             Task.FromResult(DailyGuessPlayerStats.Empty);
+    }
+
+    private sealed class NoAwards : IAwardAchievementStatsReader
+    {
+        public Task<AwardAchievementStats> GetStatsAsync(Guid userId, CancellationToken cancellationToken = default) =>
+            Task.FromResult(AwardAchievementStats.Empty);
     }
 
     private static InsightsV3Result CreateV3Result()
