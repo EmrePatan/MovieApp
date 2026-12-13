@@ -29,6 +29,10 @@ public sealed class BackgroundJobsOptions
 
     public bool MovieReleaseEnabled { get; set; } = true;
 
+    public bool TrailerCheckEnabled { get; set; } = true;
+
+    public string TrailerCheckCron { get; set; } = "40 */6 * * *";
+
     /// <summary>
     /// Hangfire cron for <c>MovieReleaseCheckJob</c> (staggered UTC minute to reduce concurrent heavy jobs).
     /// </summary>

@@ -12,6 +12,10 @@ public sealed class MovieRegionalRelease
 
     public TmdbReleaseType? EffectiveReleaseType { get; set; }
 
+    public DateOnly? TheatricalReleaseDate { get; set; }
+
+    public DateOnly? DigitalReleaseDate { get; set; }
+
     public string? Certification { get; set; }
 
     public bool IsFallbackGlobal { get; set; }

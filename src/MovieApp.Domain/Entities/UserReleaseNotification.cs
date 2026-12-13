@@ -28,6 +28,9 @@ public sealed class UserReleaseNotification
 
     public DateTime? SentAtUtc { get; set; }
 
+    /// <summary>Set when this must stay in the inbox only, because the type was off when it happened.</summary>
+    public DateTime? PushSuppressedAtUtc { get; set; }
+
     public User User { get; set; } = null!;
 
     public TvShow? TvShow { get; set; }

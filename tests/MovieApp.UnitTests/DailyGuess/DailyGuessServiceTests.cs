@@ -1,7 +1,10 @@
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using MovieApp.Application.Abstractions.Persistence;
 using MovieApp.Application.Configuration;
 using MovieApp.Application.Exceptions;
+using MovieApp.Application.Models.Credits;
+using MovieApp.Application.Services.Movies;
 using MovieApp.Application.Services.DailyGuess;
 using MovieApp.Domain.Entities;
 using MovieApp.Domain.Enums;
@@ -17,6 +20,7 @@ public sealed class DailyGuessServiceTests
     private static readonly Guid AnswerId = Guid.Parse("00000000-0000-0000-0000-0000000000a1");
 
     private readonly FakeRepository _repository = new();
+    private readonly FakeCredits _credits = new();
     private readonly DailyGuessService _service;
 
     public DailyGuessServiceTests()
@@ -38,14 +42,15 @@ public sealed class DailyGuessServiceTests
             "en",
             "/backdrop.jpg",
             "/poster.jpg",
-            ["Action", "Science Fiction"],
-            ["Keanu Reeves", "Carrie-Anne Moss", "Laurence Fishburne"]);
+            ["Action", "Science Fiction"]);
 
         _service = new DailyGuessService(
             _repository,
             new FakeImages(),
+            _credits,
             Options.Create(new DailyGuessOptions()),
-            new FixedTimeProvider(new DateTimeOffset(2026, 12, 2, 12, 0, 0, TimeSpan.Zero)));
+            new FixedTimeProvider(new DateTimeOffset(2026, 12, 2, 12, 0, 0, TimeSpan.Zero)),
+            NullLogger<DailyGuessService>.Instance);
     }
 
     private static Guid Other(int index) => Guid.Parse($"00000000-0000-0000-0000-0000000001{index:00}");
@@ -253,6 +258,39 @@ public sealed class DailyGuessServiceTests
     }
 
     [Fact]
+    public async Task CreditClues_TakeTopBilledCastAndDirectorsFromTheProvider()
+    {
+        var state = await _service.GuessAsync(Today, PlayerKey, AnswerId);
+
+        var cast = Assert.Single(state.Clues, clue => clue.Kind == DailyGuessClueKind.Cast);
+        Assert.Equal(["Keanu Reeves", "Carrie-Anne Moss", "Laurence Fishburne"], cast.Values);
+        var facts = Assert.Single(state.Clues, clue => clue.Kind == DailyGuessClueKind.Facts);
+        Assert.Equal(["Lana Wachowski"], facts.Values);
+    }
+
+    [Fact]
+    public async Task Credits_AreNotRequestedBeforeAClueNeedsThem()
+    {
+        await _service.GetStateAsync(Today, PlayerKey);
+        await _service.SkipAsync(Today, PlayerKey);
+
+        Assert.Equal(0, _credits.Calls);
+    }
+
+    [Theory]
+    [InlineData(typeof(HttpRequestException))]
+    [InlineData(typeof(TaskCanceledException))]
+    public async Task CreditsFailure_KeepsTheGamePlayableWithoutACastClue(Type failure)
+    {
+        _credits.Failure = (Exception)Activator.CreateInstance(failure)!;
+
+        var state = await _service.GuessAsync(Today, PlayerKey, AnswerId);
+
+        Assert.Equal([1, 2, 3, 5, 6], state.Clues.Select(clue => clue.Stage));
+        Assert.Empty(Assert.Single(state.Clues, clue => clue.Kind == DailyGuessClueKind.Facts).Values!);
+    }
+
+    [Fact]
     public async Task Search_ShortQueryReturnsNothingWithoutHittingTheRepository()
     {
         var items = await _service.SearchAsync(" a ");
@@ -291,6 +329,34 @@ public sealed class DailyGuessServiceTests
         var items = await _service.SearchAsync("matrix");
 
         Assert.Single(items);
+    }
+
+    private sealed class FakeCredits : IGetMovieCreditsService
+    {
+        public Exception? Failure { get; set; }
+
+        public int Calls { get; private set; }
+
+        public Task<CreditsResult> GetCreditsAsync(Guid movieId, CancellationToken cancellationToken = default)
+        {
+            Calls++;
+            if (Failure is not null)
+            {
+                return Task.FromException<CreditsResult>(Failure);
+            }
+
+            return Task.FromResult(new CreditsResult(
+                [
+                    new CastMemberResult(3, "Laurence Fishburne", null, null, 2),
+                    new CastMemberResult(1, "Keanu Reeves", null, null, 0),
+                    new CastMemberResult(4, "Hugo Weaving", null, null, 3),
+                    new CastMemberResult(2, "Carrie-Anne Moss", null, null, 1),
+                ],
+                [
+                    new CrewMemberResult(5, "Lana Wachowski", "Directing", ["Director"], null),
+                    new CrewMemberResult(6, "Bill Pope", "Camera", ["Director of Photography"], null),
+                ]));
+        }
     }
 
     private sealed class FakeImages : IDailyPuzzleImageService

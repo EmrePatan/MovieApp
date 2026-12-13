@@ -41,10 +41,15 @@ public interface ICatalogFollowRepository
     Task<IReadOnlyList<CatalogFollow>> GetMovieFollowsForReleaseCheckAsync(
         CancellationToken cancellationToken = default);
 
-    Task<IReadOnlyList<Guid>> GetFollowedMovieIdsAsync(
+    /// <summary>Each followed movie once for every region its followers are in.</summary>
+    Task<IReadOnlyList<(Guid MovieId, string Region)>> GetFollowedMovieRegionsAsync(
+        string defaultRegion,
         CancellationToken cancellationToken = default);
 
-    Task RemoveMovieFollowsByMovieIdAsync(
+    /// <summary>Removes the follows of the users in one region; others keep waiting for their own date.</summary>
+    Task RemoveMovieFollowsAsync(
         Guid movieId,
+        string region,
+        string defaultRegion,
         CancellationToken cancellationToken = default);
 }

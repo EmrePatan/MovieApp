@@ -13,6 +13,7 @@ public sealed class BackgroundJobsOptionsValidator : IValidateOptions<Background
         ValidateCronNotEmpty(options.TmdbTvChangesCron, nameof(BackgroundJobsOptions.TmdbTvChangesCron), failures);
         ValidateCronNotEmpty(options.HotReleaseCron, nameof(BackgroundJobsOptions.HotReleaseCron), failures);
         ValidateCronNotEmpty(options.MovieReleaseCron, nameof(BackgroundJobsOptions.MovieReleaseCron), failures);
+        ValidateCronNotEmpty(options.TrailerCheckCron, nameof(BackgroundJobsOptions.TrailerCheckCron), failures);
 
         return failures.Count == 0
             ? ValidateOptionsResult.Success

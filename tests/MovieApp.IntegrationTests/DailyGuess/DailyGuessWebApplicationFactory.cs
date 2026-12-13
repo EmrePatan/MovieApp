@@ -4,6 +4,8 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using MovieApp.Application.Abstractions.Providers;
+using MovieApp.Application.Models.Credits;
 using MovieApp.Application.Services.DailyGuess;
 
 namespace MovieApp.IntegrationTests.DailyGuess;
@@ -44,7 +46,23 @@ public sealed class DailyGuessWebApplicationFactory : WebApplicationFactory<Prog
         {
             services.RemoveAll<IDailyPuzzleImageService>();
             services.AddSingleton<IDailyPuzzleImageService, FakeSceneImageService>();
+            services.RemoveAll<ICreditsProvider>();
+            services.AddSingleton<ICreditsProvider, FakePuzzleCreditsProvider>();
         });
+    }
+
+    // The shared fake only knows one film; every puzzle film here needs a cast and a director.
+    private sealed class FakePuzzleCreditsProvider : ICreditsProvider
+    {
+        private static readonly CreditsResult Credits = new(
+            [new CastMemberResult(1, "Actor One", null, null, 0), new CastMemberResult(2, "Actor Two", null, null, 1)],
+            [new CrewMemberResult(3, "Director One", "Directing", ["Director"], null)]);
+
+        public Task<CreditsResult> GetMovieCreditsAsync(int tmdbId, CancellationToken cancellationToken = default) =>
+            Task.FromResult(Credits);
+
+        public Task<CreditsResult> GetTvShowCreditsAsync(int tmdbId, CancellationToken cancellationToken = default) =>
+            Task.FromResult(Credits);
     }
 
     private sealed class FakeSceneImageService : IDailyPuzzleImageService

@@ -95,6 +95,7 @@ public sealed class GetMovieByIdService(
             return await FinalizeMovieDetailsAsync(id, result, contentLocale, cancellationToken);
         }
 
+        result = await ApplyRegionAsync(id, result, cancellationToken);
         var localized = detailLocalizationOverlayService!.ApplyLoadedMovieOverlay(
             result,
             await overlayTask,
@@ -113,6 +114,7 @@ public sealed class GetMovieByIdService(
         string? contentLocale,
         CancellationToken cancellationToken)
     {
+        result = await ApplyRegionAsync(movieId, result, cancellationToken);
         result = await ApplyOverlayAsync(movieId, result, contentLocale, cancellationToken);
         return await detailKeywordOverlayService.ApplyMovieKeywordsAsync(
             movieId,
@@ -191,13 +193,20 @@ public sealed class GetMovieByIdService(
             catalogKeywordReadPathScheduler.ScheduleMovie(movie.Id);
         }
 
-        var details = MovieMapper.ToDetailsResult(movie);
-        var region = WatchProviderRegionValidator.Normalize(releaseRegionOptions.Value.DefaultRegion);
+        return MovieMapper.ToDetailsResult(movie);
+    }
+
+    private async Task<MovieDetailsResult> ApplyRegionAsync(
+        Guid movieId,
+        MovieDetailsResult details,
+        CancellationToken cancellationToken)
+    {
+        var region = RequestRegion.Resolve(null, releaseRegionOptions.Value.DefaultRegion);
         var regionalRelease = await movieRegionalReleaseRepository.GetByMovieIdAndRegionAsync(
-            movie.Id,
+            movieId,
             region,
             cancellationToken);
-        var effectiveReleaseDate = MovieFollowReleaseDateResolver.Resolve(regionalRelease, movie.ReleaseDate);
+        var effectiveReleaseDate = MovieFollowReleaseDateResolver.Resolve(regionalRelease, details.ReleaseDate);
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
         var isReleased = MovieConsumptionReleaseGuardrail.IsReleasedForConsumption(effectiveReleaseDate, today);
         var canFollowForRelease = MovieFollowActionEligibility.CanFollowForRelease(effectiveReleaseDate, today);

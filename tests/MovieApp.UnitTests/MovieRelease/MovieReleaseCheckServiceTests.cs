@@ -178,7 +178,9 @@ public sealed class MovieReleaseCheckServiceTests
         var result = await service.RunAsync();
 
         Assert.Equal(1, result.ReleaseEventsCreated);
-        Assert.Equal(today, DateOnly.FromDateTime(Assert.Single(repository.InsertedEvents).ReleaseAtUtc));
+        var inserted = Assert.Single(repository.InsertedEvents);
+        Assert.Equal(today, DateOnly.FromDateTime(inserted.ReleaseAtUtc));
+        Assert.Equal(CatalogReleaseEventType.MovieInTheaters, inserted.EventType);
     }
 
     [Fact]
@@ -195,6 +197,62 @@ public sealed class MovieReleaseCheckServiceTests
         var result = await service.RunAsync();
 
         Assert.Equal(1, result.ReleaseEventsCreated);
+        Assert.Equal(CatalogReleaseEventType.MovieDigital, Assert.Single(repository.InsertedEvents).EventType);
+    }
+
+    [Fact]
+    public async Task RunAsync_TheatricalThenDigitalCreatesBothOnceEach()
+    {
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var movie = CreateMovie(today, tmdbId: 42, updatedAt: DateTime.UtcNow);
+        var regionalRepository = new FakeMovieRegionalReleaseRepository(null);
+        var entries = new List<RegionalMovieReleaseEntry>
+        {
+            Entry("TR", today.AddDays(-40), TmdbReleaseType.Theatrical, null),
+            Entry("TR", today.AddDays(20), TmdbReleaseType.Digital, null)
+        };
+        var provider = new TrackingMovieDataProvider(CreateProviderDetails(today), entries);
+        var repository = new FakeCatalogReleaseEventRepository();
+        var service = CreateService([MovieId], movie, provider, repository, regionalRepository);
+
+        await service.RunAsync();
+        await service.RunAsync();
+
+        Assert.Equal(CatalogReleaseEventType.MovieInTheaters, Assert.Single(repository.InsertedEvents).EventType);
+        // Waiting for digital must not hit the provider again within a day.
+        Assert.Equal(1, provider.GetReleaseDatesCallCount);
+
+        entries[1] = Entry("TR", today, TmdbReleaseType.Digital, null);
+        regionalRepository.StoredRegionalRelease!.SyncedAtUtc = DateTime.UtcNow.AddDays(-2);
+        await service.RunAsync();
+        await service.RunAsync();
+
+        Assert.Equal(
+            [CatalogReleaseEventType.MovieInTheaters, CatalogReleaseEventType.MovieDigital],
+            repository.InsertedEvents.Select(releaseEvent => releaseEvent.EventType));
+    }
+
+    [Theory]
+    [InlineData(30, 31, true)]
+    [InlineData(30, 20, true)]
+    [InlineData(30, 25, false)]
+    [InlineData(30, 30, false)]
+    public async Task RunAsync_AnnouncesMovedDate(int beforeDays, int afterDays, bool expected)
+    {
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var movie = CreateMovie(today.AddDays(beforeDays), tmdbId: 42, updatedAt: DateTime.UtcNow);
+        var previous = CreateRegionalRelease(today.AddDays(beforeDays), syncedAt: DateTime.UtcNow.AddDays(-2));
+        var provider = new TrackingMovieDataProvider(
+            CreateProviderDetails(movie.ReleaseDate),
+            [Entry("TR", today.AddDays(afterDays), TmdbReleaseType.Theatrical, null)]);
+        var repository = new FakeCatalogReleaseEventRepository();
+        var service = CreateService([MovieId], movie, provider, repository, regionalRelease: previous);
+
+        await service.RunAsync();
+
+        Assert.Equal(
+            expected,
+            repository.InsertedEvents.Any(item => item.EventType == CatalogReleaseEventType.MovieDateChanged));
     }
 
     [Fact]
@@ -268,20 +326,47 @@ public sealed class MovieReleaseCheckServiceTests
         Assert.Equal(today, regionalRepository.StoredRegionalRelease.EffectiveReleaseDate);
     }
 
+    [Fact]
+    public async Task RunAsync_ChecksEveryFollowersRegionWithOneProviderCall()
+    {
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var movie = CreateMovie(today.AddDays(30), tmdbId: 42, updatedAt: DateTime.UtcNow);
+        var provider = new TrackingMovieDataProvider(
+            CreateProviderDetails(movie.ReleaseDate),
+            [
+                Entry("TR", today, TmdbReleaseType.Theatrical, null),
+                Entry("US", today.AddDays(10), TmdbReleaseType.Theatrical, null),
+                Entry("DE", today, TmdbReleaseType.Digital, null)
+            ]);
+        var repository = new FakeCatalogReleaseEventRepository();
+        var service = CreateService([MovieId], movie, provider, repository, regions: ["TR", "US", "DE"]);
+
+        await service.RunAsync();
+        await service.RunAsync();
+
+        Assert.Equal(
+            [("TR", CatalogReleaseEventType.MovieInTheaters), ("DE", CatalogReleaseEventType.MovieDigital)],
+            repository.InsertedEvents.Select(item => (item.Region!, item.EventType)));
+        Assert.Equal(1, provider.GetReleaseDatesCallCount);
+    }
+
     private static MovieReleaseCheckService CreateService(
         IReadOnlyList<Guid> followedMovieIds,
         Movie movie,
         TrackingMovieDataProvider provider,
         FakeCatalogReleaseEventRepository? releaseRepository = null,
         FakeMovieRegionalReleaseRepository? regionalRepository = null,
-        MovieRegionalRelease? regionalRelease = null)
+        MovieRegionalRelease? regionalRelease = null,
+        string[]? regions = null)
     {
         releaseRepository ??= new FakeCatalogReleaseEventRepository();
         regionalRepository ??= new FakeMovieRegionalReleaseRepository(regionalRelease);
 
         var movieRepository = new FakeMovieRepository(movie);
         return new MovieReleaseCheckService(
-            new FakeCatalogFollowRepository(followedMovieIds),
+            new FakeCatalogFollowRepository(followedMovieIds
+                .SelectMany(id => (regions ?? ["TR"]).Select(region => (id, region)))
+                .ToList()),
             movieRepository,
             regionalRepository,
             provider,
@@ -338,10 +423,13 @@ public sealed class MovieReleaseCheckServiceTests
         string? certification) =>
         new(region, releaseDate, type, certification, 0);
 
-    private sealed class FakeCatalogFollowRepository(IReadOnlyList<Guid> movieIds) : ICatalogFollowRepository
+    private sealed class FakeCatalogFollowRepository(IReadOnlyList<(Guid MovieId, string Region)> follows)
+        : ICatalogFollowRepository
     {
-        public Task<IReadOnlyList<Guid>> GetFollowedMovieIdsAsync(CancellationToken cancellationToken = default) =>
-            Task.FromResult(movieIds);
+        public Task<IReadOnlyList<(Guid MovieId, string Region)>> GetFollowedMovieRegionsAsync(
+            string defaultRegion,
+            CancellationToken cancellationToken = default) =>
+            Task.FromResult(follows);
 
         public Task<CatalogFollow?> GetForUserAndContentAsync(
             Guid userId,
@@ -386,7 +474,11 @@ public sealed class MovieReleaseCheckServiceTests
             CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
 
-        public Task RemoveMovieFollowsByMovieIdAsync(Guid movieId, CancellationToken cancellationToken = default) =>
+        public Task RemoveMovieFollowsAsync(
+            Guid movieId,
+            string region,
+            string defaultRegion,
+            CancellationToken cancellationToken = default) =>
             Task.CompletedTask;
     }
 
@@ -410,24 +502,29 @@ public sealed class MovieReleaseCheckServiceTests
 
     private sealed class FakeMovieRegionalReleaseRepository : IMovieRegionalReleaseRepository
     {
+        private readonly Dictionary<string, MovieRegionalRelease> _rows = [];
+
         public FakeMovieRegionalReleaseRepository(MovieRegionalRelease? initialRegionalRelease)
         {
-            StoredRegionalRelease = initialRegionalRelease;
+            if (initialRegionalRelease is not null)
+            {
+                _rows[initialRegionalRelease.Region] = initialRegionalRelease;
+            }
         }
 
-        public MovieRegionalRelease? StoredRegionalRelease { get; private set; }
+        public MovieRegionalRelease? StoredRegionalRelease => _rows.Values.FirstOrDefault();
 
         public Task<MovieRegionalRelease?> GetByMovieIdAndRegionAsync(
             Guid movieId,
             string region,
             CancellationToken cancellationToken = default) =>
-            Task.FromResult(StoredRegionalRelease);
+            Task.FromResult(_rows.GetValueOrDefault(region));
 
         public Task<MovieRegionalRelease> UpsertAsync(
             MovieRegionalRelease regionalRelease,
             CancellationToken cancellationToken = default)
         {
-            StoredRegionalRelease = regionalRelease;
+            _rows[regionalRelease.Region] = regionalRelease;
             return Task.FromResult(regionalRelease);
         }
     }

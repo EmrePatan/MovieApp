@@ -160,6 +160,10 @@ namespace MovieApp.Infrastructure.Persistence.Migrations
                     b.Property<Guid?>("MovieId")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("Region")
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)");
+
                     b.Property<DateTime>("ReleaseAtUtc")
                         .HasColumnType("timestamp with time zone");
 
@@ -1179,6 +1183,9 @@ namespace MovieApp.Infrastructure.Persistence.Migrations
                         .HasMaxLength(32)
                         .HasColumnType("character varying(32)");
 
+                    b.Property<DateOnly?>("DigitalReleaseDate")
+                        .HasColumnType("date");
+
                     b.Property<DateOnly?>("EffectiveReleaseDate")
                         .HasColumnType("date");
 
@@ -1190,6 +1197,9 @@ namespace MovieApp.Infrastructure.Persistence.Migrations
 
                     b.Property<DateTime>("SyncedAtUtc")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateOnly?>("TheatricalReleaseDate")
+                        .HasColumnType("date");
 
                     b.HasKey("MovieId", "Region");
 
@@ -2501,6 +2511,13 @@ namespace MovieApp.Infrastructure.Persistence.Migrations
                         .HasMaxLength(512)
                         .HasColumnType("character varying(512)");
 
+                    b.Property<string>("ReleaseRegion")
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)");
+
+                    b.Property<DateTime?>("ReleaseRegionChangedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<Guid>("SecurityStamp")
                         .HasColumnType("uuid");
 
@@ -2662,12 +2679,57 @@ namespace MovieApp.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
 
+                    b.Property<bool>("DateChangePushEnabled")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
+
+                    b.Property<bool>("DigitalReleasePushEnabled")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
+
+                    b.Property<bool>("EpisodePushEnabled")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
+
                     b.Property<bool>("MessagePushEnabled")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")
                         .HasDefaultValue(true);
 
+                    b.Property<bool>("MovieReleasePushEnabled")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
+
+                    b.Property<bool>("QuietHoursEnabled")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
+                    b.Property<int>("QuietHoursEndMinute")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(540);
+
+                    b.Property<int>("QuietHoursStartMinute")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(1320);
+
                     b.Property<bool>("ReleasePushEnabled")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
+
+                    b.Property<bool>("SeasonPushEnabled")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
+
+                    b.Property<bool>("TrailerPushEnabled")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")
                         .HasDefaultValue(true);
@@ -2766,6 +2828,9 @@ namespace MovieApp.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasMaxLength(32)
                         .HasColumnType("character varying(32)");
+
+                    b.Property<DateTime?>("PushSuppressedAtUtc")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime?>("ReadAtUtc")
                         .HasColumnType("timestamp with time zone");

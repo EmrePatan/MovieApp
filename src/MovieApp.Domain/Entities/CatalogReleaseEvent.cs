@@ -12,6 +12,9 @@ public sealed class CatalogReleaseEvent
 
     public CatalogReleaseEventType EventType { get; set; }
 
+    /// <summary>The country whose date this is. Null for news that is the same everywhere.</summary>
+    public string? Region { get; set; }
+
     public int SeasonNumber { get; set; }
 
     public int? EpisodeNumber { get; set; }

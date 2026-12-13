@@ -35,6 +35,8 @@ public sealed class MovieRegionalReleaseRepository(ApplicationDbContext dbContex
         {
             existing.EffectiveReleaseDate = regionalRelease.EffectiveReleaseDate;
             existing.EffectiveReleaseType = regionalRelease.EffectiveReleaseType;
+            existing.TheatricalReleaseDate = regionalRelease.TheatricalReleaseDate;
+            existing.DigitalReleaseDate = regionalRelease.DigitalReleaseDate;
             existing.Certification = regionalRelease.Certification;
             existing.IsFallbackGlobal = regionalRelease.IsFallbackGlobal;
             existing.SyncedAtUtc = regionalRelease.SyncedAtUtc;

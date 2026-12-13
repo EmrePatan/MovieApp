@@ -268,6 +268,12 @@ public sealed class ReleaseNotificationFanoutServiceTests
 
     private sealed class FakeFanoutRepository : IReleaseNotificationFanoutRepository
     {
+        public Task<IReadOnlyDictionary<Guid, (string Region, DateTime? ChangedAtUtc)>> GetUserRegionsAsync(
+            IReadOnlyCollection<Guid> userIds,
+            CancellationToken cancellationToken = default) =>
+            Task.FromResult<IReadOnlyDictionary<Guid, (string Region, DateTime? ChangedAtUtc)>>(
+                new Dictionary<Guid, (string Region, DateTime? ChangedAtUtc)>());
+
         public List<CatalogReleaseEvent> Events { get; } = [];
 
         public List<CatalogFollow> Follows { get; } = [];

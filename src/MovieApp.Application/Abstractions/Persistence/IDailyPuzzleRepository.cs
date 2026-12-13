@@ -69,8 +69,6 @@ public sealed record DailyPuzzleMovie(
     string? LanguageCode,
     string? BackdropPath,
     string? PosterPath,
-    IReadOnlyList<string> Genres,
-    IReadOnlyList<string> Cast,
-    IReadOnlyList<string>? Directors = null);
+    IReadOnlyList<string> Genres);
 
 public sealed record DailyPuzzleMovieSummary(Guid MovieId, string Title, int? Year);

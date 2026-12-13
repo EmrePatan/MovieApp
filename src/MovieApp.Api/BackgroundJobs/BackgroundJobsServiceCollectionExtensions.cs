@@ -87,6 +87,7 @@ public static class BackgroundJobsServiceCollectionExtensions
         services.AddScoped<TmdbMovieChangesSyncJob>();
         services.AddScoped<HotReleaseCheckJob>();
         services.AddScoped<MovieReleaseCheckJob>();
+        services.AddScoped<TrailerCheckJob>();
         services.AddScoped<ReleaseNotificationFanoutJob>();
         services.AddScoped<PushDeliveryPreparationJob>();
         services.AddScoped<PushDispatchJob>();

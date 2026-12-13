@@ -132,6 +132,11 @@ public static class WeeklyDigestText
             }
         }
 
+        if (payload.NewsCount > 0)
+        {
+            sentences.Add(Fill(News(contentLocale), ("n", payload.NewsCount.ToString(CultureInfo.InvariantCulture))));
+        }
+
         if (payload.Watched >= MinWatchedToMention)
         {
             sentences.Add(Fill(strings.Watched, ("n", payload.Watched.ToString(CultureInfo.InvariantCulture))));
@@ -163,6 +168,19 @@ public static class WeeklyDigestText
 
         return ("upcoming", null);
     }
+
+    /// <summary>Alerts the daily limit held back. The count keeps the wording free of singular forms.</summary>
+    private static string News(string contentLocale) =>
+        ContentLocaleResolver.Normalize(contentLocale) switch
+        {
+            ContentLocaleResolver.TurkishTurkey => "Bildirim kutunda bekleyen haber sayısı: {n}.",
+            ContentLocaleResolver.SpanishSpain => "Novedades sin enviar en tu bandeja: {n}.",
+            ContentLocaleResolver.GermanGermany => "Weitere Neuigkeiten in deinem Postfach: {n}.",
+            ContentLocaleResolver.FrenchFrance => "Autres nouveautés dans tes notifications : {n}.",
+            ContentLocaleResolver.ItalianItaly => "Altre novità nelle tue notifiche: {n}.",
+            ContentLocaleResolver.PortugueseBrazil => "Outras novidades nas suas notificações: {n}.",
+            _ => "More updates waiting in your notifications: {n}.",
+        };
 
     private static Strings Pick(string contentLocale) =>
         ByLocale.GetValueOrDefault(ContentLocaleResolver.Normalize(contentLocale), English);

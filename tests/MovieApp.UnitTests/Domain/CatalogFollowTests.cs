@@ -33,7 +33,7 @@ public sealed class CatalogFollowTests
         var movieId = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
 
         Assert.Equal(
-            "movie:aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa:released",
-            MovieApp.Domain.Notifications.CatalogReleaseEventDedupeKey.ForMovieReleased(movieId));
+            "movie:aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa:released:TR",
+            MovieApp.Domain.Notifications.CatalogReleaseEventDedupeKey.ForMovieReleased(movieId, "TR"));
     }
 }

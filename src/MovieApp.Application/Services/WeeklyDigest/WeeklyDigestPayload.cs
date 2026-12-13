@@ -10,7 +10,8 @@ public sealed record WeeklyDigestPayload(
     [property: JsonPropertyName("l")] WeeklyDigestLeaving? Leaving,
     [property: JsonPropertyName("ec")] int EpisodeCount,
     [property: JsonPropertyName("es")] int EpisodeShowCount,
-    [property: JsonPropertyName("s")] WeeklyDigestShow? Show)
+    [property: JsonPropertyName("s")] WeeklyDigestShow? Show,
+    [property: JsonPropertyName("x")] int NewsCount = 0)
 {
     public const int MaxNameLength = 40;
 
@@ -21,7 +22,7 @@ public sealed record WeeklyDigestPayload(
 
     /// <summary>A digest with nothing to act on is never sent.</summary>
     [JsonIgnore]
-    public bool HasContent => LeavingCount > 0 || EpisodeCount > 0;
+    public bool HasContent => LeavingCount > 0 || EpisodeCount > 0 || NewsCount > 0;
 
     public string ToJson() => JsonSerializer.Serialize(this, JsonOptions);
 

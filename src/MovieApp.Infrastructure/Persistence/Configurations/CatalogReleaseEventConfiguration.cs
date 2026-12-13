@@ -20,6 +20,9 @@ internal sealed class CatalogReleaseEventConfiguration : IEntityTypeConfiguratio
             .HasConversion<string>()
             .HasMaxLength(32);
 
+        builder.Property(releaseEvent => releaseEvent.Region)
+            .HasMaxLength(2);
+
         builder.Property(releaseEvent => releaseEvent.SeasonNumber)
             .IsRequired();
 

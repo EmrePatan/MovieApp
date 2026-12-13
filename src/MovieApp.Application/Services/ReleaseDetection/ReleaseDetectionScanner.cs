@@ -67,6 +67,20 @@ internal static class ReleaseDetectionScanner
                     detectedAtUtc));
             }
 
+            // A newly announced season often has a date before it has any episodes.
+            var announcedDate = premiereDate ?? season.AirDate;
+            if (announcedDate > boundary
+                && !existingDedupeKeys.Contains(
+                    CatalogReleaseEventDedupeKey.ForSeasonDateAnnounced(tvShowId, season.SeasonNumber)))
+            {
+                events.Add(CatalogReleaseEventFactory.CreateSeasonDateAnnouncedEvent(
+                    tvShowId,
+                    season.SeasonNumber,
+                    announcedDate.Value,
+                    source,
+                    detectedAtUtc));
+            }
+
             if (!premiereDate.HasValue || premiereDate.Value > boundary)
             {
                 continue;

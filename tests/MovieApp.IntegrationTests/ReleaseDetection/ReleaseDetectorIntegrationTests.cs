@@ -47,7 +47,10 @@ public sealed class ReleaseDetectorIntegrationTests
             CreateSeason(1, episodes: CreateEpisode(5, Today)));
 
         var beforeBoundary = await ScanAsync(tvShowId, ReleaseDetectionMode.BoundaryCheck, Today.AddDays(-1));
-        Assert.Equal(0, beforeBoundary.EventsCreated);
+        // Only the season's date is news so far; nothing has aired.
+        Assert.Equal(1, beforeBoundary.EventsCreated);
+        Assert.Equal(0, beforeBoundary.EpisodeEventsCreated);
+        Assert.Equal(0, beforeBoundary.SeasonPremiereEventsCreated);
 
         var onBoundary = await ScanAsync(tvShowId, ReleaseDetectionMode.BoundaryCheck, Today);
         Assert.Equal(2, onBoundary.EventsCreated);

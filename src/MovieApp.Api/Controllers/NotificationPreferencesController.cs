@@ -5,11 +5,6 @@ using MovieApp.Application.Exceptions;
 
 namespace MovieApp.Api.Controllers;
 
-public sealed record UpdateNotificationPreferencesRequest(
-    bool MessagePushEnabled,
-    bool ReleasePushEnabled,
-    bool? WeeklyDigestPushEnabled = null);
-
 [Authorize]
 [ApiController]
 [Route("api/notification-preferences")]
@@ -22,17 +17,25 @@ public sealed class NotificationPreferencesController(INotificationPreferencesSe
         catch (AuthenticationException exception) { return Unauthorized(new ProblemDetails { Title = exception.Message }); }
     }
 
-    [HttpPut]
-    public async Task<ActionResult<NotificationPreferencesResult>> Update(
-        [FromBody] UpdateNotificationPreferencesRequest request, CancellationToken cancellationToken)
+    [HttpPut("release-region")]
+    public async Task<IActionResult> SetReleaseRegion(
+        [FromBody] ReleaseRegionUpdate request, CancellationToken cancellationToken)
     {
         try
         {
-            return Ok(await preferences.UpdateAsync(
-                request.MessagePushEnabled,
-                request.ReleasePushEnabled,
-                request.WeeklyDigestPushEnabled,
-                cancellationToken));
+            await preferences.SetReleaseRegionAsync(request.Region, cancellationToken);
+            return NoContent();
+        }
+        catch (AuthenticationException exception) { return Unauthorized(new ProblemDetails { Title = exception.Message }); }
+    }
+
+    [HttpPut]
+    public async Task<ActionResult<NotificationPreferencesResult>> Update(
+        [FromBody] NotificationPreferencesUpdate request, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return Ok(await preferences.UpdateAsync(request, cancellationToken));
         }
         catch (AuthenticationException exception) { return Unauthorized(new ProblemDetails { Title = exception.Message }); }
     }

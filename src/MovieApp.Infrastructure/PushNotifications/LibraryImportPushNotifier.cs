@@ -43,6 +43,7 @@ public sealed partial class LibraryImportPushNotifier(
             var devices = await dbContext.PushDevices
                 .Where(device => device.UserId == job.UserId && device.IsActive && device.ExpoPushToken != "")
                 .ToListAsync(cancellationToken);
+            devices = await dbContext.WithoutQuietDevicesAsync(job.UserId, devices, cancellationToken);
             if (devices.Count == 0)
             {
                 return;

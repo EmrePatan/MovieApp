@@ -12,6 +12,7 @@ using MovieApp.Application.Services.Identity;
 using MovieApp.Application.Services.PushNotifications;
 using MovieApp.Domain.Entities;
 using MovieApp.Infrastructure.Persistence;
+using MovieApp.Infrastructure.PushNotifications;
 using MovieApp.Infrastructure.Social;
 
 namespace MovieApp.Infrastructure.Messages;
@@ -288,6 +289,7 @@ public sealed class DirectMessageService(
             var devices = await dbContext.PushDevices
                 .Where(device => device.UserId == sent.PeerId && device.IsActive && device.ExpoPushToken != "")
                 .ToListAsync(cancellationToken);
+            devices = await dbContext.WithoutQuietDevicesAsync(sent.PeerId, devices, cancellationToken);
             if (devices.Count == 0)
             {
                 return;

@@ -12,7 +12,7 @@ internal static class ReleaseNotificationFanoutServiceTestHelpers
 
     private sealed class NoOpMovieReleaseFollowCleanupService : IMovieReleaseFollowCleanupService
     {
-        public Task CleanupAsync(IReadOnlyCollection<Guid> movieIds, CancellationToken cancellationToken = default) =>
+        public Task CleanupAsync(IReadOnlyCollection<(Guid MovieId, string Region)> releases, CancellationToken cancellationToken = default) =>
             Task.CompletedTask;
     }
 }

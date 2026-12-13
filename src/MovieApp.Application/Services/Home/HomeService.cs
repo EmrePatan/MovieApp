@@ -541,12 +541,7 @@ public sealed class HomeService(
 
     private string ResolveReleaseRegion(string? releaseRegion)
     {
-        if (!string.IsNullOrWhiteSpace(releaseRegion))
-        {
-            return WatchProviderRegionValidator.Normalize(releaseRegion);
-        }
-
-        return WatchProviderRegionValidator.Normalize(_releaseRegionOptions.DefaultRegion);
+        return RequestRegion.Resolve(releaseRegion, _releaseRegionOptions.DefaultRegion);
     }
 
     private async Task<HomeSection> BuildComingUpSectionAsync(

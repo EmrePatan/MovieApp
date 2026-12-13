@@ -107,6 +107,8 @@ public sealed class DailyGuessApiTests(DailyGuessApiFixture fixture)
         Assert.Equal("won", won.Status);
         Assert.Equal("correct", won.Guesses[2].Result);
         Assert.Equal(6, won.Clues.Count);
+        Assert.Equal(["Director One"], Assert.Single(won.Clues, clue => clue.Kind == "facts").Values);
+        Assert.Equal(["Actor One", "Actor Two"], Assert.Single(won.Clues, clue => clue.Kind == "cast").Values);
         Assert.Equal(answer.Id, won.Answer!.MovieId);
         Assert.Equal(answer.Title, won.Answer.Title);
     }

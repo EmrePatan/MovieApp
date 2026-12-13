@@ -65,6 +65,9 @@ public sealed class ReleaseNotificationFanoutService(
             .GroupBy(follow => follow.ContentId)
             .ToDictionary(group => group.Key, group => group.ToList());
 
+        var userRegions = await repository.GetUserRegionsAsync(
+            movieFollows.Select(follow => follow.UserId).Distinct().ToList(),
+            cancellationToken);
         var eligibleLinks = new List<EligibleFanoutLink>();
         var skippedByPreference = 0;
         var skippedByBoundary = 0;
@@ -83,6 +86,14 @@ public sealed class ReleaseNotificationFanoutService(
 
             foreach (var follow in showFollows.Concat(movieShowFollows))
             {
+                if (releaseEvent.Region is not null
+                    && !(userRegions.TryGetValue(follow.UserId, out var userRegion)
+                        && ReleaseNotificationEligibility.MatchesRegion(releaseEvent, userRegion)))
+                {
+                    skippedByBoundary++;
+                    continue;
+                }
+
                 if (!ReleaseNotificationEligibility.MatchesPreference(releaseEvent, follow))
                 {
                     skippedByPreference++;
@@ -185,7 +196,8 @@ public sealed class ReleaseNotificationFanoutService(
             var (title, body) = ReleaseNotificationContentBuilder.Build(
                 contentTitle,
                 bucketGroup.Key.NotificationType,
-                totalEventCount);
+                totalEventCount,
+                DateOnly.FromDateTime(bucketGroup.First().ReleaseEvent.ReleaseAtUtc));
 
             notification!.Title = title;
             notification.Body = body;
@@ -218,19 +230,21 @@ public sealed class ReleaseNotificationFanoutService(
         IReadOnlyList<CatalogReleaseEvent> fanoutableEvents,
         CancellationToken cancellationToken)
     {
-        var movieReleaseMovieIds = fanoutableEvents
-            .Where(releaseEvent => releaseEvent.EventType == CatalogReleaseEventType.MovieReleased)
-            .Where(releaseEvent => releaseEvent.MovieId.HasValue)
-            .Select(releaseEvent => releaseEvent.MovieId!.Value)
+        var releases = fanoutableEvents
+            // "In theaters" keeps the follow: the same followers still wait for the digital release.
+            .Where(releaseEvent => releaseEvent.EventType
+                is CatalogReleaseEventType.MovieReleased or CatalogReleaseEventType.MovieDigital)
+            .Where(releaseEvent => releaseEvent.MovieId.HasValue && releaseEvent.Region is not null)
+            .Select(releaseEvent => (releaseEvent.MovieId!.Value, releaseEvent.Region!))
             .Distinct()
             .ToList();
 
-        if (movieReleaseMovieIds.Count == 0)
+        if (releases.Count == 0)
         {
             return;
         }
 
-        await movieReleaseFollowCleanupService.CleanupAsync(movieReleaseMovieIds, cancellationToken);
+        await movieReleaseFollowCleanupService.CleanupAsync(releases, cancellationToken);
     }
 
     private static ReleaseNotificationBucketKey CreateBucketKey(

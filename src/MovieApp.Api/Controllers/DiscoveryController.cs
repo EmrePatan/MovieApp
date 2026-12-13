@@ -657,9 +657,7 @@ public sealed class DiscoveryController(
         int? page,
         int? pageSize)
     {
-        var normalizedRegion = string.IsNullOrWhiteSpace(releaseRegion)
-            ? WatchProviderRegionValidator.DefaultRegion
-            : WatchProviderRegionValidator.Normalize(releaseRegion);
+        var normalizedRegion = RequestRegion.Resolve(releaseRegion, WatchProviderRegionValidator.DefaultRegion);
 
         var criteria = new NowInTheatersCriteria(
             normalizedRegion,

@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using MovieApp.Application.Abstractions.Persistence;
+using MovieApp.Application.Services.PushNotifications;
 using MovieApp.Application.Services.WeeklyDigest;
 using MovieApp.Domain.Entities;
 using MovieApp.Domain.Enums;
@@ -21,7 +22,8 @@ public sealed class PushNotificationDeliveryRepository(ApplicationDbContext dbCo
 
         var notifications = await dbContext.UserReleaseNotifications
             .AsNoTracking()
-            .Where(notification => userReleaseNotificationIds.Contains(notification.Id))
+            .Where(notification => userReleaseNotificationIds.Contains(notification.Id)
+                && notification.PushSuppressedAtUtc == null)
             .Select(notification => new
             {
                 notification.Id,
@@ -76,11 +78,11 @@ public sealed class PushNotificationDeliveryRepository(ApplicationDbContext dbCo
             preferences.TryGetValue(notification.UserId, out var preference);
             var isDigest = notification.NotificationType == UserReleaseNotificationType.WeeklyDigest;
 
-            // The digest has its own switch. Every other alert still follows the release switch.
+            // The digest has its own switch. Every other alert follows the release switch and its type's switch.
             if (isDigest
                 ? preference is { WeeklyDigestPushEnabled: false }
                     || utcNow - notification.CreatedAtUtc > WeeklyDigestSchedule.MaxAge
-                : preference is { ReleasePushEnabled: false })
+                : !PushNoisePolicy.IsAllowed(notification.NotificationType, preference))
             {
                 continue;
             }
@@ -146,7 +148,7 @@ public sealed class PushNotificationDeliveryRepository(ApplicationDbContext dbCo
                         SELECT d."Id" AS "Value"
                         FROM push_notification_deliveries AS d
                         WHERE (
-                            d."Status" = {pendingStatus}
+                            (d."Status" = {pendingStatus} AND (d."NextAttemptAtUtc" IS NULL OR d."NextAttemptAtUtc" <= {utcNow}))
                             OR (d."Status" = {retryableStatus} AND d."NextAttemptAtUtc" <= {utcNow})
                         )
                         AND (d."ClaimedUntilUtc" IS NULL OR d."ClaimedUntilUtc" <= {utcNow})
@@ -262,6 +264,32 @@ public sealed class PushNotificationDeliveryRepository(ApplicationDbContext dbCo
         await dbContext.SaveChangesAsync(cancellationToken);
     }
 
+    public async Task<IReadOnlyDictionary<Guid, UserNotificationPreference>> GetPreferencesAsync(
+        IReadOnlyCollection<Guid> userIds,
+        CancellationToken cancellationToken = default) =>
+        await dbContext.UserNotificationPreferences
+            .AsNoTracking()
+            .Where(preference => userIds.Contains(preference.UserId))
+            .ToDictionaryAsync(preference => preference.UserId, cancellationToken);
+
+    public async Task<IReadOnlyList<(Guid UserId, Guid NotificationId)>> GetSentLowPriorityNotificationsAsync(
+        IReadOnlyCollection<Guid> userIds,
+        DateTime sinceUtc,
+        CancellationToken cancellationToken = default)
+    {
+        var lowPriority = PushNoisePolicy.LowPriorityTypes.ToList();
+        var rows = await dbContext.PushNotificationDeliveries
+            .AsNoTracking()
+            .Where(delivery => delivery.SentAtUtc > sinceUtc
+                && userIds.Contains(delivery.UserReleaseNotification.UserId)
+                && lowPriority.Contains(delivery.UserReleaseNotification.NotificationType))
+            .Select(delivery => new { delivery.UserReleaseNotification.UserId, delivery.UserReleaseNotificationId })
+            .Distinct()
+            .ToListAsync(cancellationToken);
+
+        return rows.Select(row => (row.UserId, row.UserReleaseNotificationId)).ToList();
+    }
+
     public async Task<IReadOnlyList<Guid>> GetNotificationIdsNeedingPreparationAsync(
         int batchSize,
         CancellationToken cancellationToken = default)
@@ -272,9 +300,19 @@ public sealed class PushNotificationDeliveryRepository(ApplicationDbContext dbCo
         }
 
         // A digest that waited past its lifetime is never prepared, so a device that registers later
-        // does not receive last week's recap.
+        // does not receive last week's recap. Switched-off types are left out here too, or they would
+        // fill the batch on every run and starve everything behind them.
+        var episodesType = UserReleaseNotificationType.NewEpisodes.ToString();
+        var seasonType = UserReleaseNotificationType.NewSeason.ToString();
+        var seasonDateType = UserReleaseNotificationType.SeasonDateAnnounced.ToString();
+        var releasedType = UserReleaseNotificationType.MovieReleased.ToString();
+        var theatersType = UserReleaseNotificationType.MovieInTheaters.ToString();
+        var digitalType = UserReleaseNotificationType.MovieDigital.ToString();
+        var trailerType = UserReleaseNotificationType.Trailer.ToString();
+        var dateChangeType = UserReleaseNotificationType.ReleaseDateChanged.ToString();
         var digestType = UserReleaseNotificationType.WeeklyDigest.ToString();
         var digestCutoffUtc = DateTime.UtcNow - WeeklyDigestSchedule.MaxAge;
+        var newsCutoffUtc = DateTime.UtcNow - PushNoisePolicy.MaxPreparationAge;
 
         return await dbContext.Database
             .SqlQuery<Guid>($"""
@@ -285,7 +323,25 @@ public sealed class PushNotificationDeliveryRepository(ApplicationDbContext dbCo
                     INNER JOIN push_devices AS d
                       ON d."UserId" = n."UserId"
                      AND d."IsActive" = TRUE
-                    WHERE (n."NotificationType" <> {digestType} OR n."CreatedAtUtc" > {digestCutoffUtc})
+                    LEFT JOIN user_notification_preferences AS s
+                      ON s."UserId" = n."UserId"
+                    WHERE n."PushSuppressedAtUtc" IS NULL
+                      AND n."CreatedAtUtc" > CASE
+                        WHEN n."NotificationType" = {digestType} THEN {digestCutoffUtc}
+                        ELSE {newsCutoffUtc}
+                      END
+                      AND CASE
+                        WHEN s."UserId" IS NULL THEN TRUE
+                        WHEN n."NotificationType" = {digestType} THEN s."WeeklyDigestPushEnabled"
+                        WHEN NOT s."ReleasePushEnabled" THEN FALSE
+                        WHEN n."NotificationType" = {episodesType} THEN s."EpisodePushEnabled"
+                        WHEN n."NotificationType" IN ({seasonType}, {seasonDateType}) THEN s."SeasonPushEnabled"
+                        WHEN n."NotificationType" IN ({releasedType}, {theatersType}) THEN s."MovieReleasePushEnabled"
+                        WHEN n."NotificationType" = {digitalType} THEN s."DigitalReleasePushEnabled"
+                        WHEN n."NotificationType" = {trailerType} THEN s."TrailerPushEnabled"
+                        WHEN n."NotificationType" = {dateChangeType} THEN s."DateChangePushEnabled"
+                        ELSE TRUE
+                      END
                       AND NOT EXISTS (
                         SELECT 1
                         FROM push_notification_deliveries AS p

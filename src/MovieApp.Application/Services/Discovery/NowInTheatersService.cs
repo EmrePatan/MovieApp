@@ -96,9 +96,7 @@ public sealed class NowInTheatersService(
 
     private NowInTheatersCriteria NormalizeCriteria(NowInTheatersCriteria criteria)
     {
-        var releaseRegion = string.IsNullOrWhiteSpace(criteria.ReleaseRegion)
-            ? WatchProviderRegionValidator.Normalize(releaseRegionOptions.Value.DefaultRegion)
-            : WatchProviderRegionValidator.Normalize(criteria.ReleaseRegion);
+        var releaseRegion = RequestRegion.Resolve(criteria.ReleaseRegion, releaseRegionOptions.Value.DefaultRegion);
 
         return criteria with { ReleaseRegion = releaseRegion };
     }

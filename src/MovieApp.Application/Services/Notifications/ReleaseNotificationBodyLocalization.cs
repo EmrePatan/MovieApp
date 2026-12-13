@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.RegularExpressions;
 using MovieApp.Application.Services.Localization;
 using MovieApp.Domain.Enums;
@@ -19,6 +20,13 @@ public static class ReleaseNotificationBodyLocalization
             return LocalizeAvailability(storedBody, ContentLocaleResolver.Normalize(contentLocale));
         }
 
+        // For date news the stored body is the date itself.
+        if (notificationType is UserReleaseNotificationType.ReleaseDateChanged
+            or UserReleaseNotificationType.SeasonDateAnnounced)
+        {
+            return LocalizeDated(notificationType, storedBody, ContentLocaleResolver.Normalize(contentLocale));
+        }
+
         return LocalizeBody(notificationType, ParseEventCount(storedBody), contentLocale);
     }
 
@@ -28,6 +36,13 @@ public static class ReleaseNotificationBodyLocalization
         string contentLocale)
     {
         var normalizedLocale = ContentLocaleResolver.Normalize(contentLocale);
+
+        if (notificationType is UserReleaseNotificationType.MovieInTheaters
+            or UserReleaseNotificationType.MovieDigital
+            or UserReleaseNotificationType.Trailer)
+        {
+            return LocalizeSingle(notificationType, normalizedLocale);
+        }
 
         return normalizedLocale switch
         {
@@ -39,6 +54,51 @@ public static class ReleaseNotificationBodyLocalization
             ContentLocaleResolver.PortugueseBrazil => LocalizePortugueseBrazil(notificationType, eventCount),
             _ => LocalizeEnglish(notificationType, eventCount),
         };
+    }
+
+    private static string LocalizeSingle(UserReleaseNotificationType type, string locale)
+    {
+        var (theaters, digital, trailer) = locale switch
+        {
+            ContentLocaleResolver.TurkishTurkey => ("Sinemalarda gösterimde", "Dijitalde yayında", "Yeni fragman"),
+            ContentLocaleResolver.SpanishSpain => ("Ya en cines", "Ya en digital", "Nuevo tráiler"),
+            ContentLocaleResolver.GermanGermany => ("Jetzt im Kino", "Jetzt digital verfügbar", "Neuer Trailer"),
+            ContentLocaleResolver.FrenchFrance => ("Au cinéma", "Disponible en numérique", "Nouvelle bande-annonce"),
+            ContentLocaleResolver.ItalianItaly => ("Ora al cinema", "Ora in digitale", "Nuovo trailer"),
+            ContentLocaleResolver.PortugueseBrazil => ("Nos cinemas", "Disponível em digital", "Novo trailer"),
+            _ => ("Now in theaters", "Now on digital", "New trailer"),
+        };
+
+        return type switch
+        {
+            UserReleaseNotificationType.MovieInTheaters => theaters,
+            UserReleaseNotificationType.MovieDigital => digital,
+            _ => trailer,
+        };
+    }
+
+    private static string LocalizeDated(UserReleaseNotificationType type, string? storedDate, string locale)
+    {
+        var (moved, season, pattern) = locale switch
+        {
+            ContentLocaleResolver.TurkishTurkey => ("Yeni çıkış tarihi", "Yeni sezon tarihi", "d MMMM yyyy"),
+            ContentLocaleResolver.SpanishSpain => ("Nueva fecha de estreno", "Fecha de la nueva temporada", "d 'de' MMMM 'de' yyyy"),
+            ContentLocaleResolver.GermanGermany => ("Neuer Starttermin", "Termin der neuen Staffel", "d. MMMM yyyy"),
+            ContentLocaleResolver.FrenchFrance => ("Nouvelle date de sortie", "Date de la nouvelle saison", "d MMMM yyyy"),
+            ContentLocaleResolver.ItalianItaly => ("Nuova data di uscita", "Data della nuova stagione", "d MMMM yyyy"),
+            ContentLocaleResolver.PortugueseBrazil => ("Nova data de lançamento", "Data da nova temporada", "d 'de' MMMM 'de' yyyy"),
+            _ => ("New release date", "New season date", "MMMM d, yyyy"),
+        };
+
+        var label = type == UserReleaseNotificationType.ReleaseDateChanged ? moved : season;
+        return DateOnly.TryParseExact(
+            storedDate?.Trim(),
+            "yyyy-MM-dd",
+            CultureInfo.InvariantCulture,
+            DateTimeStyles.None,
+            out var date)
+            ? $"{label}: {date.ToString(pattern, CultureInfo.GetCultureInfo(locale))}"
+            : label;
     }
 
     private static string LocalizeAvailability(string? platforms, string locale)

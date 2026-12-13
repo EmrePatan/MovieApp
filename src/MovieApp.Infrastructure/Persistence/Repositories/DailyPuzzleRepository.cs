@@ -11,9 +11,6 @@ namespace MovieApp.Infrastructure.Persistence.Repositories;
 public sealed class DailyPuzzleRepository(IDbContextFactory<ApplicationDbContext> dbContextFactory)
     : IDailyPuzzleRepository
 {
-    private const int MinCastMembers = 2;
-    private const int CastClueSize = 3;
-
     public async Task<DailyPuzzleMovie?> GetOrCreatePuzzleMovieAsync(
         DateOnly puzzleDate,
         int minVoteCount,
@@ -208,13 +205,13 @@ public sealed class DailyPuzzleRepository(IDbContextFactory<ApplicationDbContext
         IQueryable<Movie> eligible = dbContext.Movies.AsNoTracking()
             .Where(movie =>
                 movie.VoteCount >= minVoteCount
+                && movie.TmdbId != null
                 && movie.PosterPath != null
                 && movie.BackdropPath != null
                 && movie.Overview != null
                 && movie.Overview != string.Empty
                 && movie.ReleaseDate != null
-                && movie.MovieGenres.Any()
-                && movie.MoviePeople.Count(person => person.CreditType == CreditType.Cast) >= MinCastMembers);
+                && movie.MovieGenres.Any());
 
         // Prefer a film that has never been a puzzle; once every film has had its turn, repeat.
         var fresh = eligible.Where(movie => !dbContext.DailyPuzzles.Any(puzzle => puzzle.MovieId == movie.Id));
@@ -284,24 +281,6 @@ public sealed class DailyPuzzleRepository(IDbContextFactory<ApplicationDbContext
             .OrderBy(name => name)
             .ToListAsync(cancellationToken);
 
-        // Credits carry no billing order. The people who appear in the most catalog titles are the likeliest
-        // to be the recognisable names, so they make the fairest hint.
-        var cast = await dbContext.MoviePeople.AsNoTracking()
-            .Where(link => link.MovieId == movieId && link.CreditType == CreditType.Cast)
-            .OrderByDescending(link => link.Person.MoviePeople.Count)
-            .ThenBy(link => link.Person.Name)
-            .Select(link => link.Person.Name)
-            .Take(CastClueSize)
-            .ToListAsync(cancellationToken);
-
-        var directors = await dbContext.MoviePeople.AsNoTracking()
-            .Where(link => link.MovieId == movieId && link.CreditType == CreditType.Crew && link.Job == "Director")
-            .Select(link => link.Person.Name)
-            .Distinct()
-            .OrderBy(name => name)
-            .Take(2)
-            .ToListAsync(cancellationToken);
-
         return new DailyPuzzleMovie(
             movie.Id,
             movie.Title,
@@ -313,8 +292,6 @@ public sealed class DailyPuzzleRepository(IDbContextFactory<ApplicationDbContext
             movie.OriginalLanguage,
             movie.BackdropPath,
             movie.PosterPath,
-            genres,
-            cast,
-            directors);
+            genres);
     }
 }

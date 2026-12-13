@@ -34,7 +34,9 @@ public sealed class RegionalEffectiveReleaseResolver : IRegionalEffectiveRelease
                 winningEntry.ReleaseDate,
                 winningEntry.Type,
                 NormalizeCertification(winningEntry.Certification),
-                IsFallbackGlobal: false);
+                IsFallbackGlobal: false,
+                TheatricalReleaseDate: EarliestOfType(consumerCandidates, TmdbReleaseType.Theatrical),
+                DigitalReleaseDate: EarliestOfType(consumerCandidates, TmdbReleaseType.Digital));
         }
 
         if (globalReleaseDate.HasValue)
@@ -52,6 +54,14 @@ public sealed class RegionalEffectiveReleaseResolver : IRegionalEffectiveRelease
             null,
             IsFallbackGlobal: true);
     }
+
+    private static DateOnly? EarliestOfType(
+        IReadOnlyList<RegionalMovieReleaseEntry> entries,
+        TmdbReleaseType type) =>
+        entries
+            .Where(entry => entry.Type == type)
+            .Select(entry => (DateOnly?)entry.ReleaseDate)
+            .Min();
 
     internal static string? NormalizeCertification(string? certification)
     {
