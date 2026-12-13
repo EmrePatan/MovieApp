@@ -13,7 +13,7 @@ public sealed record AwardPredictionRequest(Guid? NomineeId);
 [Authorize]
 [ApiController]
 [Route("api/awards/events")]
-public sealed class AwardLeagueController(IAwardLeagueService league) : ControllerBase
+public sealed class AwardLeagueController(IAwardLeagueService league, IAwardPickPostService pickPosts) : ControllerBase
 {
     private const int MaxBodyBytes = 512;
 
@@ -56,6 +56,25 @@ public sealed class AwardLeagueController(IAwardLeagueService league) : Controll
         }
 
         return Ok(await league.PredictAsync(slug, categoryKey, nomineeId, cancellationToken));
+    }
+
+    /// <summary>Posts my current picks to the feed, or refreshes that post. 409 without a pick.</summary>
+    [HttpPost("{slug}/feed-post")]
+    [EnableRateLimiting(AwardLeagueRateLimitPolicies.Predict)]
+    [ProducesResponseType(typeof(AwardPickPostShared), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<AwardPickPostShared>> ShareToFeed(string slug, CancellationToken cancellationToken) =>
+        Ok(await pickPosts.ShareAsync(slug, cancellationToken));
+
+    [HttpDelete("feed-posts/{activityId:guid}")]
+    [EnableRateLimiting(AwardLeagueRateLimitPolicies.Predict)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> DeleteFeedPost(Guid activityId, CancellationToken cancellationToken)
+    {
+        await pickPosts.DeleteAsync(activityId, cancellationToken);
+        return NoContent();
     }
 
     [HttpGet("{slug}/leaderboard")]

@@ -59,6 +59,8 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
 
     public DbSet<SocialActivity> SocialActivities => Set<SocialActivity>();
 
+    public DbSet<AwardPickPost> AwardPickPosts => Set<AwardPickPost>();
+
     public DbSet<SocialActivityLike> SocialActivityLikes => Set<SocialActivityLike>();
 
     public DbSet<SocialComment> SocialComments => Set<SocialComment>();

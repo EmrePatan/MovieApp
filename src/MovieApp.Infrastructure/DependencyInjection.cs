@@ -86,6 +86,7 @@ public static class DependencyInjection
         services.AddScoped<MovieApp.Application.Services.WatchRooms.IWatchRoomService, MovieApp.Infrastructure.WatchRooms.WatchRoomService>();
         services.AddScoped<MovieApp.Application.Services.InviteCodes.IInviteCodeService, MovieApp.Infrastructure.InviteCodes.InviteCodeService>();
         services.AddScoped<MovieApp.Application.Services.AwardLeague.IAwardLeagueService, MovieApp.Infrastructure.AwardLeague.AwardLeagueService>();
+        services.AddScoped<MovieApp.Application.Services.AwardLeague.IAwardPickPostService, MovieApp.Infrastructure.AwardLeague.AwardPickPostService>();
         services.AddScoped<MovieApp.Application.Services.AwardLeague.IAwardAchievementStatsReader, MovieApp.Infrastructure.AwardLeague.AwardAchievementStatsReader>();
         services.AddScoped<MovieApp.Application.Services.AwardLeague.IAwardScoringService, MovieApp.Infrastructure.AwardLeague.AwardScoringService>();
         services.AddScoped<MovieApp.Application.Services.AwardLeague.IAwardEventAdminService, MovieApp.Infrastructure.AwardLeague.AwardEventAdminService>();

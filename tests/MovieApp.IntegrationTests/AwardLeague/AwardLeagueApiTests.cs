@@ -69,7 +69,7 @@ public sealed class AwardLeagueWebApplicationFactory : WebApplicationFactory<Pro
     }
 }
 
-public sealed class AwardLeagueApiTests(AwardLeagueApiFixture fixture) : IClassFixture<AwardLeagueApiFixture>
+public sealed partial class AwardLeagueApiTests(AwardLeagueApiFixture fixture) : IClassFixture<AwardLeagueApiFixture>
 {
     private const string Slug = "oscars-test";
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
