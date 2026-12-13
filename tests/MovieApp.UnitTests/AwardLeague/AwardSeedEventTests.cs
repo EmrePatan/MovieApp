@@ -19,7 +19,22 @@ public sealed class AwardSeedEventTests
         Assert.Equal(Path.GetFileNameWithoutExtension(file), AwardEventAdminService.Validate(definition));
         Assert.True(definition.Categories.Count >= 24);
         Assert.True(definition.PredictionsLockAtUtc < definition.CeremonyAtUtc);
-        Assert.All(definition.Categories, category => Assert.Empty(category.Nominees));
+
+        // Nominees are filled in once a ceremony announces them (Golden Globes: 2026-12-11).
+        if (file != "golden-globes-2027.json")
+        {
+            Assert.All(definition.Categories, category => Assert.Empty(category.Nominees));
+        }
+        else
+        {
+            Assert.All(definition.Categories, category =>
+            {
+                Assert.NotEmpty(category.Nominees);
+                Assert.Equal(
+                    category.Nominees.Count,
+                    category.Nominees.Select(AwardDefinitionJson.NomineeKey).Distinct().Count());
+            });
+        }
     }
 
     private static string RepositoryRoot()
