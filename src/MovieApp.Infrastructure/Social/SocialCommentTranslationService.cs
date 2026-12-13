@@ -157,7 +157,7 @@ public sealed partial class SocialCommentTranslationService(
             SocialActivityType.WatchedMovie or SocialActivityType.WatchedEpisode => privacy.ShowWatched,
             SocialActivityType.RatedMovie or SocialActivityType.RatedTvShow or SocialActivityType.RatedEpisode => privacy.ShowRatings,
             SocialActivityType.FavoritedMovie or SocialActivityType.FavoritedTvShow => privacy.ShowFavorites,
-            SocialActivityType.PickedTogether => true,
+            SocialActivityType.PickedTogether or SocialActivityType.AwardPicks => true,
             _ => privacy.ShowReviews
         });
         if (!visible) throw new NotFoundException("Comment not found.");

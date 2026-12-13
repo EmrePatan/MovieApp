@@ -220,6 +220,35 @@ namespace MovieApp.Infrastructure.Persistence.Migrations
                     b.ToTable("award_nominees", (string)null);
                 });
 
+            modelBuilder.Entity("MovieApp.Domain.Entities.AwardPickPost", b =>
+                {
+                    b.Property<Guid>("ActivityId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("CategoryCount")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("EventName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("EventSlug")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<string>("Picks")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<int>("TotalPicks")
+                        .HasColumnType("integer");
+
+                    b.HasKey("ActivityId");
+
+                    b.ToTable("award_pick_posts", (string)null);
+                });
+
             modelBuilder.Entity("MovieApp.Domain.Entities.AwardPrediction", b =>
                 {
                     b.Property<Guid>("UserId")
@@ -3649,6 +3678,15 @@ namespace MovieApp.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("Category");
+                });
+
+            modelBuilder.Entity("MovieApp.Domain.Entities.AwardPickPost", b =>
+                {
+                    b.HasOne("MovieApp.Domain.Entities.SocialActivity", null)
+                        .WithOne()
+                        .HasForeignKey("MovieApp.Domain.Entities.AwardPickPost", "ActivityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("MovieApp.Domain.Entities.AwardPrediction", b =>

@@ -9,6 +9,7 @@ using MovieApp.Application.Services.Identity;
 using MovieApp.Application.Services.Localization;
 using MovieApp.Domain.Entities;
 using MovieApp.Domain.Enums;
+using MovieApp.Infrastructure.AwardLeague;
 using MovieApp.Infrastructure.Persistence;
 
 namespace MovieApp.Infrastructure.Social;
@@ -95,8 +96,8 @@ public sealed class SocialFeedService(
                 && (!activityId.HasValue || activity.Id == activityId.Value)
                 && (!actorId.HasValue || actor.Id == actorId.Value)
                 && (onlyType == null || activity.ActivityType == onlyType)
-                // Home feed is written reviews, plus shared room results from people you follow (never
-                // in Discover). Profile & single-activity keep full history.
+                // Home feed is written reviews, plus shared room results and award picks from people
+                // you follow (never in Discover). Profile & single-activity keep full history.
                 && (!isHomeFeed
                     || ((activity.ActivityType == SocialActivityType.ReviewedMovie
                             || activity.ActivityType == SocialActivityType.ReviewedTvShow
@@ -105,7 +106,8 @@ public sealed class SocialFeedService(
                             review.Id == activity.SourceEntityId
                             && review.Content != null
                             && review.Content != ""))
-                    || (activity.ActivityType == SocialActivityType.PickedTogether
+                    || ((activity.ActivityType == SocialActivityType.PickedTogether
+                            || activity.ActivityType == SocialActivityType.AwardPicks)
                         && feedMode != SocialFeedMode.Discover
                         && (actor.Id == viewerId
                             || dbContext.UserFollows.Any(follow => follow.FollowerId == viewerId
@@ -124,7 +126,9 @@ public sealed class SocialFeedService(
                     || (block.BlockerId == actor.Id && block.BlockedUserId == viewerId))
                 && (actor.Id == viewerId
                     || !dbContext.UserPrivacySettings.Any(settings => settings.UserId == actor.Id)
+                    // Shared by hand, so no per-kind switch applies.
                     || activity.ActivityType == SocialActivityType.PickedTogether
+                    || activity.ActivityType == SocialActivityType.AwardPicks
                     || ((activity.ActivityType == SocialActivityType.WatchedMovie || activity.ActivityType == SocialActivityType.WatchedEpisode)
                         && dbContext.UserPrivacySettings.Where(settings => settings.UserId == actor.Id).Select(settings => settings.ShowWatched).FirstOrDefault())
                     || ((activity.ActivityType == SocialActivityType.RatedMovie || activity.ActivityType == SocialActivityType.RatedTvShow || activity.ActivityType == SocialActivityType.RatedEpisode)
@@ -189,6 +193,10 @@ public sealed class SocialFeedService(
             rows.Where(row => row.Activity.ActivityType == SocialActivityType.PickedTogether)
                 .ToDictionary(row => row.Activity.Id, row => row.ActorId),
             viewerId, cancellationToken);
+        var awardPosts = await LoadAwardPicksAsync(
+            rows.Where(row => row.Activity.ActivityType == SocialActivityType.AwardPicks)
+                .Select(row => row.Activity.Id).ToArray(),
+            cancellationToken);
         var movieIds = rows.Where(row => row.Activity.TargetContentType == "Movie")
             .Select(row => row.Activity.TargetContentId)
             .Concat(sharedRooms.Values.SelectMany(room => room.MovieIds))
@@ -359,6 +367,12 @@ public sealed class SocialFeedService(
                 poster = episode.PosterPath;
             }
 
+            awardPosts.TryGetValue(activity.Id, out var awardPicks);
+            if (awardPicks is not null)
+            {
+                title = awardPicks.EventName;
+            }
+
             Guid? catalogNavigationId = null;
             string? catalogNavigationType = null;
             int? catalogSeasonNumber = null;
@@ -435,10 +449,26 @@ public sealed class SocialFeedService(
                             })
                             .ToList(),
                         sharedRoom.IsViewerNamed)
-                    : null));
+                    : null,
+                awardPicks));
         }
 
         return new SocialFeedPageResult(items, nextCursor);
+    }
+
+    private async Task<Dictionary<Guid, SocialAwardPicksResult>> LoadAwardPicksAsync(
+        Guid[] activityIds, CancellationToken cancellationToken)
+    {
+        if (activityIds.Length == 0) return [];
+
+        return (await dbContext.AwardPickPosts.AsNoTracking()
+                .Where(post => activityIds.Contains(post.ActivityId))
+                .ToListAsync(cancellationToken))
+            .ToDictionary(
+                post => post.ActivityId,
+                post => new SocialAwardPicksResult(
+                    post.EventSlug, post.EventName, post.TotalPicks, post.CategoryCount,
+                    AwardPickPostService.ReadPicks(post.Picks)));
     }
 
     private sealed record SharedRoom(
