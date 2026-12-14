@@ -59,6 +59,8 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
 
     public DbSet<SocialActivity> SocialActivities => Set<SocialActivity>();
 
+    public DbSet<AwardPickPost> AwardPickPosts => Set<AwardPickPost>();
+
     public DbSet<SocialActivityLike> SocialActivityLikes => Set<SocialActivityLike>();
 
     public DbSet<SocialComment> SocialComments => Set<SocialComment>();
@@ -127,6 +129,7 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
     public DbSet<PushDevice> PushDevices => Set<PushDevice>();
     public DbSet<UserNotificationPreference> UserNotificationPreferences => Set<UserNotificationPreference>();
     public DbSet<UserWatchPlatformPreference> UserWatchPlatformPreferences => Set<UserWatchPlatformPreference>();
+    public DbSet<UserWatchGoal> UserWatchGoals => Set<UserWatchGoal>();
 
     public DbSet<WatchAvailabilitySnapshot> WatchAvailabilitySnapshots => Set<WatchAvailabilitySnapshot>();
 
@@ -141,6 +144,16 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
     public DbSet<InviteCode> InviteCodes => Set<InviteCode>();
 
     public DbSet<InviteCodeClaim> InviteCodeClaims => Set<InviteCodeClaim>();
+
+    public DbSet<AwardEvent> AwardEvents => Set<AwardEvent>();
+
+    public DbSet<AwardCategory> AwardCategories => Set<AwardCategory>();
+
+    public DbSet<AwardNominee> AwardNominees => Set<AwardNominee>();
+
+    public DbSet<AwardPrediction> AwardPredictions => Set<AwardPrediction>();
+
+    public DbSet<AwardEventResult> AwardEventResults => Set<AwardEventResult>();
 
     public DbSet<WatchTogetherPost> WatchTogetherPosts => Set<WatchTogetherPost>();
 

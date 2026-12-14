@@ -1,0 +1,1174 @@
+{
+  "slug": "golden-globes-2027",
+  "name": "84th Golden Globe Awards",
+  "wikidataId": "Q141261211",
+  "ceremonyAtUtc": "2027-01-11T01:00:00Z",
+  "predictionsLockAtUtc": "2027-01-11T00:00:00Z",
+  "categories": [
+    {
+      "key": "best-motion-picture-drama",
+      "name": "Best Motion Picture – Drama",
+      "points": 1,
+      "kind": "work",
+      "nominees": [
+        {
+          "displayName": "All of a Sudden",
+          "tmdbMovieId": 1476614
+        },
+        {
+          "displayName": "Club Kid",
+          "tmdbMovieId": 1585239
+        },
+        {
+          "displayName": "Fjord",
+          "tmdbMovieId": 1401459
+        },
+        {
+          "displayName": "La bola negra",
+          "tmdbMovieId": 1422041
+        },
+        {
+          "displayName": "The Odyssey",
+          "tmdbMovieId": 1368337
+        },
+        {
+          "displayName": "Possible Love",
+          "tmdbMovieId": 1483525
+        }
+      ]
+    },
+    {
+      "key": "best-motion-picture-musical-comedy",
+      "name": "Best Motion Picture – Musical or Comedy",
+      "points": 1,
+      "kind": "work",
+      "nominees": [
+        {
+          "displayName": "The Debut",
+          "tmdbMovieId": 1391239
+        },
+        {
+          "displayName": "I Play Rocky",
+          "tmdbMovieId": 1286656
+        },
+        {
+          "displayName": "The Invite",
+          "tmdbMovieId": 950028
+        },
+        {
+          "displayName": "Obsession",
+          "tmdbMovieId": 1339713
+        },
+        {
+          "displayName": "Project Hail Mary",
+          "tmdbMovieId": 687163
+        },
+        {
+          "displayName": "Wild Horse Nine",
+          "tmdbMovieId": 891621
+        }
+      ]
+    },
+    {
+      "key": "best-director",
+      "name": "Best Director – Motion Picture",
+      "points": 1,
+      "kind": "person",
+      "nominees": [
+        {
+          "displayName": "Javier Ambrossi and Javier Calvo",
+          "subtitle": "La bola negra",
+          "forWorkTmdbMovieId": 1422041
+        },
+        {
+          "displayName": "Jesse Eisenberg",
+          "subtitle": "The Debut",
+          "tmdbPersonId": 44735,
+          "forWorkTmdbMovieId": 1391239
+        },
+        {
+          "displayName": "Alejandro G. Iñárritu",
+          "subtitle": "Digger",
+          "tmdbPersonId": 223,
+          "forWorkTmdbMovieId": 1248832
+        },
+        {
+          "displayName": "Martin McDonagh",
+          "subtitle": "Wild Horse Nine",
+          "tmdbPersonId": 54472,
+          "forWorkTmdbMovieId": 891621
+        },
+        {
+          "displayName": "Christopher Nolan",
+          "subtitle": "The Odyssey",
+          "tmdbPersonId": 525,
+          "forWorkTmdbMovieId": 1368337
+        },
+        {
+          "displayName": "Olivia Wilde",
+          "subtitle": "The Invite",
+          "tmdbPersonId": 59315,
+          "forWorkTmdbMovieId": 950028
+        }
+      ]
+    },
+    {
+      "key": "best-actress-motion-picture-drama",
+      "name": "Best Actress in a Motion Picture – Drama",
+      "points": 1,
+      "kind": "person",
+      "nominees": [
+        {
+          "displayName": "Emily Blunt",
+          "subtitle": "Disclosure Day",
+          "tmdbPersonId": 5081,
+          "forWorkTmdbMovieId": 1275779
+        },
+        {
+          "displayName": "Virginie Efira",
+          "subtitle": "All of a Sudden",
+          "tmdbPersonId": 118178,
+          "forWorkTmdbMovieId": 1476614
+        },
+        {
+          "displayName": "Sandra Hüller",
+          "subtitle": "Rose",
+          "tmdbPersonId": 7152,
+          "forWorkTmdbMovieId": 1176962
+        },
+        {
+          "displayName": "Jeon Do-yeon",
+          "subtitle": "Possible Love",
+          "tmdbPersonId": 20737,
+          "forWorkTmdbMovieId": 1483525
+        },
+        {
+          "displayName": "Renate Reinsve",
+          "subtitle": "Fjord",
+          "tmdbPersonId": 1576786,
+          "forWorkTmdbMovieId": 1401459
+        },
+        {
+          "displayName": "Léa Seydoux",
+          "subtitle": "Gentle Monster",
+          "tmdbPersonId": 121529,
+          "forWorkTmdbMovieId": 1473148
+        }
+      ]
+    },
+    {
+      "key": "best-actor-motion-picture-drama",
+      "name": "Best Actor in a Motion Picture – Drama",
+      "points": 1,
+      "kind": "person",
+      "nominees": [
+        {
+          "displayName": "Matt Damon",
+          "subtitle": "The Odyssey",
+          "tmdbPersonId": 1892,
+          "forWorkTmdbMovieId": 1368337
+        },
+        {
+          "displayName": "Pedro Pascal",
+          "subtitle": "Behemoth!",
+          "tmdbPersonId": 1253360,
+          "forWorkTmdbMovieId": 1452168
+        },
+        {
+          "displayName": "Robert Pattinson",
+          "subtitle": "Primetime",
+          "tmdbPersonId": 11288,
+          "forWorkTmdbMovieId": 1375441
+        },
+        {
+          "displayName": "Andrew Scott",
+          "subtitle": "Elsinore",
+          "tmdbPersonId": 125660,
+          "forWorkTmdbMovieId": 1599230
+        },
+        {
+          "displayName": "Sebastian Stan",
+          "subtitle": "Fjord",
+          "tmdbPersonId": 60898,
+          "forWorkTmdbMovieId": 1401459
+        },
+        {
+          "displayName": "John Turturro",
+          "subtitle": "The Only Living Pickpocket in New York",
+          "tmdbPersonId": 1241,
+          "forWorkTmdbMovieId": 1458099
+        }
+      ]
+    },
+    {
+      "key": "best-actress-motion-picture-musical-comedy",
+      "name": "Best Actress in a Motion Picture – Musical or Comedy",
+      "points": 1,
+      "kind": "person",
+      "nominees": [
+        {
+          "displayName": "Olivia Colman",
+          "subtitle": "Wicker",
+          "tmdbPersonId": 39187,
+          "forWorkTmdbMovieId": 1195803
+        },
+        {
+          "displayName": "Hannah Einbinder",
+          "subtitle": "Teenage Sex and Death at Camp Miasma",
+          "tmdbPersonId": 2559506,
+          "forWorkTmdbMovieId": 1240889
+        },
+        {
+          "displayName": "Julianne Moore",
+          "subtitle": "The Debut",
+          "tmdbPersonId": 1231,
+          "forWorkTmdbMovieId": 1391239
+        },
+        {
+          "displayName": "Inde Navarrette",
+          "subtitle": "Obsession",
+          "tmdbPersonId": 2638587,
+          "forWorkTmdbMovieId": 1339713
+        },
+        {
+          "displayName": "Olivia Wilde",
+          "subtitle": "The Invite",
+          "tmdbPersonId": 59315,
+          "forWorkTmdbMovieId": 950028
+        },
+        {
+          "displayName": "Zendaya",
+          "subtitle": "The Drama",
+          "tmdbPersonId": 505710,
+          "forWorkTmdbMovieId": 1325734
+        }
+      ]
+    },
+    {
+      "key": "best-actor-motion-picture-musical-comedy",
+      "name": "Best Actor in a Motion Picture – Musical or Comedy",
+      "points": 1,
+      "kind": "person",
+      "nominees": [
+        {
+          "displayName": "Yura Borisov",
+          "subtitle": "Artificial",
+          "tmdbPersonId": 1266686,
+          "forWorkTmdbMovieId": 1492198
+        },
+        {
+          "displayName": "Tom Cruise",
+          "subtitle": "Digger",
+          "tmdbPersonId": 500,
+          "forWorkTmdbMovieId": 1248832
+        },
+        {
+          "displayName": "Ryan Gosling",
+          "subtitle": "Project Hail Mary",
+          "tmdbPersonId": 30614,
+          "forWorkTmdbMovieId": 687163
+        },
+        {
+          "displayName": "Anthony Ippolito",
+          "subtitle": "I Play Rocky",
+          "tmdbPersonId": 1496755,
+          "forWorkTmdbMovieId": 1286656
+        },
+        {
+          "displayName": "John Malkovich",
+          "subtitle": "Wild Horse Nine",
+          "tmdbPersonId": 6949,
+          "forWorkTmdbMovieId": 891621
+        },
+        {
+          "displayName": "Seth Rogen",
+          "subtitle": "The Invite",
+          "tmdbPersonId": 19274,
+          "forWorkTmdbMovieId": 950028
+        }
+      ]
+    },
+    {
+      "key": "best-supporting-actress-motion-picture",
+      "name": "Best Supporting Actress – Motion Picture",
+      "points": 1,
+      "kind": "person",
+      "nominees": [
+        {
+          "displayName": "Penélope Cruz",
+          "subtitle": "The Invite",
+          "tmdbPersonId": 955,
+          "forWorkTmdbMovieId": 950028
+        },
+        {
+          "displayName": "Anne Hathaway",
+          "subtitle": "The Odyssey",
+          "tmdbPersonId": 1813,
+          "forWorkTmdbMovieId": 1368337
+        },
+        {
+          "displayName": "Sandra Hüller",
+          "subtitle": "Fatherland",
+          "tmdbPersonId": 7152,
+          "forWorkTmdbMovieId": 1437696
+        },
+        {
+          "displayName": "Samantha Morton",
+          "subtitle": "The Odyssey",
+          "tmdbPersonId": 2206,
+          "forWorkTmdbMovieId": 1368337
+        },
+        {
+          "displayName": "Kate O'Flynn",
+          "subtitle": "Tender Loving Care",
+          "tmdbPersonId": 65446,
+          "forWorkTmdbMovieId": 1370191
+        },
+        {
+          "displayName": "Tao Okamoto",
+          "subtitle": "All of a Sudden",
+          "tmdbPersonId": 1156024,
+          "forWorkTmdbMovieId": 1476614
+        }
+      ]
+    },
+    {
+      "key": "best-supporting-actor-motion-picture",
+      "name": "Best Supporting Actor – Motion Picture",
+      "points": 1,
+      "kind": "person",
+      "nominees": [
+        {
+          "displayName": "Andrew Garfield",
+          "subtitle": "Artificial",
+          "tmdbPersonId": 37625,
+          "forWorkTmdbMovieId": 1492198
+        },
+        {
+          "displayName": "Paul Giamatti",
+          "subtitle": "The Debut",
+          "tmdbPersonId": 13242,
+          "forWorkTmdbMovieId": 1391239
+        },
+        {
+          "displayName": "Guitarricadelafuente",
+          "subtitle": "La bola negra",
+          "tmdbPersonId": 3153596,
+          "forWorkTmdbMovieId": 1422041
+        },
+        {
+          "displayName": "John Leguizamo",
+          "subtitle": "The Odyssey",
+          "tmdbPersonId": 5723,
+          "forWorkTmdbMovieId": 1368337
+        },
+        {
+          "displayName": "Edward Norton",
+          "subtitle": "The Invite",
+          "tmdbPersonId": 819,
+          "forWorkTmdbMovieId": 950028
+        },
+        {
+          "displayName": "Sam Rockwell",
+          "subtitle": "Wild Horse Nine",
+          "tmdbPersonId": 6807,
+          "forWorkTmdbMovieId": 891621
+        }
+      ]
+    },
+    {
+      "key": "best-motion-picture-animated",
+      "name": "Best Motion Picture – Animated",
+      "points": 1,
+      "kind": "work",
+      "nominees": [
+        {
+          "displayName": "Coyote vs. Acme",
+          "tmdbMovieId": 1204680
+        },
+        {
+          "displayName": "Iron Boy",
+          "tmdbMovieId": 947493
+        },
+        {
+          "displayName": "Ray Gunn",
+          "tmdbMovieId": 940009
+        },
+        {
+          "displayName": "Tangles",
+          "tmdbMovieId": 1316999
+        },
+        {
+          "displayName": "Toy Story 5",
+          "tmdbMovieId": 1084244
+        },
+        {
+          "displayName": "Wildwood",
+          "tmdbMovieId": 791523
+        }
+      ]
+    },
+    {
+      "key": "best-motion-picture-non-english",
+      "name": "Best Motion Picture – Non-English Language",
+      "points": 1,
+      "kind": "work",
+      "nominees": [
+        {
+          "displayName": "All of a Sudden",
+          "tmdbMovieId": 1476614
+        },
+        {
+          "displayName": "Fatherland",
+          "tmdbMovieId": 1437696
+        },
+        {
+          "displayName": "Fjord",
+          "tmdbMovieId": 1401459
+        },
+        {
+          "displayName": "La bola negra",
+          "tmdbMovieId": 1422041
+        },
+        {
+          "displayName": "Minotaur",
+          "tmdbMovieId": 848700
+        },
+        {
+          "displayName": "Possible Love",
+          "tmdbMovieId": 1483525
+        }
+      ]
+    },
+    {
+      "key": "best-screenplay",
+      "name": "Best Screenplay – Motion Picture",
+      "points": 1,
+      "kind": "work",
+      "nominees": [
+        {
+          "displayName": "La bola negra",
+          "credits": [
+            "Javier Ambrossi",
+            "Javier Calvo",
+            "Alberto Conejero"
+          ],
+          "tmdbMovieId": 1422041
+        },
+        {
+          "displayName": "The Debut",
+          "credits": [
+            "Jesse Eisenberg"
+          ],
+          "tmdbMovieId": 1391239
+        },
+        {
+          "displayName": "All of a Sudden",
+          "credits": [
+            "Ryusuke Hamaguchi"
+          ],
+          "tmdbMovieId": 1476614
+        },
+        {
+          "displayName": "Possible Love",
+          "credits": [
+            "Lee Chang-dong",
+            "Oh Jung-mi"
+          ],
+          "tmdbMovieId": 1483525
+        },
+        {
+          "displayName": "Wild Horse Nine",
+          "credits": [
+            "Martin McDonagh"
+          ],
+          "tmdbMovieId": 891621
+        },
+        {
+          "displayName": "The Invite",
+          "credits": [
+            "Will McCormack",
+            "Rashida Jones"
+          ],
+          "tmdbMovieId": 950028
+        }
+      ]
+    },
+    {
+      "key": "best-original-score",
+      "name": "Best Original Score – Motion Picture",
+      "points": 1,
+      "kind": "work",
+      "nominees": [
+        {
+          "displayName": "Artificial",
+          "credits": [
+            "Damon Albarn"
+          ],
+          "tmdbMovieId": 1492198
+        },
+        {
+          "displayName": "Behemoth!",
+          "credits": [
+            "The Behemoth! Collective"
+          ],
+          "tmdbMovieId": 1452168
+        },
+        {
+          "displayName": "The Odyssey",
+          "credits": [
+            "Ludwig Göransson"
+          ],
+          "tmdbMovieId": 1368337
+        },
+        {
+          "displayName": "Project Hail Mary",
+          "credits": [
+            "Daniel Pemberton"
+          ],
+          "tmdbMovieId": 687163
+        },
+        {
+          "displayName": "La bola negra",
+          "credits": [
+            "Raül Refree"
+          ],
+          "tmdbMovieId": 1422041
+        },
+        {
+          "displayName": "Dune: Part Three",
+          "credits": [
+            "Hans Zimmer"
+          ],
+          "tmdbMovieId": 1170608
+        }
+      ]
+    },
+    {
+      "key": "best-original-song",
+      "name": "Best Original Song – Motion Picture",
+      "points": 1,
+      "kind": "work",
+      "nominees": [
+        {
+          "displayName": "Toy Story 5",
+          "credits": [
+            "I Knew It, I Knew You – Taylor Swift, Jack Antonoff"
+          ],
+          "tmdbMovieId": 1084244
+        },
+        {
+          "displayName": "La bola negra",
+          "credits": [
+            "La Nieve – Guitarricadelafuente, Raül Refree"
+          ],
+          "tmdbMovieId": 1422041
+        },
+        {
+          "displayName": "Wildwood",
+          "credits": [
+            "The Better Part of Bravery – Colin Meloy"
+          ],
+          "tmdbMovieId": 791523
+        },
+        {
+          "displayName": "The Debut",
+          "credits": [
+            "This City May Have Chewed Me Up (But It Hasn't Spit Me Out) – Jesse Eisenberg"
+          ],
+          "tmdbMovieId": 1391239
+        },
+        {
+          "displayName": "The Odyssey",
+          "credits": [
+            "When I'm Home – James Blake, Ludwig Göransson, Travis Scott, Christopher Nolan"
+          ],
+          "tmdbMovieId": 1368337
+        },
+        {
+          "displayName": "Behemoth!",
+          "credits": [
+            "Your God is Sleeping – Lukas Frank"
+          ],
+          "tmdbMovieId": 1452168
+        }
+      ]
+    },
+    {
+      "key": "cinematic-box-office-achievement",
+      "name": "Cinematic and Box Office Achievement",
+      "points": 1,
+      "kind": "work",
+      "nominees": [
+        {
+          "displayName": "Backrooms",
+          "tmdbMovieId": 1083381
+        },
+        {
+          "displayName": "Godzilla Minus Zero",
+          "tmdbMovieId": 1381071
+        },
+        {
+          "displayName": "Michael",
+          "tmdbMovieId": 936075
+        },
+        {
+          "displayName": "Obsession",
+          "tmdbMovieId": 1339713
+        },
+        {
+          "displayName": "The Odyssey",
+          "tmdbMovieId": 1368337
+        },
+        {
+          "displayName": "Spider-Man: Brand New Day",
+          "tmdbMovieId": 969681
+        },
+        {
+          "displayName": "Toy Story 5",
+          "tmdbMovieId": 1084244
+        },
+        {
+          "displayName": "You Can See Everything",
+          "tmdbMovieId": 1765072
+        }
+      ]
+    },
+    {
+      "key": "best-television-series-drama",
+      "name": "Best Television Series – Drama",
+      "points": 1,
+      "kind": "work",
+      "nominees": [
+        {
+          "displayName": "Carrie",
+          "tmdbTvId": 288673
+        },
+        {
+          "displayName": "The Diplomat",
+          "tmdbTvId": 203857
+        },
+        {
+          "displayName": "Furious",
+          "tmdbTvId": 287238
+        },
+        {
+          "displayName": "A Knight of the Seven Kingdoms",
+          "tmdbTvId": 224372
+        },
+        {
+          "displayName": "The Pitt",
+          "tmdbTvId": 250307
+        },
+        {
+          "displayName": "Slow Horses",
+          "tmdbTvId": 95480
+        }
+      ]
+    },
+    {
+      "key": "best-television-series-musical-comedy",
+      "name": "Best Television Series – Musical or Comedy",
+      "points": 1,
+      "kind": "work",
+      "nominees": [
+        {
+          "displayName": "The Bear",
+          "tmdbTvId": 136315
+        },
+        {
+          "displayName": "Hacks",
+          "tmdbTvId": 124101
+        },
+        {
+          "displayName": "Margo's Got Money Troubles",
+          "tmdbTvId": 245318
+        },
+        {
+          "displayName": "Only Murders in the Building",
+          "tmdbTvId": 107113
+        },
+        {
+          "displayName": "Spider-Noir",
+          "tmdbTvId": 220102
+        },
+        {
+          "displayName": "Widow's Bay",
+          "tmdbTvId": 270476
+        }
+      ]
+    },
+    {
+      "key": "best-limited-series",
+      "name": "Best Limited Series, Anthology Series or Television Film",
+      "points": 1,
+      "kind": "work",
+      "nominees": [
+        {
+          "displayName": "Bait",
+          "tmdbTvId": 257519
+        },
+        {
+          "displayName": "Beef",
+          "tmdbTvId": 154385
+        },
+        {
+          "displayName": "DTF St. Louis",
+          "tmdbTvId": 206828
+        },
+        {
+          "displayName": "East of Eden",
+          "tmdbTvId": 258165
+        },
+        {
+          "displayName": "Half Man",
+          "tmdbTvId": 257994
+        },
+        {
+          "displayName": "Love Story: John F. Kennedy Jr. & Carolyn Bessette",
+          "tmdbTvId": 131142
+        }
+      ]
+    },
+    {
+      "key": "best-actress-television-drama",
+      "name": "Best Actress in a Television Series – Drama",
+      "points": 1,
+      "kind": "person",
+      "nominees": [
+        {
+          "displayName": "Carrie Coon",
+          "subtitle": "The Gilded Age",
+          "tmdbPersonId": 1308445,
+          "forWorkTmdbTvId": 81723
+        },
+        {
+          "displayName": "Chase Infiniti",
+          "subtitle": "The Testaments",
+          "tmdbPersonId": 3914706,
+          "forWorkTmdbTvId": 287527
+        },
+        {
+          "displayName": "Michelle Pfeiffer",
+          "subtitle": "The Madison",
+          "tmdbPersonId": 1160,
+          "forWorkTmdbTvId": 225891
+        },
+        {
+          "displayName": "Emmy Rossum",
+          "subtitle": "Furious",
+          "tmdbPersonId": 4730,
+          "forWorkTmdbTvId": 287238
+        },
+        {
+          "displayName": "Keri Russell",
+          "subtitle": "The Diplomat",
+          "tmdbPersonId": 41292,
+          "forWorkTmdbTvId": 203857
+        },
+        {
+          "displayName": "Zendaya",
+          "subtitle": "Euphoria",
+          "tmdbPersonId": 505710,
+          "forWorkTmdbTvId": 85552
+        }
+      ]
+    },
+    {
+      "key": "best-actor-television-drama",
+      "name": "Best Actor in a Television Series – Drama",
+      "points": 1,
+      "kind": "person",
+      "nominees": [
+        {
+          "displayName": "Sterling K. Brown",
+          "subtitle": "Paradise",
+          "tmdbPersonId": 1225953,
+          "forWorkTmdbTvId": 245927
+        },
+        {
+          "displayName": "Colin Farrell",
+          "subtitle": "Sugar",
+          "tmdbPersonId": 72466,
+          "forWorkTmdbTvId": 203744
+        },
+        {
+          "displayName": "Tom Hardy",
+          "subtitle": "MobLand",
+          "tmdbPersonId": 2524,
+          "forWorkTmdbTvId": 247718
+        },
+        {
+          "displayName": "Gary Oldman",
+          "subtitle": "Slow Horses",
+          "tmdbPersonId": 64,
+          "forWorkTmdbTvId": 95480
+        },
+        {
+          "displayName": "Rufus Sewell",
+          "subtitle": "The Diplomat",
+          "tmdbPersonId": 17328,
+          "forWorkTmdbTvId": 203857
+        },
+        {
+          "displayName": "Noah Wyle",
+          "subtitle": "The Pitt",
+          "tmdbPersonId": 13526,
+          "forWorkTmdbTvId": 250307
+        }
+      ]
+    },
+    {
+      "key": "best-actress-television-musical-comedy",
+      "name": "Best Actress in a Television Series – Musical or Comedy",
+      "points": 1,
+      "kind": "person",
+      "nominees": [
+        {
+          "displayName": "Ayo Edebiri",
+          "subtitle": "The Bear",
+          "tmdbPersonId": 2195140,
+          "forWorkTmdbTvId": 136315
+        },
+        {
+          "displayName": "Elle Fanning",
+          "subtitle": "Margo's Got Money Troubles",
+          "tmdbPersonId": 18050,
+          "forWorkTmdbTvId": 245318
+        },
+        {
+          "displayName": "Tina Fey",
+          "subtitle": "The Four Seasons",
+          "tmdbPersonId": 56323,
+          "forWorkTmdbTvId": 243316
+        },
+        {
+          "displayName": "Lisa Kudrow",
+          "subtitle": "The Comeback",
+          "tmdbPersonId": 14406,
+          "forWorkTmdbTvId": 1999
+        },
+        {
+          "displayName": "Jean Smart",
+          "subtitle": "Hacks",
+          "tmdbPersonId": 5376,
+          "forWorkTmdbTvId": 124101
+        },
+        {
+          "displayName": "Hannah Waddingham",
+          "subtitle": "Ted Lasso",
+          "tmdbPersonId": 1278487,
+          "forWorkTmdbTvId": 97546
+        }
+      ]
+    },
+    {
+      "key": "best-actor-television-musical-comedy",
+      "name": "Best Actor in a Television Series – Musical or Comedy",
+      "points": 1,
+      "kind": "person",
+      "nominees": [
+        {
+          "displayName": "Nicolas Cage",
+          "subtitle": "Spider-Noir",
+          "tmdbPersonId": 2963,
+          "forWorkTmdbTvId": 220102
+        },
+        {
+          "displayName": "Steve Carell",
+          "subtitle": "Rooster",
+          "tmdbPersonId": 4495,
+          "forWorkTmdbTvId": 254953
+        },
+        {
+          "displayName": "Ethan Hawke",
+          "subtitle": "The Lowdown",
+          "tmdbPersonId": 569,
+          "forWorkTmdbTvId": 273247
+        },
+        {
+          "displayName": "Matthew Rhys",
+          "subtitle": "Widow's Bay",
+          "tmdbPersonId": 29528,
+          "forWorkTmdbTvId": 270476
+        },
+        {
+          "displayName": "Jason Sudeikis",
+          "subtitle": "Ted Lasso",
+          "tmdbPersonId": 58224,
+          "forWorkTmdbTvId": 97546
+        },
+        {
+          "displayName": "Jeremy Allen White",
+          "subtitle": "The Bear",
+          "tmdbPersonId": 206905,
+          "forWorkTmdbTvId": 136315
+        }
+      ]
+    },
+    {
+      "key": "best-actress-limited-series",
+      "name": "Best Actress in a Limited Series, Anthology Series or Television Film",
+      "points": 1,
+      "kind": "person",
+      "nominees": [
+        {
+          "displayName": "Amy Adams",
+          "subtitle": "Cape Fear",
+          "tmdbPersonId": 9273,
+          "forWorkTmdbTvId": 277439
+        },
+        {
+          "displayName": "Julia Garner",
+          "subtitle": "The Altruists",
+          "tmdbPersonId": 936970,
+          "forWorkTmdbTvId": 308007
+        },
+        {
+          "displayName": "Carey Mulligan",
+          "subtitle": "Beef",
+          "tmdbPersonId": 36662,
+          "forWorkTmdbTvId": 154385
+        },
+        {
+          "displayName": "Sarah Pidgeon",
+          "subtitle": "Love Story",
+          "tmdbPersonId": 2286541,
+          "forWorkTmdbTvId": 131142
+        },
+        {
+          "displayName": "Florence Pugh",
+          "subtitle": "East of Eden",
+          "tmdbPersonId": 1373737,
+          "forWorkTmdbTvId": 258165
+        },
+        {
+          "displayName": "Anya Taylor-Joy",
+          "subtitle": "Lucky",
+          "tmdbPersonId": 1397778,
+          "forWorkTmdbTvId": 278624
+        }
+      ]
+    },
+    {
+      "key": "best-actor-limited-series",
+      "name": "Best Actor in a Limited Series, Anthology Series or Television Film",
+      "points": 1,
+      "kind": "person",
+      "nominees": [
+        {
+          "displayName": "Christopher Abbott",
+          "subtitle": "East of Eden",
+          "tmdbPersonId": 984629,
+          "forWorkTmdbTvId": 258165
+        },
+        {
+          "displayName": "Riz Ahmed",
+          "subtitle": "Bait",
+          "tmdbPersonId": 53240,
+          "forWorkTmdbTvId": 257519
+        },
+        {
+          "displayName": "Javier Bardem",
+          "subtitle": "Cape Fear",
+          "tmdbPersonId": 3810,
+          "forWorkTmdbTvId": 277439
+        },
+        {
+          "displayName": "Jason Bateman",
+          "subtitle": "DTF St. Louis",
+          "tmdbPersonId": 23532,
+          "forWorkTmdbTvId": 206828
+        },
+        {
+          "displayName": "Jamie Bell",
+          "subtitle": "Half Man",
+          "tmdbPersonId": 478,
+          "forWorkTmdbTvId": 257994
+        },
+        {
+          "displayName": "Oscar Isaac",
+          "subtitle": "Beef",
+          "tmdbPersonId": 25072,
+          "forWorkTmdbTvId": 154385
+        }
+      ]
+    },
+    {
+      "key": "best-supporting-actress-television",
+      "name": "Best Supporting Actress – Television",
+      "points": 1,
+      "kind": "person",
+      "nominees": [
+        {
+          "displayName": "Linda Cardellini",
+          "subtitle": "DTF St. Louis",
+          "tmdbPersonId": 1817,
+          "forWorkTmdbTvId": 206828
+        },
+        {
+          "displayName": "Hannah Einbinder",
+          "subtitle": "Hacks",
+          "tmdbPersonId": 2559506,
+          "forWorkTmdbTvId": 124101
+        },
+        {
+          "displayName": "Allison Janney",
+          "subtitle": "The Diplomat",
+          "tmdbPersonId": 19,
+          "forWorkTmdbTvId": 203857
+        },
+        {
+          "displayName": "Kate O'Flynn",
+          "subtitle": "Widow's Bay",
+          "tmdbPersonId": 65446,
+          "forWorkTmdbTvId": 270476
+        },
+        {
+          "displayName": "Michelle Pfeiffer",
+          "subtitle": "Margo's Got Money Troubles",
+          "tmdbPersonId": 1160,
+          "forWorkTmdbTvId": 245318
+        },
+        {
+          "displayName": "Cailee Spaeny",
+          "subtitle": "Beef",
+          "tmdbPersonId": 1683343,
+          "forWorkTmdbTvId": 154385
+        }
+      ]
+    },
+    {
+      "key": "best-supporting-actor-television",
+      "name": "Best Supporting Actor – Television",
+      "points": 1,
+      "kind": "person",
+      "nominees": [
+        {
+          "displayName": "Harrison Ford",
+          "subtitle": "Shrinking",
+          "tmdbPersonId": 3,
+          "forWorkTmdbTvId": 136311
+        },
+        {
+          "displayName": "David Harbour",
+          "subtitle": "DTF St. Louis",
+          "tmdbPersonId": 35029,
+          "forWorkTmdbTvId": 206828
+        },
+        {
+          "displayName": "Hoon Lee",
+          "subtitle": "East of Eden",
+          "tmdbPersonId": 1255311,
+          "forWorkTmdbTvId": 258165
+        },
+        {
+          "displayName": "Jack Lowden",
+          "subtitle": "Slow Horses",
+          "tmdbPersonId": 1334638,
+          "forWorkTmdbTvId": 95480
+        },
+        {
+          "displayName": "Charles Melton",
+          "subtitle": "Beef",
+          "tmdbPersonId": 1907002,
+          "forWorkTmdbTvId": 154385
+        },
+        {
+          "displayName": "Ben Whishaw",
+          "subtitle": "Black Doves",
+          "tmdbPersonId": 17064,
+          "forWorkTmdbTvId": 225385
+        }
+      ]
+    },
+    {
+      "key": "best-stand-up-comedy",
+      "name": "Best Performance in Stand-Up Comedy on Television",
+      "points": 1,
+      "kind": "person",
+      "nominees": [
+        {
+          "displayName": "Jamie Foxx",
+          "subtitle": "Jamie Foxx: Take Care of Yourself",
+          "tmdbPersonId": 134
+        },
+        {
+          "displayName": "Nikki Glaser",
+          "subtitle": "Nikki Glaser: Good Girl",
+          "tmdbPersonId": 552243
+        },
+        {
+          "displayName": "Marcello Hernández",
+          "subtitle": "Marcello Hernández: American Boy",
+          "tmdbPersonId": 3725495
+        },
+        {
+          "displayName": "Trevor Noah",
+          "subtitle": "Trevor Noah: Joy in the Trenches",
+          "tmdbPersonId": 131133
+        },
+        {
+          "displayName": "Wanda Sykes",
+          "subtitle": "Wanda Sykes: Legacy",
+          "tmdbPersonId": 27102
+        },
+        {
+          "displayName": "Ramy Youssef",
+          "subtitle": "Ramy Youssef: In Love",
+          "tmdbPersonId": 1382987
+        }
+      ]
+    },
+    {
+      "key": "best-podcast",
+      "name": "Best Podcast",
+      "points": 1,
+      "kind": "work",
+      "nominees": [
+        {
+          "displayName": "Conan O'Brien Needs a Friend",
+          "credits": [
+            "Conan O'Brien"
+          ]
+        },
+        {
+          "displayName": "Good Hang with Amy Poehler",
+          "credits": [
+            "Amy Poehler"
+          ]
+        },
+        {
+          "displayName": "Las Culturistas with Matt Rogers and Bowen Yang",
+          "credits": [
+            "Matt Rogers",
+            "Bowen Yang"
+          ]
+        },
+        {
+          "displayName": "The Mel Robbins Podcast",
+          "credits": [
+            "Mel Robbins"
+          ]
+        },
+        {
+          "displayName": "SmartLess",
+          "credits": [
+            "Jason Bateman",
+            "Sean Hayes",
+            "Will Arnett"
+          ]
+        },
+        {
+          "displayName": "This American Life",
+          "credits": [
+            "Ira Glass"
+          ]
+        }
+      ]
+    }
+  ],
+  "warnings": [
+    "Ceremony time assumes 5 pm Pacific; confirm. Wikidata rarely has Globes nominations: expect to fill nominees by hand."
+  ]
+}

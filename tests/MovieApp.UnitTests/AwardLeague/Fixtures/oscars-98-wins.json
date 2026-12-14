@@ -1,0 +1,1905 @@
+{
+  "head" : {
+    "vars" : [ "st", "awardId", "awardName", "subjectId", "subjectName", "subjectHuman", "subjectTmdbMovie", "subjectTmdbTv", "subjectTmdbPerson", "subjectImdb", "subjectYear", "workId", "workName", "workHuman", "workTmdbMovie", "workTmdbTv", "workImdb", "workYear" ]
+  },
+  "results" : {
+    "bindings" : [ {
+      "st" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/statement/Q5522876-181C4852-87B7-4C58-904A-74CECA09F4B0"
+      },
+      "awardId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q830079"
+      },
+      "awardName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Academy Award for Best Sound"
+      },
+      "subjectId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q5522876"
+      },
+      "subjectName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Gareth John"
+      },
+      "subjectHuman" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "true"
+      },
+      "workId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q114246242"
+      },
+      "workName" : {
+        "xml:lang" : "mul",
+        "type" : "literal",
+        "value" : "F1"
+      },
+      "workHuman" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "false"
+      },
+      "workTmdbMovie" : {
+        "type" : "literal",
+        "value" : "911430"
+      },
+      "workImdb" : {
+        "type" : "literal",
+        "value" : "tt16311594"
+      },
+      "workYear" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "2025"
+      }
+    }, {
+      "st" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/statement/Q506766-D059C042-1D6F-4916-A43F-7EFA36F92B2E"
+      },
+      "awardId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q393686"
+      },
+      "awardName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Academy Award for Best Visual Effects"
+      },
+      "subjectId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q506766"
+      },
+      "subjectName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Richard Baneham"
+      },
+      "subjectHuman" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "true"
+      },
+      "workId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q29580929"
+      },
+      "workName" : {
+        "xml:lang" : "mul",
+        "type" : "literal",
+        "value" : "Avatar: Fire and Ash"
+      },
+      "workHuman" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "false"
+      },
+      "workTmdbMovie" : {
+        "type" : "literal",
+        "value" : "83533"
+      },
+      "workImdb" : {
+        "type" : "literal",
+        "value" : "tt1757678"
+      },
+      "workYear" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "2025"
+      },
+      "subjectTmdbPerson" : {
+        "type" : "literal",
+        "value" : "1042213"
+      },
+      "subjectImdb" : {
+        "type" : "literal",
+        "value" : "nm0051824"
+      }
+    }, {
+      "st" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/statement/Q28978215-B945D44E-14D1-48A3-8D4C-B956A8345EE2"
+      },
+      "awardId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q106800"
+      },
+      "awardName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Academy Award for Best Animated Feature"
+      },
+      "subjectId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q28978215"
+      },
+      "subjectName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Chris Appelhans"
+      },
+      "subjectHuman" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "true"
+      },
+      "workId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q130268157"
+      },
+      "workName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "KPop Demon Hunters"
+      },
+      "workHuman" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "false"
+      },
+      "workTmdbMovie" : {
+        "type" : "literal",
+        "value" : "803796"
+      },
+      "workImdb" : {
+        "type" : "literal",
+        "value" : "tt14205554"
+      },
+      "workYear" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "2025"
+      },
+      "subjectTmdbPerson" : {
+        "type" : "literal",
+        "value" : "1453550"
+      },
+      "subjectImdb" : {
+        "type" : "literal",
+        "value" : "nm2282774"
+      }
+    }, {
+      "st" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/statement/Q6187642-c8c0d913-4ccd-c8b1-ecf8-c3765dec673b"
+      },
+      "awardId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q103618"
+      },
+      "awardName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Academy Award for Best Actress"
+      },
+      "subjectId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q6187642"
+      },
+      "subjectName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Jessie Buckley"
+      },
+      "subjectHuman" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "true"
+      },
+      "workId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q122741016"
+      },
+      "workName" : {
+        "xml:lang" : "mul",
+        "type" : "literal",
+        "value" : "Hamnet"
+      },
+      "workHuman" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "false"
+      },
+      "workTmdbMovie" : {
+        "type" : "literal",
+        "value" : "858024"
+      },
+      "workImdb" : {
+        "type" : "literal",
+        "value" : "tt14905854"
+      },
+      "workYear" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "2025"
+      },
+      "subjectTmdbPerson" : {
+        "type" : "literal",
+        "value" : "1498158"
+      },
+      "subjectImdb" : {
+        "type" : "literal",
+        "value" : "nm2976580"
+      }
+    }, {
+      "st" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/statement/Q25132-f5b4ea68-46f1-e633-f66d-72f282517f33"
+      },
+      "awardId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q103360"
+      },
+      "awardName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Academy Award for Best Director"
+      },
+      "subjectId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q25132"
+      },
+      "subjectName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Paul Thomas Anderson"
+      },
+      "subjectHuman" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "true"
+      },
+      "workId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q117085614"
+      },
+      "workName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "One Battle After Another"
+      },
+      "workHuman" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "false"
+      },
+      "workTmdbMovie" : {
+        "type" : "literal",
+        "value" : "1054867"
+      },
+      "workImdb" : {
+        "type" : "literal",
+        "value" : "tt30144839"
+      },
+      "workYear" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "2025"
+      },
+      "subjectTmdbPerson" : {
+        "type" : "literal",
+        "value" : "4762"
+      },
+      "subjectImdb" : {
+        "type" : "literal",
+        "value" : "nm0000759"
+      }
+    }, {
+      "st" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/statement/Q44221-86757f36-4bb5-765a-55de-748d64d7737b"
+      },
+      "awardId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q106291"
+      },
+      "awardName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Academy Award for Best Supporting Actor"
+      },
+      "subjectId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q44221"
+      },
+      "subjectName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Sean Penn"
+      },
+      "subjectHuman" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "true"
+      },
+      "workId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q117085614"
+      },
+      "workName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "One Battle After Another"
+      },
+      "workHuman" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "false"
+      },
+      "workTmdbMovie" : {
+        "type" : "literal",
+        "value" : "1054867"
+      },
+      "workImdb" : {
+        "type" : "literal",
+        "value" : "tt30144839"
+      },
+      "workYear" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "2025"
+      },
+      "subjectTmdbPerson" : {
+        "type" : "literal",
+        "value" : "2228"
+      },
+      "subjectImdb" : {
+        "type" : "literal",
+        "value" : "nm0000576"
+      }
+    }, {
+      "st" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/statement/Q25132-d1173dd1-45b1-3a4b-ded1-708790dc6a5a"
+      },
+      "awardId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q107258"
+      },
+      "awardName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Academy Award for Best Writing, Adapted Screenplay"
+      },
+      "subjectId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q25132"
+      },
+      "subjectName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Paul Thomas Anderson"
+      },
+      "subjectHuman" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "true"
+      },
+      "workId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q117085614"
+      },
+      "workName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "One Battle After Another"
+      },
+      "workHuman" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "false"
+      },
+      "workTmdbMovie" : {
+        "type" : "literal",
+        "value" : "1054867"
+      },
+      "workImdb" : {
+        "type" : "literal",
+        "value" : "tt30144839"
+      },
+      "workYear" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "2025"
+      },
+      "subjectTmdbPerson" : {
+        "type" : "literal",
+        "value" : "4762"
+      },
+      "subjectImdb" : {
+        "type" : "literal",
+        "value" : "nm0000759"
+      }
+    }, {
+      "st" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/statement/Q107098022-3e3287b3-4649-09a6-cc1d-2d952bc200bb"
+      },
+      "awardId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q277536"
+      },
+      "awardName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Academy Award for Best Costume Design"
+      },
+      "subjectId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q107098022"
+      },
+      "subjectName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Kate Hawley"
+      },
+      "subjectHuman" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "true"
+      },
+      "workId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q124393045"
+      },
+      "workName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Frankenstein"
+      },
+      "workHuman" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "false"
+      },
+      "workTmdbMovie" : {
+        "type" : "literal",
+        "value" : "1062722"
+      },
+      "workImdb" : {
+        "type" : "literal",
+        "value" : "tt1312221"
+      },
+      "workYear" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "2025"
+      },
+      "subjectTmdbPerson" : {
+        "type" : "literal",
+        "value" : "213644"
+      },
+      "subjectImdb" : {
+        "type" : "literal",
+        "value" : "nm1661457"
+      }
+    }, {
+      "st" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/statement/Q109942993-8b23359f-4b69-5452-8254-410f825c9948"
+      },
+      "awardId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q281939"
+      },
+      "awardName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Academy Award for Best Film Editing"
+      },
+      "subjectId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q109942993"
+      },
+      "subjectName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Andy Jurgensen"
+      },
+      "subjectHuman" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "true"
+      },
+      "workId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q117085614"
+      },
+      "workName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "One Battle After Another"
+      },
+      "workHuman" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "false"
+      },
+      "workTmdbMovie" : {
+        "type" : "literal",
+        "value" : "1054867"
+      },
+      "workImdb" : {
+        "type" : "literal",
+        "value" : "tt30144839"
+      },
+      "workYear" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "2025"
+      },
+      "subjectTmdbPerson" : {
+        "type" : "literal",
+        "value" : "1517940"
+      },
+      "subjectImdb" : {
+        "type" : "literal",
+        "value" : "nm1425140"
+      }
+    }, {
+      "st" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/statement/Q111342767-F38893B0-A979-4FD5-A62F-6AB7B984A636"
+      },
+      "awardId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q277751"
+      },
+      "awardName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Academy Award for Best Production Design"
+      },
+      "subjectId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q111342767"
+      },
+      "subjectName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Tamara Deverell"
+      },
+      "subjectHuman" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "true"
+      },
+      "workId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q124393045"
+      },
+      "workName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Frankenstein"
+      },
+      "workHuman" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "false"
+      },
+      "workTmdbMovie" : {
+        "type" : "literal",
+        "value" : "1062722"
+      },
+      "workImdb" : {
+        "type" : "literal",
+        "value" : "tt1312221"
+      },
+      "workYear" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "2025"
+      },
+      "subjectTmdbPerson" : {
+        "type" : "literal",
+        "value" : "11004"
+      },
+      "subjectImdb" : {
+        "type" : "literal",
+        "value" : "nm0222383"
+      }
+    }, {
+      "st" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/statement/Q95901222-A47CC805-8E4F-4A86-BC51-9A3784CEBA79"
+      },
+      "awardId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q487136"
+      },
+      "awardName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Academy Award for Best Makeup and Hairstyling"
+      },
+      "subjectId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q95901222"
+      },
+      "subjectName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Jordan Samuel"
+      },
+      "subjectHuman" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "true"
+      },
+      "workId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q124393045"
+      },
+      "workName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Frankenstein"
+      },
+      "workHuman" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "false"
+      },
+      "workTmdbMovie" : {
+        "type" : "literal",
+        "value" : "1062722"
+      },
+      "workImdb" : {
+        "type" : "literal",
+        "value" : "tt1312221"
+      },
+      "workYear" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "2025"
+      },
+      "subjectTmdbPerson" : {
+        "type" : "literal",
+        "value" : "558227"
+      },
+      "subjectImdb" : {
+        "type" : "literal",
+        "value" : "nm0760397"
+      }
+    }, {
+      "st" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/statement/Q135108208-ec62c9da-411a-fd90-fa8d-2930b260e2bb"
+      },
+      "awardId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q112243"
+      },
+      "awardName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Academy Award for Best Original Song"
+      },
+      "subjectId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q135108208"
+      },
+      "subjectName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Ejae"
+      },
+      "subjectHuman" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "true"
+      },
+      "workId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q135235062"
+      },
+      "workName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Golden"
+      },
+      "workHuman" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "false"
+      },
+      "workYear" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "2025"
+      },
+      "subjectTmdbPerson" : {
+        "type" : "literal",
+        "value" : "5519743"
+      },
+      "subjectImdb" : {
+        "type" : "literal",
+        "value" : "nm12363614"
+      }
+    }, {
+      "st" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/statement/Q130268157-3adf47df-4ba5-1eaa-ad27-304aa3901e1a"
+      },
+      "awardId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q112243"
+      },
+      "awardName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Academy Award for Best Original Song"
+      },
+      "subjectId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q130268157"
+      },
+      "subjectName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "KPop Demon Hunters"
+      },
+      "subjectHuman" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "false"
+      },
+      "workId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q135235062"
+      },
+      "workName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Golden"
+      },
+      "workHuman" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "false"
+      },
+      "workYear" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "2025"
+      },
+      "subjectImdb" : {
+        "type" : "literal",
+        "value" : "tt14205554"
+      },
+      "subjectTmdbMovie" : {
+        "type" : "literal",
+        "value" : "803796"
+      },
+      "subjectYear" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "2025"
+      }
+    }, {
+      "st" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/statement/Q3186037-29445F7B-0542-4AE5-AFC4-F970D3D810BE"
+      },
+      "awardId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q1425151"
+      },
+      "awardName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Academy Award for Best Documentary (Short Subject)"
+      },
+      "subjectId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q3186037"
+      },
+      "subjectName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Joshua Seftel"
+      },
+      "subjectHuman" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "true"
+      },
+      "workId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q136031766"
+      },
+      "workName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "All the Empty Rooms"
+      },
+      "workHuman" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "false"
+      },
+      "workTmdbMovie" : {
+        "type" : "literal",
+        "value" : "1525091"
+      },
+      "workImdb" : {
+        "type" : "literal",
+        "value" : "tt37798645"
+      },
+      "workYear" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "2025"
+      },
+      "subjectTmdbPerson" : {
+        "type" : "literal",
+        "value" : "93047"
+      },
+      "subjectImdb" : {
+        "type" : "literal",
+        "value" : "nm0781733"
+      }
+    }, {
+      "st" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/statement/Q130284179-585db701-4f7d-ba24-b119-542a387e964f"
+      },
+      "awardId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q105304"
+      },
+      "awardName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Academy Award for Best International Feature Film"
+      },
+      "subjectId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q130284179"
+      },
+      "subjectName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Sentimental Value"
+      },
+      "subjectHuman" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "false"
+      },
+      "workId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q130284179"
+      },
+      "workName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Sentimental Value"
+      },
+      "workHuman" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "false"
+      },
+      "workTmdbMovie" : {
+        "type" : "literal",
+        "value" : "1124566"
+      },
+      "workImdb" : {
+        "type" : "literal",
+        "value" : "tt27714581"
+      },
+      "workYear" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "2025"
+      },
+      "subjectImdb" : {
+        "type" : "literal",
+        "value" : "tt27714581"
+      },
+      "subjectTmdbMovie" : {
+        "type" : "literal",
+        "value" : "1124566"
+      },
+      "subjectYear" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "2025"
+      }
+    }, {
+      "st" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/statement/Q3308007-17912e88-4b7d-cf68-76b2-54423d1c4b54"
+      },
+      "awardId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q103916"
+      },
+      "awardName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Academy Award for Best Actor"
+      },
+      "subjectId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q3308007"
+      },
+      "subjectName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Michael B. Jordan"
+      },
+      "subjectHuman" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "true"
+      },
+      "workId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q125473145"
+      },
+      "workName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Sinners"
+      },
+      "workHuman" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "false"
+      },
+      "workTmdbMovie" : {
+        "type" : "literal",
+        "value" : "1233413"
+      },
+      "workImdb" : {
+        "type" : "literal",
+        "value" : "tt31193180"
+      },
+      "workYear" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "2025"
+      },
+      "subjectTmdbPerson" : {
+        "type" : "literal",
+        "value" : "135651"
+      },
+      "subjectImdb" : {
+        "type" : "literal",
+        "value" : "nm0430107"
+      }
+    }, {
+      "st" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/statement/Q235219-2bc5e466-46fc-edea-5c03-730424bf75d1"
+      },
+      "awardId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q106301"
+      },
+      "awardName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Academy Award for Best Supporting Actress"
+      },
+      "subjectId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q235219"
+      },
+      "subjectName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Amy Madigan"
+      },
+      "subjectHuman" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "true"
+      },
+      "workId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q126487478"
+      },
+      "workName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Weapons"
+      },
+      "workHuman" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "false"
+      },
+      "workTmdbMovie" : {
+        "type" : "literal",
+        "value" : "1078605"
+      },
+      "workImdb" : {
+        "type" : "literal",
+        "value" : "tt26581740"
+      },
+      "workYear" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "2025"
+      },
+      "subjectTmdbPerson" : {
+        "type" : "literal",
+        "value" : "23882"
+      },
+      "subjectImdb" : {
+        "type" : "literal",
+        "value" : "nm0001496"
+      }
+    }, {
+      "st" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/statement/Q7383978-807923d2-43a7-16d6-9969-f85b25b38e80"
+      },
+      "awardId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q41417"
+      },
+      "awardName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Academy Award for Best Writing, Original Screenplay"
+      },
+      "subjectId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q7383978"
+      },
+      "subjectName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Ryan Coogler"
+      },
+      "subjectHuman" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "true"
+      },
+      "workId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q125473145"
+      },
+      "workName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Sinners"
+      },
+      "workHuman" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "false"
+      },
+      "workTmdbMovie" : {
+        "type" : "literal",
+        "value" : "1233413"
+      },
+      "workImdb" : {
+        "type" : "literal",
+        "value" : "tt31193180"
+      },
+      "workYear" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "2025"
+      },
+      "subjectTmdbPerson" : {
+        "type" : "literal",
+        "value" : "1056121"
+      },
+      "subjectImdb" : {
+        "type" : "literal",
+        "value" : "nm3363032"
+      }
+    }, {
+      "st" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/statement/Q1358202-1e4989c7-4a4f-e98a-a660-6511ba556f8f"
+      },
+      "awardId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q488651"
+      },
+      "awardName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Academy Award for Best Original Score"
+      },
+      "subjectId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q1358202"
+      },
+      "subjectName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Ludwig Göransson"
+      },
+      "subjectHuman" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "true"
+      },
+      "workId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q125473145"
+      },
+      "workName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Sinners"
+      },
+      "workHuman" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "false"
+      },
+      "workTmdbMovie" : {
+        "type" : "literal",
+        "value" : "1233413"
+      },
+      "workImdb" : {
+        "type" : "literal",
+        "value" : "tt31193180"
+      },
+      "workYear" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "2025"
+      },
+      "subjectTmdbPerson" : {
+        "type" : "literal",
+        "value" : "928158"
+      },
+      "subjectImdb" : {
+        "type" : "literal",
+        "value" : "nm3234869"
+      }
+    }, {
+      "st" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/statement/Q16934978-e98e7e02-4bdd-e8d4-d0ad-d0fc373572c2"
+      },
+      "awardId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q131520"
+      },
+      "awardName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Academy Award for Best Cinematography"
+      },
+      "subjectId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q16934978"
+      },
+      "subjectName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Autumn Durald"
+      },
+      "subjectHuman" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "true"
+      },
+      "workId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q125473145"
+      },
+      "workName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Sinners"
+      },
+      "workHuman" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "false"
+      },
+      "workTmdbMovie" : {
+        "type" : "literal",
+        "value" : "1233413"
+      },
+      "workImdb" : {
+        "type" : "literal",
+        "value" : "tt31193180"
+      },
+      "workYear" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "2025"
+      },
+      "subjectTmdbPerson" : {
+        "type" : "literal",
+        "value" : "1385904"
+      },
+      "subjectImdb" : {
+        "type" : "literal",
+        "value" : "nm2557161"
+      }
+    }, {
+      "st" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/statement/Q22115177-9FC5440F-D985-4DC8-B3D7-23CFB589A2C2"
+      },
+      "awardId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q917808"
+      },
+      "awardName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Academy Award for Best Animated Short Film"
+      },
+      "subjectId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q22115177"
+      },
+      "subjectName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Chris Lavis"
+      },
+      "subjectHuman" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "true"
+      },
+      "workId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q136290241"
+      },
+      "workName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "The Girl Who Cried Pearls"
+      },
+      "workHuman" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "false"
+      },
+      "workTmdbMovie" : {
+        "type" : "literal",
+        "value" : "1142149"
+      },
+      "workImdb" : {
+        "type" : "literal",
+        "value" : "tt36956820"
+      },
+      "workYear" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "2025"
+      },
+      "subjectTmdbPerson" : {
+        "type" : "literal",
+        "value" : "114351"
+      },
+      "subjectImdb" : {
+        "type" : "literal",
+        "value" : "nm2650321"
+      }
+    }, {
+      "st" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/statement/Q22046479-87392E47-7002-458E-9E27-49349110CA29"
+      },
+      "awardId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q917808"
+      },
+      "awardName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Academy Award for Best Animated Short Film"
+      },
+      "subjectId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q22046479"
+      },
+      "subjectName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Maciek Szczerbowski"
+      },
+      "subjectHuman" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "true"
+      },
+      "workId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q136290241"
+      },
+      "workName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "The Girl Who Cried Pearls"
+      },
+      "workHuman" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "false"
+      },
+      "workTmdbMovie" : {
+        "type" : "literal",
+        "value" : "1142149"
+      },
+      "workImdb" : {
+        "type" : "literal",
+        "value" : "tt36956820"
+      },
+      "workYear" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "2025"
+      },
+      "subjectTmdbPerson" : {
+        "type" : "literal",
+        "value" : "114352"
+      },
+      "subjectImdb" : {
+        "type" : "literal",
+        "value" : "nm2649299"
+      }
+    }, {
+      "st" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/statement/Q131976228-76d7e471-4b17-cfca-e5f5-ac43d5772570"
+      },
+      "awardId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q111332"
+      },
+      "awardName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Academy Award for Best Documentary Feature Film"
+      },
+      "subjectId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q131976228"
+      },
+      "subjectName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Mr. Nobody Against Putin"
+      },
+      "subjectHuman" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "false"
+      },
+      "subjectImdb" : {
+        "type" : "literal",
+        "value" : "tt34965515"
+      },
+      "subjectTmdbMovie" : {
+        "type" : "literal",
+        "value" : "1393151"
+      },
+      "subjectYear" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "2025"
+      }
+    }, {
+      "st" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/statement/Q117085614-3350bc62-44f1-3423-d4fc-a911ca436d67"
+      },
+      "awardId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q102427"
+      },
+      "awardName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Academy Award for Best Picture"
+      },
+      "subjectId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q117085614"
+      },
+      "subjectName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "One Battle After Another"
+      },
+      "subjectHuman" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "false"
+      },
+      "subjectImdb" : {
+        "type" : "literal",
+        "value" : "tt30144839"
+      },
+      "subjectTmdbMovie" : {
+        "type" : "literal",
+        "value" : "1054867"
+      },
+      "subjectYear" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "2025"
+      }
+    }, {
+      "st" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/statement/Q117085614-2f6bbfe8-42df-f963-c746-d362e650600a"
+      },
+      "awardId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q103360"
+      },
+      "awardName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Academy Award for Best Director"
+      },
+      "subjectId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q117085614"
+      },
+      "subjectName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "One Battle After Another"
+      },
+      "subjectHuman" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "false"
+      },
+      "subjectImdb" : {
+        "type" : "literal",
+        "value" : "tt30144839"
+      },
+      "subjectTmdbMovie" : {
+        "type" : "literal",
+        "value" : "1054867"
+      },
+      "subjectYear" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "2025"
+      }
+    }, {
+      "st" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/statement/Q117085614-d5dc20e6-4fa9-5408-3046-9b398165c3eb"
+      },
+      "awardId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q107258"
+      },
+      "awardName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Academy Award for Best Writing, Adapted Screenplay"
+      },
+      "subjectId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q117085614"
+      },
+      "subjectName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "One Battle After Another"
+      },
+      "subjectHuman" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "false"
+      },
+      "subjectImdb" : {
+        "type" : "literal",
+        "value" : "tt30144839"
+      },
+      "subjectTmdbMovie" : {
+        "type" : "literal",
+        "value" : "1054867"
+      },
+      "subjectYear" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "2025"
+      }
+    }, {
+      "st" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/statement/Q117085614-5cd97fd2-43bb-3fca-f782-59eba68f5daf"
+      },
+      "awardId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q281939"
+      },
+      "awardName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Academy Award for Best Film Editing"
+      },
+      "subjectId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q117085614"
+      },
+      "subjectName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "One Battle After Another"
+      },
+      "subjectHuman" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "false"
+      },
+      "subjectImdb" : {
+        "type" : "literal",
+        "value" : "tt30144839"
+      },
+      "subjectTmdbMovie" : {
+        "type" : "literal",
+        "value" : "1054867"
+      },
+      "subjectYear" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "2025"
+      }
+    }, {
+      "st" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/statement/Q117085614-53b5cea2-40d5-3715-26aa-1dbddce74583"
+      },
+      "awardId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q137423654"
+      },
+      "awardName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Academy Award for Achievement in Casting"
+      },
+      "subjectId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q117085614"
+      },
+      "subjectName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "One Battle After Another"
+      },
+      "subjectHuman" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "false"
+      },
+      "subjectImdb" : {
+        "type" : "literal",
+        "value" : "tt30144839"
+      },
+      "subjectTmdbMovie" : {
+        "type" : "literal",
+        "value" : "1054867"
+      },
+      "subjectYear" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "2025"
+      }
+    }, {
+      "st" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/statement/Q117085614-065d2ad9-4fd0-9506-9efa-ef36bdceee6d"
+      },
+      "awardId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q106291"
+      },
+      "awardName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Academy Award for Best Supporting Actor"
+      },
+      "subjectId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q117085614"
+      },
+      "subjectName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "One Battle After Another"
+      },
+      "subjectHuman" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "false"
+      },
+      "subjectImdb" : {
+        "type" : "literal",
+        "value" : "tt30144839"
+      },
+      "subjectTmdbMovie" : {
+        "type" : "literal",
+        "value" : "1054867"
+      },
+      "subjectYear" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "2025"
+      }
+    }, {
+      "st" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/statement/Q130268157-bf7d9373-4c9b-1c8a-d7c6-f28bb199009e"
+      },
+      "awardId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q106800"
+      },
+      "awardName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Academy Award for Best Animated Feature"
+      },
+      "subjectId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q130268157"
+      },
+      "subjectName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "KPop Demon Hunters"
+      },
+      "subjectHuman" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "false"
+      },
+      "subjectImdb" : {
+        "type" : "literal",
+        "value" : "tt14205554"
+      },
+      "subjectTmdbMovie" : {
+        "type" : "literal",
+        "value" : "803796"
+      },
+      "subjectYear" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "2025"
+      }
+    }, {
+      "st" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/statement/Q135235062-bd77cc06-46aa-f4dd-194f-9fe71973de7f"
+      },
+      "awardId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q112243"
+      },
+      "awardName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Academy Award for Best Original Song"
+      },
+      "subjectId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q135235062"
+      },
+      "subjectName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Golden"
+      },
+      "subjectHuman" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "false"
+      },
+      "subjectYear" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "2025"
+      }
+    }, {
+      "st" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/statement/Q125473145-78606a2b-47f7-1531-9b3a-b060630dbefd"
+      },
+      "awardId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q103916"
+      },
+      "awardName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Academy Award for Best Actor"
+      },
+      "subjectId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q125473145"
+      },
+      "subjectName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Sinners"
+      },
+      "subjectHuman" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "false"
+      },
+      "subjectImdb" : {
+        "type" : "literal",
+        "value" : "tt31193180"
+      },
+      "subjectTmdbMovie" : {
+        "type" : "literal",
+        "value" : "1233413"
+      },
+      "subjectYear" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "2025"
+      }
+    }, {
+      "st" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/statement/Q125473145-c9fb2a73-48eb-626a-5708-ab1c23f25cba"
+      },
+      "awardId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q41417"
+      },
+      "awardName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Academy Award for Best Writing, Original Screenplay"
+      },
+      "subjectId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q125473145"
+      },
+      "subjectName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Sinners"
+      },
+      "subjectHuman" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "false"
+      },
+      "subjectImdb" : {
+        "type" : "literal",
+        "value" : "tt31193180"
+      },
+      "subjectTmdbMovie" : {
+        "type" : "literal",
+        "value" : "1233413"
+      },
+      "subjectYear" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "2025"
+      }
+    }, {
+      "st" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/statement/Q125473145-6698aaaa-43a3-6272-8817-9acbf0c3f92f"
+      },
+      "awardId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q131520"
+      },
+      "awardName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Academy Award for Best Cinematography"
+      },
+      "subjectId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q125473145"
+      },
+      "subjectName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Sinners"
+      },
+      "subjectHuman" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "false"
+      },
+      "subjectImdb" : {
+        "type" : "literal",
+        "value" : "tt31193180"
+      },
+      "subjectTmdbMovie" : {
+        "type" : "literal",
+        "value" : "1233413"
+      },
+      "subjectYear" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "2025"
+      }
+    }, {
+      "st" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/statement/Q125473145-59d28a2c-40dc-4fdd-2691-523b60442255"
+      },
+      "awardId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q488651"
+      },
+      "awardName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Academy Award for Best Original Score"
+      },
+      "subjectId" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q125473145"
+      },
+      "subjectName" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Sinners"
+      },
+      "subjectHuman" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "false"
+      },
+      "subjectImdb" : {
+        "type" : "literal",
+        "value" : "tt31193180"
+      },
+      "subjectTmdbMovie" : {
+        "type" : "literal",
+        "value" : "1233413"
+      },
+      "subjectYear" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "2025"
+      }
+    } ]
+  }
+}

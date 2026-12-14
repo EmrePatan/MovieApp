@@ -114,6 +114,21 @@ internal static class ProductionRateLimitPolicyRegistration
             inviteCodeOptions.ResolveWindowMinutes,
             context => $"{ClientIpResolver.GetClientIpAddress(context)}:{InviteCodeRateLimitPolicies.Resolve}");
 
+        var awardLeagueOptions = configuration
+            .GetSection(AwardLeagueRateLimitOptions.SectionName)
+            .Get<AwardLeagueRateLimitOptions>() ?? new AwardLeagueRateLimitOptions();
+
+        AddWatchRoomPolicy(
+            AwardLeagueRateLimitPolicies.Read,
+            awardLeagueOptions.ReadPermitLimit,
+            awardLeagueOptions.ReadWindowMinutes,
+            context => AwardLeaguePartition(context, AwardLeagueRateLimitPolicies.Read));
+        AddWatchRoomPolicy(
+            AwardLeagueRateLimitPolicies.Predict,
+            awardLeagueOptions.PredictPermitLimit,
+            awardLeagueOptions.PredictWindowMinutes,
+            context => AwardLeaguePartition(context, AwardLeagueRateLimitPolicies.Predict));
+
         var publicProfileOptions = configuration
             .GetSection(PublicProfileRateLimitOptions.SectionName)
             .Get<PublicProfileRateLimitOptions>() ?? new PublicProfileRateLimitOptions();
@@ -125,6 +140,18 @@ internal static class ProductionRateLimitPolicyRegistration
                 publicProfileOptions.ResolvePermitLimit,
                 publicProfileOptions.ResolveWindowMinutes,
                 context => $"{ClientIpResolver.GetClientIpAddress(context)}:{PublicProfileRateLimitPolicies.Resolve}"));
+
+        var shareIntakeOptions = configuration
+            .GetSection(ShareIntakeRateLimitOptions.SectionName)
+            .Get<ShareIntakeRateLimitOptions>() ?? new ShareIntakeRateLimitOptions();
+
+        rateLimiterOptions.AddPolicy(ShareIntakeRateLimitPolicies.Resolve, httpContext =>
+            DistributedRateLimitPolicyFactory.CreatePolicy(
+                httpContext,
+                ShareIntakeRateLimitPolicies.Resolve,
+                shareIntakeOptions.ResolvePermitLimit,
+                shareIntakeOptions.ResolveWindowMinutes,
+                AccountPartitionKeyFactory.Create));
 
         rateLimiterOptions.AddPolicy(SearchRateLimitPolicies.UnifiedSearch, httpContext =>
             DistributedRateLimitPolicyFactory.CreatePolicy(
@@ -213,5 +240,15 @@ internal static class ProductionRateLimitPolicyRegistration
                 reviewTranslationOptions.PermitLimit,
                 reviewTranslationOptions.WindowMinutes,
                 AccountPartitionKeyFactory.Create));
+    }
+
+    /// <summary>One bucket per account for the whole feature, not per URL: every category has its own path.</summary>
+    private static string AwardLeaguePartition(HttpContext context, string policy)
+    {
+        var userId = context.User.FindFirst("sub")?.Value
+            ?? context.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+        return string.IsNullOrWhiteSpace(userId)
+            ? $"ip:{ClientIpResolver.GetClientIpAddress(context)}:{policy}"
+            : $"user:{userId}:{policy}";
     }
 }

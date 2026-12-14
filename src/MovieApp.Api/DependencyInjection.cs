@@ -1,3 +1,4 @@
+using MovieApp.Api.Auth;
 using MovieApp.Api.Authentication;
 using MovieApp.Api.Observability;
 using MovieApp.Api.Cors;
@@ -31,6 +32,8 @@ public static class DependencyInjection
         services.AddJwtAuthentication(configuration);
         services.AddConfiguredForwardedHeaders(configuration);
         services.AddConfiguredCors(configuration);
+        services.Configure<WebSessionCookieOptions>(configuration.GetSection(WebSessionCookieOptions.SectionName));
+        services.AddSingleton<IWebSessionCookies, WebSessionCookies>();
         services.Configure<SearchRateLimitOptions>(configuration.GetSection(SearchRateLimitOptions.SectionName));
         services.Configure<AccountRateLimitOptions>(configuration.GetSection(AccountRateLimitOptions.SectionName));
         services.Configure<TvShowFollowRateLimitOptions>(

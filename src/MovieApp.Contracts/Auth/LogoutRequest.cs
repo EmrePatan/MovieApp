@@ -1,3 +1,4 @@
 namespace MovieApp.Contracts.Auth;
 
-public sealed record LogoutRequest(string RefreshToken);
+/// <summary>RefreshToken may be omitted by the web client, which sends it in an HttpOnly cookie.</summary>
+public sealed record LogoutRequest(string? RefreshToken = null);

@@ -14,5 +14,8 @@ public enum SocialActivityType
     ReviewedEpisode = 10,
 
     /// <summary>A room's matches, shared by hand. See <see cref="Entities.WatchTogetherPost"/>.</summary>
-    PickedTogether = 11
+    PickedTogether = 11,
+
+    /// <summary>A member's award predictions, shared by hand. See <see cref="Entities.AwardPickPost"/>.</summary>
+    AwardPicks = 12
 }

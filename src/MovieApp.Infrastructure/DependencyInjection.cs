@@ -78,11 +78,22 @@ public static class DependencyInjection
         services.AddScoped<MovieApp.Application.Abstractions.SyntheticSocial.ISyntheticSocialExecutorService, MovieApp.Infrastructure.SyntheticSocial.SyntheticSocialExecutorService>();
         services.AddScoped<IDirectMessageService, DirectMessageService>();
         services.AddScoped<MovieApp.Application.Abstractions.Notifications.INotificationPreferencesService, MovieApp.Infrastructure.Notifications.NotificationPreferencesService>();
+        services.AddScoped<MovieApp.Application.Abstractions.Goals.IWatchGoalService, MovieApp.Infrastructure.Goals.WatchGoalService>();
         services.AddScoped<MovieApp.Application.Abstractions.Preferences.IWatchPlatformPreferencesService, MovieApp.Infrastructure.Preferences.WatchPlatformPreferencesService>();
         services.AddScoped<MovieApp.Application.Abstractions.Preferences.IPlatformCoverageService, MovieApp.Infrastructure.Preferences.PlatformCoverageService>();
+        services.AddScoped<MovieApp.Application.Abstractions.Preferences.ISubscriptionAuditService, MovieApp.Infrastructure.Preferences.SubscriptionAuditService>();
         services.AddScoped<MovieApp.Application.Abstractions.Onboarding.IOnboardingService, MovieApp.Infrastructure.Onboarding.OnboardingService>();
         services.AddScoped<MovieApp.Application.Services.WatchRooms.IWatchRoomService, MovieApp.Infrastructure.WatchRooms.WatchRoomService>();
         services.AddScoped<MovieApp.Application.Services.InviteCodes.IInviteCodeService, MovieApp.Infrastructure.InviteCodes.InviteCodeService>();
+        services.AddScoped<MovieApp.Application.Services.AwardLeague.IAwardLeagueService, MovieApp.Infrastructure.AwardLeague.AwardLeagueService>();
+        services.AddScoped<MovieApp.Application.Services.AwardLeague.IAwardPickPostService, MovieApp.Infrastructure.AwardLeague.AwardPickPostService>();
+        services.AddScoped<MovieApp.Application.Services.AwardLeague.IAwardAchievementStatsReader, MovieApp.Infrastructure.AwardLeague.AwardAchievementStatsReader>();
+        services.AddScoped<MovieApp.Application.Services.AwardLeague.IAwardScoringService, MovieApp.Infrastructure.AwardLeague.AwardScoringService>();
+        services.AddScoped<MovieApp.Application.Services.AwardLeague.IAwardEventAdminService, MovieApp.Infrastructure.AwardLeague.AwardEventAdminService>();
+        services.AddScoped<MovieApp.Application.Services.AwardLeague.IAwardCatalogResolver, MovieApp.Infrastructure.AwardLeague.AwardCatalogResolver>();
+        services.AddHttpClient<MovieApp.Infrastructure.AwardLeague.Wikidata.WikidataAwardClient>(
+            MovieApp.Infrastructure.AwardLeague.Wikidata.WikidataAwardClient.HttpClientName,
+            client => client.Timeout = TimeSpan.FromSeconds(90));
         services.AddScoped<MovieApp.Application.Services.WatchlistAvailability.IWatchlistAvailabilityService, MovieApp.Infrastructure.Preferences.WatchlistAvailabilityService>();
         services.AddScoped<MovieApp.Application.Services.WeeklyDigest.IWeeklyDigestService, MovieApp.Infrastructure.Preferences.WeeklyDigestService>();
         services.AddScoped<ISocialReviewEngagementLookup, SocialReviewEngagementLookup>();

@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using MovieApp.Application.Abstractions.Preferences;
 using MovieApp.Application.Abstractions.Providers;
 using MovieApp.Application.Models.WatchProviders;
 using MovieApp.Application.Services.WatchlistAvailability;
@@ -16,7 +17,11 @@ public sealed partial class WatchlistAvailabilityService(
 {
     private static readonly TimeSpan RecheckAfter = TimeSpan.FromHours(20);
 
-    private sealed record Target(Guid? MovieId, Guid? TvShowId, int TmdbId, string Title, string Region);
+    /// <param name="Watchlisted">
+    /// False for a title tracked only because it was watched lately (subscription audit). Such a
+    /// title never creates an "available on your platform" notification.
+    /// </param>
+    private sealed record Target(Guid? MovieId, Guid? TvShowId, int TmdbId, string Title, string Region, bool Watchlisted);
 
     public async Task<WatchlistAvailabilityRunResult> RunAsync(
         int maxTitles,
@@ -77,9 +82,45 @@ public sealed partial class WatchlistAvailabilityService(
             .Distinct()
             .ToListAsync(cancellationToken);
 
+        // Titles watched lately by the same users feed the subscription audit. The window is in
+        // UTC with a spare day; the audit applies each user's own time zone.
+        var since = utcNow.AddDays(-SubscriptionAuditWindow.TrackedDays);
+        var recentMovies = await (
+                from watched in dbContext.WatchedMovies
+                join preference in dbContext.UserWatchPlatformPreferences on watched.UserId equals preference.UserId
+                join movie in dbContext.Movies on watched.MovieId equals movie.Id
+                where preference.Region != null && preference.ProviderIds.Count > 0
+                    && watched.WatchedAt >= since
+                    && (watched.WatchedAtPrecision == WatchDatePrecision.Exact
+                        || watched.WatchedAtPrecision == WatchDatePrecision.Day)
+                    && movie.TmdbId != null
+                select new { movie.Id, TmdbId = movie.TmdbId!.Value, movie.Title, Region = preference.Region! })
+            .Distinct()
+            .ToListAsync(cancellationToken);
+
+        var recentShows = await (
+                from watched in dbContext.WatchedEpisodes
+                join preference in dbContext.UserWatchPlatformPreferences on watched.UserId equals preference.UserId
+                join episode in dbContext.Episodes on watched.EpisodeId equals episode.Id
+                join season in dbContext.Seasons on episode.SeasonId equals season.Id
+                join show in dbContext.TvShows on season.TvShowId equals show.Id
+                where preference.Region != null && preference.ProviderIds.Count > 0
+                    && watched.WatchedAt >= since
+                    && (watched.WatchedAtPrecision == WatchDatePrecision.Exact
+                        || watched.WatchedAtPrecision == WatchDatePrecision.Day)
+                    && show.TmdbId != null
+                select new { show.Id, TmdbId = show.TmdbId!.Value, show.Title, Region = preference.Region! })
+            .Distinct()
+            .ToListAsync(cancellationToken);
+
+        // One target per title and region; watchlisted wins when both apply.
         var targets = movies
-            .Select(row => new Target(row.Id, null, row.TmdbId, row.Title, row.Region))
-            .Concat(shows.Select(row => new Target(null, row.Id, row.TmdbId, row.Title, row.Region)))
+            .Select(row => new Target(row.Id, null, row.TmdbId, row.Title, row.Region, Watchlisted: true))
+            .Concat(shows.Select(row => new Target(null, row.Id, row.TmdbId, row.Title, row.Region, Watchlisted: true)))
+            .Concat(recentMovies.Select(row => new Target(row.Id, null, row.TmdbId, row.Title, row.Region, Watchlisted: false)))
+            .Concat(recentShows.Select(row => new Target(null, row.Id, row.TmdbId, row.Title, row.Region, Watchlisted: false)))
+            .GroupBy(target => (target.MovieId, target.TvShowId, target.Region))
+            .Select(group => group.OrderByDescending(target => target.Watchlisted).First())
             .ToList();
 
         var regions = targets.Select(target => target.Region).Distinct().ToList();
@@ -94,7 +135,11 @@ public sealed partial class WatchlistAvailabilityService(
                 Target: target,
                 Snapshot: snapshots.GetValueOrDefault((target.MovieId ?? target.TvShowId!.Value, target.Region))))
             .Where(pair => pair.Snapshot is null || pair.Snapshot.CheckedAtUtc <= utcNow - RecheckAfter)
-            .OrderBy(pair => pair.Snapshot?.CheckedAtUtc ?? DateTime.MinValue)
+            // The batch size stays the TMDB budget. Unchecked titles first, then watchlist titles
+            // (they drive notifications), then the longest wait.
+            .OrderBy(pair => pair.Snapshot is null ? 0 : 1)
+            .ThenBy(pair => pair.Target.Watchlisted ? 0 : 1)
+            .ThenBy(pair => pair.Snapshot?.CheckedAtUtc ?? DateTime.MinValue)
             .Take(maxTitles)
             .ToList();
     }
@@ -133,7 +178,7 @@ public sealed partial class WatchlistAvailabilityService(
         snapshot.ProviderIds = providerIds;
         snapshot.CheckedAtUtc = utcNow;
 
-        var created = added.Count == 0
+        var created = added.Count == 0 || !target.Watchlisted
             ? 0
             : await AddNotificationsAsync(target, providers, added, utcNow, cancellationToken);
 

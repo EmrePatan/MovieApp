@@ -385,7 +385,7 @@ public sealed class SocialInteractionService(
             SocialActivityType.RatedMovie or SocialActivityType.RatedTvShow or SocialActivityType.RatedEpisode => privacy.ShowRatings,
             SocialActivityType.FavoritedMovie or SocialActivityType.FavoritedTvShow => privacy.ShowFavorites,
             // Shared by hand every time, so only the private account and blocking rules apply.
-            SocialActivityType.PickedTogether => true,
+            SocialActivityType.PickedTogether or SocialActivityType.AwardPicks => true,
             _ => privacy.ShowReviews
         });
         if (!visible) throw new NotFoundException("Activity not found.");

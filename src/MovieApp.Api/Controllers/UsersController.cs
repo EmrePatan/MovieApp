@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using MovieApp.Api.Auth;
 using MovieApp.Api.Errors;
 using MovieApp.Api.Localization;
 using MovieApp.Api.RateLimiting;
@@ -19,7 +20,8 @@ namespace MovieApp.Api.Controllers;
 public sealed class UsersController(
     IUserProfileService userProfileService,
     IUserCredentialMethodsService userCredentialMethodsService,
-    IUserAvatarService userAvatarService) : ControllerBase
+    IUserAvatarService userAvatarService,
+    IWebSessionCookies webSessionCookies) : ControllerBase
 {
     [HttpGet("me")]
     [ProducesResponseType(typeof(UserProfileResponse), StatusCodes.Status200OK)]
@@ -447,7 +449,7 @@ public sealed class UsersController(
                     request.IdentityToken),
                 cancellationToken);
 
-            return Ok(UserProfileContractMapper.ToUserProfileAuthResponse(result));
+            return SessionOk(result);
         }
         catch (ValidationException exception)
         {
@@ -499,7 +501,7 @@ public sealed class UsersController(
                 request.NewPassword,
                 cancellationToken);
 
-            return Ok(UserProfileContractMapper.ToUserProfileAuthResponse(result));
+            return SessionOk(result);
         }
         catch (ValidationException exception)
         {
@@ -588,6 +590,21 @@ public sealed class UsersController(
                 "User not found.",
                 exception.Message));
         }
+    }
+
+    /// <summary>
+    /// Web clients get the rotated refresh token in the HttpOnly cookie and an empty token in the body.
+    /// </summary>
+    private ActionResult<UserProfileAuthResponse> SessionOk(Application.Models.Identity.AuthenticationResult result)
+    {
+        var response = UserProfileContractMapper.ToUserProfileAuthResponse(result);
+        if (!webSessionCookies.IsWebClient(Request))
+        {
+            return Ok(response);
+        }
+
+        webSessionCookies.WriteRefreshToken(Response, result.RefreshToken, result.RefreshTokenExpiresAt);
+        return Ok(response with { RefreshToken = string.Empty });
     }
 
     private static ProblemDetails CreateProblemDetails(int statusCode, string title, string detail) =>

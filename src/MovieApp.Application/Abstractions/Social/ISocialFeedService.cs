@@ -14,7 +14,24 @@ public sealed record SocialFeedItemResult(
     string? HighlightCommentParentContent = null,
     string? HighlightCommentParentDisplayName = null,
     int? HighlightCommentAuthorRatingScore = null,
-    SocialWatchTogetherResult? WatchTogether = null);
+    SocialWatchTogetherResult? WatchTogether = null,
+    SocialAwardPicksResult? AwardPicks = null);
+
+/// <param name="Picks">The first few picks; <paramref name="TotalPicks"/> counts them all.</param>
+public sealed record SocialAwardPicksResult(
+    string EventSlug,
+    string EventName,
+    int TotalPicks,
+    int CategoryCount,
+    IReadOnlyList<SocialAwardPick> Picks);
+
+public sealed record SocialAwardPick(
+    string CategoryKey,
+    string CategoryName,
+    string NomineeName,
+    string? Subtitle,
+    string? PosterPath,
+    string? ProfilePath);
 
 /// <summary>
 /// A shared room result. <paramref name="Members"/> holds only those the viewer may see by name, never

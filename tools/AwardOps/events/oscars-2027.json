@@ -1,0 +1,180 @@
+{
+  "slug": "oscars-2027",
+  "name": "99th Academy Awards",
+  "wikidataId": "Q85315082",
+  "ceremonyAtUtc": "2027-03-15T00:00:00Z",
+  "predictionsLockAtUtc": "2027-03-14T23:00:00Z",
+  "categories": [
+    {
+      "key": "best-picture",
+      "name": "Best Picture",
+      "points": 1,
+      "kind": "work",
+      "nominees": []
+    },
+    {
+      "key": "best-director",
+      "name": "Best Director",
+      "points": 1,
+      "kind": "person",
+      "nominees": []
+    },
+    {
+      "key": "best-actor",
+      "name": "Best Actor",
+      "points": 1,
+      "kind": "person",
+      "nominees": []
+    },
+    {
+      "key": "best-actress",
+      "name": "Best Actress",
+      "points": 1,
+      "kind": "person",
+      "nominees": []
+    },
+    {
+      "key": "best-supporting-actor",
+      "name": "Best Supporting Actor",
+      "points": 1,
+      "kind": "person",
+      "nominees": []
+    },
+    {
+      "key": "best-supporting-actress",
+      "name": "Best Supporting Actress",
+      "points": 1,
+      "kind": "person",
+      "nominees": []
+    },
+    {
+      "key": "best-original-screenplay",
+      "name": "Best Original Screenplay",
+      "points": 1,
+      "kind": "work",
+      "nominees": []
+    },
+    {
+      "key": "best-adapted-screenplay",
+      "name": "Best Adapted Screenplay",
+      "points": 1,
+      "kind": "work",
+      "nominees": []
+    },
+    {
+      "key": "best-international-feature",
+      "name": "Best International Feature Film",
+      "points": 1,
+      "kind": "work",
+      "nominees": []
+    },
+    {
+      "key": "best-animated-feature",
+      "name": "Best Animated Feature",
+      "points": 1,
+      "kind": "work",
+      "nominees": []
+    },
+    {
+      "key": "best-documentary-feature",
+      "name": "Best Documentary Feature",
+      "points": 1,
+      "kind": "work",
+      "nominees": []
+    },
+    {
+      "key": "best-casting",
+      "name": "Best Casting",
+      "points": 1,
+      "kind": "work",
+      "nominees": []
+    },
+    {
+      "key": "best-cinematography",
+      "name": "Best Cinematography",
+      "points": 1,
+      "kind": "work",
+      "nominees": []
+    },
+    {
+      "key": "best-film-editing",
+      "name": "Best Film Editing",
+      "points": 1,
+      "kind": "work",
+      "nominees": []
+    },
+    {
+      "key": "best-production-design",
+      "name": "Best Production Design",
+      "points": 1,
+      "kind": "work",
+      "nominees": []
+    },
+    {
+      "key": "best-costume-design",
+      "name": "Best Costume Design",
+      "points": 1,
+      "kind": "work",
+      "nominees": []
+    },
+    {
+      "key": "best-makeup-hairstyling",
+      "name": "Best Makeup and Hairstyling",
+      "points": 1,
+      "kind": "work",
+      "nominees": []
+    },
+    {
+      "key": "best-original-score",
+      "name": "Best Original Score",
+      "points": 1,
+      "kind": "work",
+      "nominees": []
+    },
+    {
+      "key": "best-original-song",
+      "name": "Best Original Song",
+      "points": 1,
+      "kind": "work",
+      "nominees": []
+    },
+    {
+      "key": "best-sound",
+      "name": "Best Sound",
+      "points": 1,
+      "kind": "work",
+      "nominees": []
+    },
+    {
+      "key": "best-visual-effects",
+      "name": "Best Visual Effects",
+      "points": 1,
+      "kind": "work",
+      "nominees": []
+    },
+    {
+      "key": "best-animated-short",
+      "name": "Best Animated Short Film",
+      "points": 1,
+      "kind": "work",
+      "nominees": []
+    },
+    {
+      "key": "best-live-action-short",
+      "name": "Best Live Action Short Film",
+      "points": 1,
+      "kind": "work",
+      "nominees": []
+    },
+    {
+      "key": "best-documentary-short",
+      "name": "Best Documentary Short Film",
+      "points": 1,
+      "kind": "work",
+      "nominees": []
+    }
+  ],
+  "warnings": [
+    "Ceremony time assumes the usual 5 pm Pacific start; confirm. Nominations are announced in January; fill nominees with import-wikidata, then review."
+  ]
+}

@@ -25,19 +25,7 @@ public sealed class PlatformCoverageService(
         var region = preference?.Region;
         var platformIds = preference?.ProviderIds.Distinct().ToList() ?? [];
 
-        // The user's own lists. A watched movie cannot be lost by pausing a platform; a show can
-        // still be in progress, so shows stay.
-        var ownItems = dbContext.WatchlistItems.Where(item => item.Watchlist.UserId == userId);
-        var movieIds = ownItems
-            .Where(item => item.MovieId != null
-                && !dbContext.WatchedMovies.Any(watched =>
-                    watched.UserId == userId && watched.MovieId == item.MovieId))
-            .Select(item => item.MovieId!.Value)
-            .Distinct();
-        var showIds = ownItems
-            .Where(item => item.TvShowId != null)
-            .Select(item => item.TvShowId!.Value)
-            .Distinct();
+        var (movieIds, showIds) = OwnWatchlistTitles(dbContext, userId);
 
         var totalTitles = await movieIds.CountAsync(cancellationToken)
             + await showIds.CountAsync(cancellationToken);
@@ -110,6 +98,28 @@ public sealed class PlatformCoverageService(
             DateTime.SpecifyKind(newest, DateTimeKind.Utc),
             DateTime.UtcNow - oldest > StaleAfter,
             providers);
+    }
+
+    /// <summary>
+    /// The user's own lists. A watched movie cannot be lost by pausing a platform; a show can
+    /// still be in progress, so shows stay. Shared with the subscription audit.
+    /// </summary>
+    internal static (IQueryable<Guid> MovieIds, IQueryable<Guid> ShowIds) OwnWatchlistTitles(
+        ApplicationDbContext dbContext,
+        Guid userId)
+    {
+        var ownItems = dbContext.WatchlistItems.Where(item => item.Watchlist.UserId == userId);
+        var movieIds = ownItems
+            .Where(item => item.MovieId != null
+                && !dbContext.WatchedMovies.Any(watched =>
+                    watched.UserId == userId && watched.MovieId == item.MovieId))
+            .Select(item => item.MovieId!.Value)
+            .Distinct();
+        var showIds = ownItems
+            .Where(item => item.TvShowId != null)
+            .Select(item => item.TvShowId!.Value)
+            .Distinct();
+        return (movieIds, showIds);
     }
 
     private static PlatformCoverageResult Empty(string? region, int totalTitles, IReadOnlyList<int> platformIds) =>

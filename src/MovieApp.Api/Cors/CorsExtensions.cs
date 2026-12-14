@@ -45,7 +45,8 @@ public static class CorsExtensions
                 policy
                     .WithOrigins(allowedOrigins.ToArray())
                     .AllowAnyHeader()
-                    .AllowAnyMethod();
+                    .AllowAnyMethod()
+                    .AllowCredentials();
             });
         });
 
