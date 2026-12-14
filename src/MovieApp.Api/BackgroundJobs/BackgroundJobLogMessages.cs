@@ -158,6 +158,16 @@ internal static partial class BackgroundJobLogMessages
         int skippedNotReleased);
 
     [LoggerMessage(
+        EventId = 6027,
+        Level = LogLevel.Information,
+        Message = "Trailer check completed: titles={TitlesChecked} events={EventsCreated} providerFailures={ProviderFailures}")]
+    internal static partial void LogTrailerCheckCompleted(
+        ILogger logger,
+        int titlesChecked,
+        int eventsCreated,
+        int providerFailures);
+
+    [LoggerMessage(
         EventId = 6018,
         Level = LogLevel.Information,
         Message = "Catalog keyword backfill is disabled; skipping execution.")]

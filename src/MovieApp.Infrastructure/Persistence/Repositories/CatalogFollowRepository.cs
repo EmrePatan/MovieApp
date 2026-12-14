@@ -135,25 +135,33 @@ public sealed class CatalogFollowRepository(ApplicationDbContext dbContext) : IC
             .ToListAsync(cancellationToken);
     }
 
-    public async Task<IReadOnlyList<Guid>> GetFollowedMovieIdsAsync(
+    public async Task<IReadOnlyList<(Guid MovieId, string Region)>> GetFollowedMovieRegionsAsync(
+        string defaultRegion,
         CancellationToken cancellationToken = default)
     {
-        return await dbContext.CatalogFollows
-            .AsNoTracking()
-            .Where(follow => follow.ContentType == CatalogContentType.Movie)
-            .Select(follow => follow.ContentId)
+        var rows = await (
+                from follow in dbContext.CatalogFollows.AsNoTracking()
+                join user in dbContext.Users.AsNoTracking() on follow.UserId equals user.Id
+                where follow.ContentType == CatalogContentType.Movie
+                select new { follow.ContentId, Region = user.ReleaseRegion ?? defaultRegion })
             .Distinct()
             .ToListAsync(cancellationToken);
+
+        return rows.Select(row => (row.ContentId, row.Region)).ToList();
     }
 
-    public async Task RemoveMovieFollowsByMovieIdAsync(
+    public async Task RemoveMovieFollowsAsync(
         Guid movieId,
+        string region,
+        string defaultRegion,
         CancellationToken cancellationToken = default)
     {
         var follows = await dbContext.CatalogFollows
             .Where(follow =>
                 follow.ContentType == CatalogContentType.Movie &&
-                follow.ContentId == movieId)
+                follow.ContentId == movieId &&
+                dbContext.Users.Any(user =>
+                    user.Id == follow.UserId && (user.ReleaseRegion ?? defaultRegion) == region))
             .ToListAsync(cancellationToken);
 
         if (follows.Count == 0)

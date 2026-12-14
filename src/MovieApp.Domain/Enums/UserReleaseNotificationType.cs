@@ -8,5 +8,11 @@ public enum UserReleaseNotificationType
     WatchlistAvailable,
 
     /// <summary>Push-only weekly recap. It points at no single title and never shows in the inbox.</summary>
-    WeeklyDigest
+    WeeklyDigest,
+
+    MovieInTheaters,
+    MovieDigital,
+    ReleaseDateChanged,
+    SeasonDateAnnounced,
+    Trailer
 }

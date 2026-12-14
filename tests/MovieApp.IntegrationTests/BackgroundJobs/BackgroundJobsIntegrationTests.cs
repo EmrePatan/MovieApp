@@ -60,7 +60,10 @@ public sealed class BackgroundJobsIntegrationTests(BackgroundJobsFixture fixture
         await SeedFanoutDiscoveryDataAsync();
 
         await using var context = ReleaseNotificationFanoutFixture.CreateContext();
-        var repository = new ReleaseNotificationFanoutRepository(context, new CatalogFollowRepository(context));
+        var repository = new ReleaseNotificationFanoutRepository(
+            context,
+            new CatalogFollowRepository(context),
+            Options.Create(new ReleaseRegionOptions { DefaultRegion = "TR" }));
 
         var pending = await repository.GetPendingFanoutEventIdsAsync(1);
 

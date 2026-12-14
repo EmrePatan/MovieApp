@@ -143,6 +143,7 @@ public static class DependencyInjection
         services.AddScoped<IMovieReleaseFollowCleanupService, MovieReleaseFollowCleanupService>();
         services.AddScoped<IRegionalEffectiveReleaseResolver, RegionalEffectiveReleaseResolver>();
         services.AddScoped<IMovieReleaseCheckService, MovieReleaseCheckService>();
+        services.AddScoped<Services.Trailers.ITrailerCheckService, Services.Trailers.TrailerCheckService>();
 
         services.AddScoped<IRegisterPushDeviceService, RegisterPushDeviceService>();
         services.AddScoped<IUnregisterPushDeviceService, UnregisterPushDeviceService>();

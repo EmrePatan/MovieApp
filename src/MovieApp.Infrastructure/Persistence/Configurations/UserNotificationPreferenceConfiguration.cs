@@ -27,6 +27,42 @@ internal sealed class UserNotificationPreferenceConfiguration : IEntityTypeConfi
             .IsRequired()
             .HasDefaultValue(true);
 
+        builder.Property(preference => preference.EpisodePushEnabled)
+            .IsRequired()
+            .HasDefaultValue(true);
+
+        builder.Property(preference => preference.SeasonPushEnabled)
+            .IsRequired()
+            .HasDefaultValue(true);
+
+        builder.Property(preference => preference.MovieReleasePushEnabled)
+            .IsRequired()
+            .HasDefaultValue(true);
+
+        builder.Property(preference => preference.DigitalReleasePushEnabled)
+            .IsRequired()
+            .HasDefaultValue(true);
+
+        builder.Property(preference => preference.TrailerPushEnabled)
+            .IsRequired()
+            .HasDefaultValue(true);
+
+        builder.Property(preference => preference.DateChangePushEnabled)
+            .IsRequired()
+            .HasDefaultValue(true);
+
+        builder.Property(preference => preference.QuietHoursEnabled)
+            .IsRequired()
+            .HasDefaultValue(false);
+
+        builder.Property(preference => preference.QuietHoursStartMinute)
+            .IsRequired()
+            .HasDefaultValue(UserNotificationPreference.DefaultQuietHoursStartMinute);
+
+        builder.Property(preference => preference.QuietHoursEndMinute)
+            .IsRequired()
+            .HasDefaultValue(UserNotificationPreference.DefaultQuietHoursEndMinute);
+
         builder.Property(preference => preference.UpdatedAtUtc)
             .IsRequired();
 

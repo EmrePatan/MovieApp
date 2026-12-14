@@ -5,6 +5,11 @@ namespace MovieApp.Application.Abstractions.Persistence;
 
 public interface IReleaseNotificationFanoutRepository
 {
+    /// <summary>The release region of each user, with the default filled in.</summary>
+    Task<IReadOnlyDictionary<Guid, (string Region, DateTime? ChangedAtUtc)>> GetUserRegionsAsync(
+        IReadOnlyCollection<Guid> userIds,
+        CancellationToken cancellationToken = default);
+
     Task<IReadOnlyList<CatalogReleaseEvent>> GetEventsByIdsAsync(
         IReadOnlyCollection<Guid> catalogReleaseEventIds,
         CancellationToken cancellationToken = default);

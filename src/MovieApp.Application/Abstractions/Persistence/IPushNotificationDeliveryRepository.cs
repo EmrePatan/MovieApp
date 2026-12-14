@@ -29,6 +29,16 @@ public interface IPushNotificationDeliveryRepository
         DateTime utcNow,
         CancellationToken cancellationToken = default);
 
+    /// <summary>Low-priority notifications already pushed to these users since the given time.</summary>
+    Task<IReadOnlyDictionary<Guid, UserNotificationPreference>> GetPreferencesAsync(
+        IReadOnlyCollection<Guid> userIds,
+        CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<(Guid UserId, Guid NotificationId)>> GetSentLowPriorityNotificationsAsync(
+        IReadOnlyCollection<Guid> userIds,
+        DateTime sinceUtc,
+        CancellationToken cancellationToken = default);
+
     Task<IReadOnlyList<Guid>> GetNotificationIdsNeedingPreparationAsync(
         int batchSize,
         CancellationToken cancellationToken = default);

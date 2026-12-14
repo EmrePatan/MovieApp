@@ -171,7 +171,9 @@ public sealed class UpsertMovieFollowServiceTests
         public Task<bool> TryAddAsync(CatalogFollow follow, CancellationToken cancellationToken = default) =>
             Task.FromResult(true);
 
-        public Task<IReadOnlyList<Guid>> GetFollowedMovieIdsAsync(CancellationToken cancellationToken = default) =>
+        public Task<IReadOnlyList<(Guid MovieId, string Region)>> GetFollowedMovieRegionsAsync(
+            string defaultRegion,
+            CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
 
         public Task<CatalogFollow?> GetForUserAndContentAsync(
@@ -207,7 +209,11 @@ public sealed class UpsertMovieFollowServiceTests
             CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
 
-        public Task RemoveMovieFollowsByMovieIdAsync(Guid movieId, CancellationToken cancellationToken = default) =>
+        public Task RemoveMovieFollowsAsync(
+            Guid movieId,
+            string region,
+            string defaultRegion,
+            CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
     }
 

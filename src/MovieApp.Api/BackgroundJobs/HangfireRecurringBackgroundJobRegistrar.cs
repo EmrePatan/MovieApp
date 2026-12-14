@@ -82,6 +82,19 @@ public sealed class HangfireRecurringBackgroundJobRegistrar(
             SkipRecurringJob(RecurringJobIds.MovieRelease, "MovieReleaseEnabled=false");
         }
 
+        if (backgroundJobs.TrailerCheckEnabled)
+        {
+            recurringJobManager.AddOrUpdate<TrailerCheckJob>(
+                RecurringJobIds.TrailerCheck,
+                job => job.ExecuteAsync(),
+                backgroundJobs.TrailerCheckCron,
+                UtcOptions);
+        }
+        else
+        {
+            SkipRecurringJob(RecurringJobIds.TrailerCheck, "TrailerCheckEnabled=false");
+        }
+
         if (backgroundJobs.NotificationFanoutEnabled)
         {
             recurringJobManager.AddOrUpdate<ReleaseNotificationFanoutJob>(

@@ -31,7 +31,8 @@ public sealed class HotReleaseIntegrationTests(HotReleaseFixture fixture)
         var before = await service.RunAsync(BeforeBoundary);
         var onBoundary = await service.RunAsync(Boundary);
 
-        Assert.Equal(0, before.ReleaseEventsCreated);
+        // The one event before the boundary is the season date announcement.
+        Assert.Equal(1, before.ReleaseEventsCreated);
         Assert.True(onBoundary.ReleaseEventsCreated > 0);
 
         await using var context = HotReleaseFixture.CreateContext();

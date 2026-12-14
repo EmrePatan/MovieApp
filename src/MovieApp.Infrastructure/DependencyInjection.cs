@@ -396,6 +396,7 @@ public static class DependencyInjection
         services.AddScoped<ICatalogReleaseEventRepository, CatalogReleaseEventRepository>();
 
         services.AddScoped<IReleaseNotificationFanoutRepository, ReleaseNotificationFanoutRepository>();
+        services.AddScoped<ITrailerCandidateRepository, TrailerCandidateRepository>();
 
         services.AddScoped<IPushDeviceRepository, PushDeviceRepository>();
 

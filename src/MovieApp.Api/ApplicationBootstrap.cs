@@ -18,6 +18,8 @@ using MovieApp.Infrastructure.Identity;
 using Serilog;
 using Serilog.Events;
 
+using MovieApp.Application.Validation;
+
 namespace MovieApp.Api;
 
 public static class ApplicationBootstrap
@@ -97,6 +99,11 @@ public static class ApplicationBootstrap
         app.UseDevMediaStaticFiles(app.Environment);
         app.UseMiddleware<WatchHistoryMutationHttpTimingMiddleware>();
         app.UseMiddleware<HomeColdPerfMiddleware>();
+        app.Use((context, next) =>
+        {
+            RequestRegion.Set(context.Request.Headers[RequestRegion.HeaderName]);
+            return next(context);
+        });
         app.UseAuthentication();
         app.UseRateLimiter();
         app.UseAuthorization();

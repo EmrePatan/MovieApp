@@ -39,7 +39,7 @@ public sealed class UpsertMovieFollowService(
             throw new NotFoundException("The requested movie was not found.");
         }
 
-        var region = WatchProviderRegionValidator.Normalize(releaseRegionOptions.Value.DefaultRegion);
+        var region = RequestRegion.Resolve(null, releaseRegionOptions.Value.DefaultRegion);
         var regionalRelease = await movieRegionalReleaseRepository.GetByMovieIdAndRegionAsync(
             movieId,
             region,

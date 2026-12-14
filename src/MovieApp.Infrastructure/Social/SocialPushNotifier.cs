@@ -9,6 +9,7 @@ using MovieApp.Application.Services.PushNotifications;
 using MovieApp.Application.Services.Social;
 using MovieApp.Domain.Entities;
 using MovieApp.Infrastructure.Persistence;
+using MovieApp.Infrastructure.PushNotifications;
 
 namespace MovieApp.Infrastructure.Social;
 
@@ -62,6 +63,7 @@ public sealed partial class SocialPushNotifier(
                 && device.IsActive
                 && device.ExpoPushToken != "")
             .ToListAsync(cancellationToken);
+        devices = await dbContext.WithoutQuietDevicesAsync(notification.RecipientId, devices, cancellationToken);
         if (devices.Count == 0)
         {
             return;

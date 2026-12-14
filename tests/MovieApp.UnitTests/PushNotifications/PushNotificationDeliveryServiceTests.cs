@@ -287,6 +287,104 @@ public sealed class PushNotificationDeliveryServiceTests
         Assert.False(delivery.PushDevice.IsActive);
     }
 
+    [Fact]
+    public async Task Dispatch_SameTitleSameDevice_SendsOneMergedMessage()
+    {
+        var first = CreateDelivery();
+        var second = CreateDelivery();
+        second.PushDeviceId = first.PushDeviceId;
+        second.PushDevice = first.PushDevice;
+        second.UserReleaseNotification.UserId = first.PushDevice.UserId;
+        second.UserReleaseNotification.TvShowId = first.UserReleaseNotification.TvShowId;
+        second.UserReleaseNotification.NotificationType = UserReleaseNotificationType.Trailer;
+        second.UserReleaseNotification.Body = "New trailer";
+        var repository = new FakeDeliveryRepository { ClaimedDeliveries = [second, first] };
+        var expo = new FakeExpoPushClient
+        {
+            SendResults = [new ExpoPushSendResult(first.Id, true, "ticket-1", null, null, false, false)]
+        };
+
+        var result = await CreateDispatchService(repository, expo).DispatchDueAsync();
+
+        var message = Assert.Single(expo.SentMessages);
+        Assert.Equal("1 new episode · New trailer", message.Body);
+        Assert.Equal(1, result.SentCount);
+        Assert.Equal(PushNotificationDeliveryStatus.Sent, second.Status);
+        Assert.Equal("ticket-1", first.ExpoTicketId);
+        Assert.Null(second.ExpoTicketId);
+    }
+
+    [Fact]
+    public async Task Dispatch_LowPriorityPastDailyCap_IsHeldBack()
+    {
+        var delivery = CreateDelivery();
+        delivery.UserReleaseNotification.NotificationType = UserReleaseNotificationType.Trailer;
+        var userId = delivery.UserReleaseNotification.UserId;
+        var repository = new FakeDeliveryRepository
+        {
+            ClaimedDeliveries = [delivery],
+            SentLowPriority = [(userId, Guid.NewGuid()), (userId, Guid.NewGuid())]
+        };
+        var expo = new FakeExpoPushClient();
+
+        await CreateDispatchService(repository, expo).DispatchDueAsync();
+
+        Assert.Empty(expo.SentMessages);
+        Assert.Equal(PushNoisePolicy.DailyCapCode, delivery.LastErrorCode);
+        Assert.Equal(PushNotificationDeliveryStatus.PermanentFailure, delivery.Status);
+    }
+
+    [Theory]
+    // 22:00 to 09:00 in Istanbul (UTC+3).
+    [InlineData(1320, 540, "2026-09-14T00:30:00Z", "2026-09-14T06:00:00Z")]
+    [InlineData(1320, 540, "2026-09-14T20:00:00Z", "2026-09-15T06:00:00Z")]
+    [InlineData(1320, 540, "2026-09-14T12:00:00Z", null)]
+    // A window inside one day: 13:00 to 14:30.
+    [InlineData(780, 870, "2026-09-14T10:15:00Z", "2026-09-14T11:30:00Z")]
+    [InlineData(780, 870, "2026-09-14T11:30:00Z", null)]
+    // Equal times are an empty window.
+    [InlineData(600, 600, "2026-09-14T07:00:00Z", null)]
+    public void QuietHours_FollowTheUsersWindowOnTheDevicesClock(int start, int end, string now, string? expected)
+    {
+        var preference = new UserNotificationPreference
+        {
+            QuietHoursEnabled = true,
+            QuietHoursStartMinute = start,
+            QuietHoursEndMinute = end
+        };
+
+        var endsAt = PushQuietHours.EndsAt(Utc(now), "Europe/Istanbul", preference);
+
+        Assert.Equal(expected is null ? null : Utc(expected), endsAt);
+    }
+
+    [Fact]
+    public void QuietHours_AreOffUnlessSwitchedOnAndTheZoneIsKnown()
+    {
+        var night = Utc("2026-09-14T00:30:00Z");
+        var on = new UserNotificationPreference { QuietHoursEnabled = true };
+
+        Assert.Null(PushQuietHours.EndsAt(night, "Europe/Istanbul", null));
+        Assert.Null(PushQuietHours.EndsAt(night, "Europe/Istanbul", new UserNotificationPreference()));
+        Assert.Null(PushQuietHours.EndsAt(night, null, on));
+        Assert.NotNull(PushQuietHours.EndsAt(night, "Europe/Istanbul", on));
+    }
+
+    [Fact]
+    public void IsAllowed_FollowsMasterAndTypeSwitch()
+    {
+        var preference = new UserNotificationPreference { TrailerPushEnabled = false };
+
+        Assert.False(PushNoisePolicy.IsAllowed(UserReleaseNotificationType.Trailer, preference));
+        Assert.True(PushNoisePolicy.IsAllowed(UserReleaseNotificationType.MovieDigital, preference));
+
+        preference.ReleasePushEnabled = false;
+        Assert.False(PushNoisePolicy.IsAllowed(UserReleaseNotificationType.MovieDigital, preference));
+    }
+
+    private static DateTime Utc(string value) =>
+        DateTimeOffset.Parse(value, System.Globalization.CultureInfo.InvariantCulture).UtcDateTime;
+
     private static PushNotificationDispatchService CreateDispatchService(
         FakeDeliveryRepository repository,
         FakeExpoPushClient expo,
@@ -340,6 +438,13 @@ public sealed class PushNotificationDeliveryServiceTests
 
     private sealed class FakeDeliveryRepository : IPushNotificationDeliveryRepository
     {
+        public Dictionary<Guid, UserNotificationPreference> Preferences { get; } = [];
+
+        public Task<IReadOnlyDictionary<Guid, UserNotificationPreference>> GetPreferencesAsync(
+            IReadOnlyCollection<Guid> userIds,
+            CancellationToken cancellationToken = default) =>
+            Task.FromResult<IReadOnlyDictionary<Guid, UserNotificationPreference>>(Preferences);
+
         public int CreatedCount { get; init; }
 
         public int CreateCalls { get; private set; }
@@ -358,6 +463,14 @@ public sealed class PushNotificationDeliveryServiceTests
             CreateCalls++;
             return Task.FromResult(CreatedCount);
         }
+
+        public IReadOnlyList<(Guid UserId, Guid NotificationId)> SentLowPriority { get; init; } = [];
+
+        public Task<IReadOnlyList<(Guid UserId, Guid NotificationId)>> GetSentLowPriorityNotificationsAsync(
+            IReadOnlyCollection<Guid> userIds,
+            DateTime sinceUtc,
+            CancellationToken cancellationToken = default) =>
+            Task.FromResult(SentLowPriority);
 
         public Task<IReadOnlyList<Guid>> GetNotificationIdsNeedingPreparationAsync(
             int batchSize,

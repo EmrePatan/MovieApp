@@ -345,18 +345,21 @@ public sealed class ReleaseDetectionScannerTests
         Assert.All(events, eventItem => Assert.Equal(source, eventItem.Source));
     }
 
-    private static IReadOnlyList<CatalogReleaseEvent> Detect(
+    private static List<CatalogReleaseEvent> Detect(
         IReadOnlyList<Season> seasons,
         DateOnly boundary,
         IReadOnlySet<string>? existingDedupeKeys = null,
         CatalogReleaseEventSource source = CatalogReleaseEventSource.BoundaryDetection) =>
         ReleaseDetectionScanner.DetectMissingEvents(
-            TvShowId,
-            seasons,
-            boundary,
-            existingDedupeKeys ?? new HashSet<string>(StringComparer.Ordinal),
-            source,
-            DateTime.UtcNow);
+                TvShowId,
+                seasons,
+                boundary,
+                existingDedupeKeys ?? new HashSet<string>(StringComparer.Ordinal),
+                source,
+                DateTime.UtcNow)
+            // These tests cover what has aired. Date announcements are in SmartReleaseAlertTests.
+            .Where(releaseEvent => releaseEvent.EventType != CatalogReleaseEventType.SeasonDateAnnounced)
+            .ToList();
 
     private static Season CreateSeason(
         int seasonNumber,

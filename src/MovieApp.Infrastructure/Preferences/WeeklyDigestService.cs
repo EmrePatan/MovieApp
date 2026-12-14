@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using MovieApp.Application.Services.PushNotifications;
 using MovieApp.Application.Services.StreamingLeaving;
 using MovieApp.Application.Services.WeeklyDigest;
 using MovieApp.Domain.Enums;
@@ -110,6 +111,16 @@ public sealed partial class WeeklyDigestService(
             .Select(group => new { UserId = group.Key, Count = group.Count() })
             .ToDictionaryAsync(row => row.UserId, row => row.Count, cancellationToken);
 
+        var heldBack = await dbContext.PushNotificationDeliveries
+            .AsNoTracking()
+            .Where(delivery => delivery.LastErrorCode == PushNoisePolicy.DailyCapCode
+                && delivery.CreatedAtUtc >= since
+                && userIds.Contains(delivery.UserReleaseNotification.UserId))
+            .Select(delivery => new { delivery.UserReleaseNotification.UserId, delivery.UserReleaseNotificationId })
+            .Distinct()
+            .ToListAsync(cancellationToken);
+        var newsByUser = heldBack.GroupBy(row => row.UserId).ToDictionary(group => group.Key, group => group.Count());
+
         var leavingByUser = await FindLeavingAsync(userIds, platformPreferences, utcNow, cancellationToken);
         var episodesByUser = await FindNewEpisodesAsync(users, utcNow, cancellationToken);
 
@@ -175,7 +186,8 @@ public sealed partial class WeeklyDigestService(
                 soonest,
                 episodes.Values.Sum(),
                 episodes.Count,
-                show);
+                show,
+                newsByUser.GetValueOrDefault(user.UserId));
 
             if (!payload.HasContent)
             {

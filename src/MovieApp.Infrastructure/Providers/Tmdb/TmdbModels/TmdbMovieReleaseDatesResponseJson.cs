@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace MovieApp.Infrastructure.Providers.Tmdb.TmdbModels;
 
 public sealed class TmdbMovieReleaseDatesResponseJson
@@ -9,6 +11,8 @@ public sealed class TmdbMovieReleaseDatesResponseJson
 
 public sealed class TmdbRegionalReleaseDatesJson
 {
+    // The snake case policy makes "iso31661" of this name; TMDB sends "iso_3166_1".
+    [JsonPropertyName("iso_3166_1")]
     public string Iso31661 { get; set; } = string.Empty;
 
     public List<TmdbReleaseDateEntryJson> ReleaseDates { get; set; } = [];

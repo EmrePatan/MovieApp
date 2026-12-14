@@ -73,8 +73,35 @@ public sealed class ReleaseNotificationBucketMigrationTests
             var otherBucket = Notification("2026-09-16", 3);
 
             context.TvShows.Add(show);
-            context.CatalogReleaseEvents.AddRange(events);
-            context.UserReleaseNotifications.AddRange(first, second, orphan, otherBucket);
+            await context.SaveChangesAsync();
+
+            // SQL again: both tables have gained columns since PreviousMigration.
+            foreach (var row in events)
+            {
+                await context.Database.ExecuteSqlInterpolatedAsync(
+                    $"""
+                     INSERT INTO catalog_release_events (
+                         "Id", "TvShowId", "EventType", "SeasonNumber", "EpisodeNumber",
+                         "ReleaseAtUtc", "DetectedAtUtc", "Source", "DedupeKey")
+                     VALUES (
+                         {row.Id}, {row.TvShowId}, {row.EventType.ToString()}, {row.SeasonNumber}, {row.EpisodeNumber},
+                         {row.ReleaseAtUtc}, {row.DetectedAtUtc}, {row.Source.ToString()}, {row.DedupeKey});
+                     """);
+            }
+
+            foreach (var row in new[] { first, second, orphan, otherBucket })
+            {
+                await context.Database.ExecuteSqlInterpolatedAsync(
+                    $"""
+                     INSERT INTO user_release_notifications (
+                         "Id", "UserId", "TvShowId", "NotificationType", "Status",
+                         "AggregationWindowKey", "Title", "Body", "CreatedAtUtc")
+                     VALUES (
+                         {row.Id}, {row.UserId}, {row.TvShowId}, {row.NotificationType.ToString()}, {row.Status.ToString()},
+                         {row.AggregationWindowKey}, {""}, {""}, {row.CreatedAtUtc});
+                     """);
+            }
+
             context.UserReleaseNotificationEvents.AddRange(
                 new UserReleaseNotificationEvent
                 {

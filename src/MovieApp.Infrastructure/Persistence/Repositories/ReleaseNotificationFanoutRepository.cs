@@ -1,7 +1,10 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using MovieApp.Application.Abstractions.Persistence;
+using MovieApp.Application.Configuration;
 using MovieApp.Application.Models.ReleaseNotifications;
 using MovieApp.Application.Services.Localization;
+using MovieApp.Application.Validation;
 using MovieApp.Domain.Entities;
 using MovieApp.Domain.Enums;
 
@@ -9,8 +12,28 @@ namespace MovieApp.Infrastructure.Persistence.Repositories;
 
 public sealed class ReleaseNotificationFanoutRepository(
     ApplicationDbContext dbContext,
-    ICatalogFollowRepository catalogFollowRepository) : IReleaseNotificationFanoutRepository
+    ICatalogFollowRepository catalogFollowRepository,
+    IOptions<ReleaseRegionOptions> releaseRegionOptions) : IReleaseNotificationFanoutRepository
 {
+    private string DefaultRegion =>
+        WatchProviderRegionValidator.Normalize(releaseRegionOptions.Value.DefaultRegion);
+
+    public async Task<IReadOnlyDictionary<Guid, (string Region, DateTime? ChangedAtUtc)>> GetUserRegionsAsync(
+        IReadOnlyCollection<Guid> userIds,
+        CancellationToken cancellationToken = default)
+    {
+        var users = await dbContext.Users
+            .AsNoTracking()
+            .Where(user => userIds.Contains(user.Id))
+            .Select(user => new { user.Id, user.ReleaseRegion, user.ReleaseRegionChangedAtUtc })
+            .ToListAsync(cancellationToken);
+        var fallback = DefaultRegion;
+
+        return users.ToDictionary(
+            user => user.Id,
+            user => (user.ReleaseRegion ?? fallback, user.ReleaseRegionChangedAtUtc));
+    }
+
     public async Task<IReadOnlyList<CatalogReleaseEvent>> GetEventsByIdsAsync(
         IReadOnlyCollection<Guid> catalogReleaseEventIds,
         CancellationToken cancellationToken = default)
@@ -300,8 +323,14 @@ public sealed class ReleaseNotificationFanoutRepository(
         var episodeType = CatalogReleaseEventType.NewEpisode.ToString();
         var seasonType = CatalogReleaseEventType.NewSeasonPremiere.ToString();
         var movieReleasedType = CatalogReleaseEventType.MovieReleased.ToString();
+        var theatersType = CatalogReleaseEventType.MovieInTheaters.ToString();
+        var digitalType = CatalogReleaseEventType.MovieDigital.ToString();
+        var dateChangedType = CatalogReleaseEventType.MovieDateChanged.ToString();
+        var seasonAnnouncedType = CatalogReleaseEventType.SeasonDateAnnounced.ToString();
+        var trailerType = CatalogReleaseEventType.Trailer.ToString();
         var tvContentType = CatalogContentType.Tv.ToString();
         var movieContentType = CatalogContentType.Movie.ToString();
+        var defaultRegion = DefaultRegion;
 
         return await dbContext.Database
             .SqlQuery<Guid>($"""
@@ -313,16 +342,37 @@ public sealed class ReleaseNotificationFanoutRepository(
                         (e."TvShowId" IS NOT NULL AND f."ContentType" = {tvContentType} AND f."ContentId" = e."TvShowId")
                         OR (e."MovieId" IS NOT NULL AND f."ContentType" = {movieContentType} AND f."ContentId" = e."MovieId")
                     )
+                    INNER JOIN users AS u ON u."Id" = f."UserId"
                     WHERE e."Source" <> {baselineSource}
+                      AND (
+                        e."Region" IS NULL
+                        OR (
+                          e."Region" = COALESCE(u."ReleaseRegion", {defaultRegion})
+                          AND (
+                            u."ReleaseRegionChangedAtUtc" IS NULL
+                            OR (
+                              e."DetectedAtUtc" >= u."ReleaseRegionChangedAtUtc"
+                              AND (
+                                e."EventType" = {dateChangedType}
+                                OR e."ReleaseAtUtc"::date >= u."ReleaseRegionChangedAtUtc"::date - 1
+                              )
+                            )
+                          )
+                        )
+                      )
                       AND (
                         (e."EventType" = {episodeType} AND f."ContentType" = {tvContentType} AND f."BaselineEstablishedAtUtc" IS NOT NULL AND f."NotifyFromUtc" IS NOT NULL AND f."NotifyNewEpisodes" = TRUE)
                         OR (e."EventType" = {seasonType} AND f."ContentType" = {tvContentType} AND f."BaselineEstablishedAtUtc" IS NOT NULL AND f."NotifyFromUtc" IS NOT NULL AND f."NotifyNewSeasons" = TRUE)
-                        OR (e."EventType" = {movieReleasedType} AND f."ContentType" = {movieContentType} AND f."NotifyMovieRelease" = TRUE)
+                        OR (e."EventType" = {seasonAnnouncedType} AND f."ContentType" = {tvContentType} AND f."BaselineEstablishedAtUtc" IS NOT NULL AND f."NotifyFromUtc" IS NOT NULL AND f."NotifyNewSeasons" = TRUE)
+                        OR (e."EventType" IN ({movieReleasedType}, {theatersType}, {digitalType}, {dateChangedType}) AND f."ContentType" = {movieContentType} AND f."NotifyMovieRelease" = TRUE)
+                        OR (e."EventType" = {trailerType} AND ((f."ContentType" = {tvContentType} AND f."BaselineEstablishedAtUtc" IS NOT NULL) OR (f."ContentType" = {movieContentType} AND f."NotifyMovieRelease" = TRUE)))
                       )
-                      AND (
-                        e."EventType" = {movieReleasedType}
-                        OR e."ReleaseAtUtc"::date >= f."NotifyFromUtc"::date
-                      )
+                      AND CASE
+                        WHEN e."EventType" IN ({movieReleasedType}, {theatersType}, {digitalType}) THEN TRUE
+                        WHEN e."EventType" IN ({dateChangedType}, {seasonAnnouncedType}) THEN e."DetectedAtUtc" >= f."CreatedAt"
+                        WHEN e."EventType" = {trailerType} THEN e."ReleaseAtUtc" >= f."CreatedAt"
+                        ELSE e."ReleaseAtUtc"::date >= f."NotifyFromUtc"::date
+                      END
                       AND NOT EXISTS (
                         SELECT 1
                         FROM user_release_notification_events AS ne

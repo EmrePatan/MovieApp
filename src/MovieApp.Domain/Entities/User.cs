@@ -58,6 +58,12 @@ public sealed class User
     public DateTime? EmailVerifiedAtUtc { get; set; }
 
     /// <summary>First time the app showed the new-account onboarding flow.</summary>
+    /// <summary>Which country's release dates to alert this user about. Null means the default region.</summary>
+    public string? ReleaseRegion { get; set; }
+
+    /// <summary>When the region last changed. Releases that happened before it are not news to this user.</summary>
+    public DateTime? ReleaseRegionChangedAtUtc { get; set; }
+
     public DateTime? OnboardingStartedAtUtc { get; set; }
 
     /// <summary>

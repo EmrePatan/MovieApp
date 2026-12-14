@@ -8,6 +8,7 @@ public static class RecurringJobIds
     public const string HotRelease = "movieapp:hot-release";
     public const string MovieRelease = "movieapp:movie-release";
     public const string ReleaseFanout = "movieapp:release-fanout";
+    public const string TrailerCheck = "movieapp:trailer-check";
     public const string PushPreparation = "movieapp:push-preparation";
     public const string PushDispatch = "movieapp:push-dispatch";
     public const string PushReceipts = "movieapp:push-receipts";
@@ -41,6 +42,7 @@ public static class RecurringJobIds
         HotRelease,
         MovieRelease,
         ReleaseFanout,
+        TrailerCheck,
         PushPreparation,
         PushDispatch,
         PushReceipts,

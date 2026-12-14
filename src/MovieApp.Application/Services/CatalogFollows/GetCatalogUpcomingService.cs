@@ -116,11 +116,6 @@ public sealed class GetCatalogUpcomingService(
 
     private string ResolveRegion(string? releaseRegion)
     {
-        if (!string.IsNullOrWhiteSpace(releaseRegion))
-        {
-            return WatchProviderRegionValidator.Normalize(releaseRegion);
-        }
-
-        return WatchProviderRegionValidator.Normalize(releaseRegionOptions.Value.DefaultRegion);
+        return RequestRegion.Resolve(releaseRegion, releaseRegionOptions.Value.DefaultRegion);
     }
 }

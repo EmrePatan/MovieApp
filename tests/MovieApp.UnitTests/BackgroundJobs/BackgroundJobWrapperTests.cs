@@ -287,6 +287,12 @@ public sealed class BackgroundJobWrapperTests
 
     private sealed class FakeFanoutRepository : IReleaseNotificationFanoutRepository
     {
+        public Task<IReadOnlyDictionary<Guid, (string Region, DateTime? ChangedAtUtc)>> GetUserRegionsAsync(
+            IReadOnlyCollection<Guid> userIds,
+            CancellationToken cancellationToken = default) =>
+            Task.FromResult<IReadOnlyDictionary<Guid, (string Region, DateTime? ChangedAtUtc)>>(
+                new Dictionary<Guid, (string Region, DateTime? ChangedAtUtc)>());
+
         public int RequestedBatchSize { get; private set; }
 
         public IReadOnlyList<Guid> PendingIds { get; init; } = [];
@@ -335,9 +341,17 @@ public sealed class BackgroundJobWrapperTests
 
     private sealed class FakeDeliveryRepository : IPushNotificationDeliveryRepository
     {
+        public Task<IReadOnlyDictionary<Guid, UserNotificationPreference>> GetPreferencesAsync(
+            IReadOnlyCollection<Guid> userIds,
+            CancellationToken cancellationToken = default) =>
+            Task.FromResult<IReadOnlyDictionary<Guid, UserNotificationPreference>>(new Dictionary<Guid, UserNotificationPreference>());
+
         public int RequestedBatchSize { get; private set; }
 
         public IReadOnlyList<Guid> PendingNotificationIds { get; init; } = [];
+
+        public Task<IReadOnlyList<(Guid UserId, Guid NotificationId)>> GetSentLowPriorityNotificationsAsync(IReadOnlyCollection<Guid> userIds, DateTime sinceUtc, CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
 
         public Task<IReadOnlyList<Guid>> GetNotificationIdsNeedingPreparationAsync(int batchSize, CancellationToken cancellationToken = default)
         {
